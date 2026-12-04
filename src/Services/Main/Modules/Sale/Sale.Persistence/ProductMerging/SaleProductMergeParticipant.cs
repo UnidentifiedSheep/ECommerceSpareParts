@@ -1,0 +1,19 @@
+using Main.Entities.Sale.Sale;
+using Main.Modules.Product.Abstractions;
+using Microsoft.EntityFrameworkCore;
+using Persistence.Context;
+
+namespace Main.Modules.Sale.Persistence.ProductMerging;
+
+public sealed class SaleProductMergeParticipant(UnifiedDbContext context) : IProductMergeParticipant
+{
+	public int Order => 40;
+
+	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
+		=> context.Set<SaleContent>().CountAsync(x => x.ProductId == sourceId, cancellationToken);
+
+	public Task MergeAsync(int sourceId, int targetId, CancellationToken cancellationToken = default)
+		=> context.Set<SaleContent>()
+			.Where(x => x.ProductId == sourceId)
+			.ExecuteUpdateAsync(s => s.SetProperty(x => x.ProductId, targetId), cancellationToken);
+}

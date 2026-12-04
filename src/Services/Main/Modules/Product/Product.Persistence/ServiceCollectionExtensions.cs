@@ -1,5 +1,7 @@
+using Main.Modules.Product.Abstractions;
 using Main.Modules.Product.Application.Interfaces.Persistence;
 using Main.Modules.Product.Persistence.Context;
+using Main.Modules.Product.Persistence.ProductMerging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Common;
@@ -26,6 +28,7 @@ public static class ServiceCollectionExtensions
 		services.AddScoped<IProductRepository, ProductRepository>();
 		services.AddScoped<ISupplierProductRepository, SupplierProductRepository>();
 		services.AddScoped<IProducerRepository, ProducerRepository>();
+		services.AddScoped<IProductMergeParticipant, ProductMergeParticipant>();
 
 		return services;
 	}
