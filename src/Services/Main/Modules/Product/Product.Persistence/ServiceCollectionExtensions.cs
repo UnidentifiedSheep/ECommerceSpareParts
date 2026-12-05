@@ -28,6 +28,7 @@ public static class ServiceCollectionExtensions
 		services.AddScoped<IProductRepository, ProductRepository>();
 		services.AddScoped<ISupplierProductRepository, SupplierProductRepository>();
 		services.AddScoped<IProducerRepository, ProducerRepository>();
+		services.AddScoped<IProductMergeParticipant, ProductCardMergeParticipant>();
 		services.AddScoped<IProductMergeParticipant, ProductEanMergeParticipant>();
 		services.AddScoped<IProductMergeParticipant, ProductImageMergeParticipant>();
 		services.AddScoped<IProductMergeParticipant, ProductCrossMergeParticipant>();

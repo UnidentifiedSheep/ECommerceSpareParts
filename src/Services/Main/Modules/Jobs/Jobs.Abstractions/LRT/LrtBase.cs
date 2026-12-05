@@ -337,10 +337,17 @@ public abstract class LrtBase<TInputState, TState>(
 				}
 
 				Job.Fail(LeaseHolderId, exception.Message);
+				await OnFailedAsync(context, exception, cancellationToken);
 				await context.UnitOfWork.SaveChangesAsync(cancellationToken);
 				return false;
 			},
 			CancellationToken);
+
+	protected virtual Task OnFailedAsync(
+		IApplicationTransactionContext context,
+		Exception exception,
+		CancellationToken cancellationToken)
+		=> Task.CompletedTask;
 
 	protected virtual async Task SucceedJobAsync()
 	{

@@ -7,12 +7,14 @@ using Main.Modules.Product.Application.Cache;
 using Main.Modules.Product.Application.Configs;
 using Main.Modules.Product.Application.Interfaces.Cache;
 using Main.Modules.Product.Application.Interfaces.Services;
+using Main.Modules.Product.Application.Notifications;
 using Main.Modules.Product.Application.Products.Interfaces;
 using Main.Modules.Product.Application.Products.Services;
 using Main.Modules.Product.Application.Products.Services.EventParts;
 using Main.Modules.Product.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 using NamedObject;
+using Notification.Core;
 
 namespace Main.Modules.Product.Application;
 
@@ -52,6 +54,13 @@ public static class ServiceCollectionExtensions
 		services.AddScoped<IProductDeletionRule, ProductCompositionDeletionRule>();
 		services.AddScoped<IProductProvider, ProductProvider>();
 		services.AddScoped<IProductCacheInvalidator, ProductCacheInvalidator>();
+
+		services.AddNotification<ProductMergeCompletedNotification, ProductMergeCompletedNotificationData>(
+			ProductMergeCompletedNotification.NotificationSystemName,
+			model => new ProductMergeCompletedNotification(model));
+		services.AddNotification<ProductMergeFailedNotification, ProductMergeFailedNotificationData>(
+			ProductMergeFailedNotification.NotificationSystemName,
+			model => new ProductMergeFailedNotification(model));
 
 		return services;
 	}

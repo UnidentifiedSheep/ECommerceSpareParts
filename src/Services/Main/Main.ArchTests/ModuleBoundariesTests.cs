@@ -25,7 +25,7 @@ public class ModuleBoundariesTests
 	{
 		["Identity"] = ["Jobs", "Notifications", "Platform"],
 		["Currency"] = ["Jobs", "Platform"],
-		["Product"] = ["Jobs"],
+		["Product"] = ["Jobs", "Notifications"],
 		["Storage"] = ["Currency", "Platform", "Product"],
 		["Pricing"] = ["Analytics", "Currency", "Logistics", "Product", "Storage", "Jobs", "Platform"],
 		["Organization"] = ["Identity"],

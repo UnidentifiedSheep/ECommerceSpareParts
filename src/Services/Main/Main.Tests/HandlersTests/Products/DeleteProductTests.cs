@@ -170,7 +170,7 @@ public class DeleteProductTests : IntegrationTest
 	[Fact]
 	public async Task Delete_DetachesPairAndCatalogueCandidateAndPublishesMappingChange()
 	{
-		Other.SetPair(Product.Id);
+		Other.PairWith(Product);
 		var candidate = await new CatalogueCandidateBuilder(Faker).WithProductId(Product.Id)
 			.WithProducerId(Product.ProducerId)
 			.BuildAndAddToDb(Context, CancellationToken);
@@ -201,7 +201,7 @@ public class DeleteProductTests : IntegrationTest
 	[Fact]
 	public async Task Delete_WithTrackedPair_DetachesPairWithoutConcurrencyConflict()
 	{
-		Other.SetPair(Product.Id);
+		Other.PairWith(Product);
 		await Context.SaveChangesAsync(CancellationToken);
 		DiscardPendingDomainEvents();
 

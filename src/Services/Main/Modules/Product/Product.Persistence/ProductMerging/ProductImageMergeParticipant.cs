@@ -12,14 +12,23 @@ public sealed class ProductImageMergeParticipant(UnifiedDbContext context) : IPr
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<ProductImage>().CountAsync(x => x.ProductId == sourceId, cancellationToken);
 
-	public Task MergeAsync(int sourceId, int targetId, CancellationToken cancellationToken = default)
+	public async Task MergeAsync(int sourceId, int targetId, CancellationToken cancellationToken = default)
 	{
 		var images = context.Set<ProductImage>();
 
-		return images
+		await images
 			.Where(x => x.ProductId == sourceId)
 			.Where(x => x.StorageETag == null ||
 				!images.Any(t => t.ProductId == targetId && t.StorageETag == x.StorageETag))
 			.ExecuteUpdateAsync(s => s.SetProperty(x => x.ProductId, targetId), cancellationToken);
+
+		var duplicates = await images
+			.Where(x => x.ProductId == sourceId)
+			.ToListAsync(cancellationToken);
+		if (duplicates.Count == 0)
+			return;
+
+		context.RemoveRange(duplicates);
+		await context.SaveChangesAsync(cancellationToken);
 	}
 }

@@ -1,0 +1,16 @@
+{
+  "culture": "tr",
+  "messages": {
+    "lrt.product.merge.name": "Ürün birleştirme",
+    "lrt.product.merge.description": "Kaynak ürünün verilerini hedef ürüne aktarır ve kaynak ürünü siler.",
+    "lrt.product.merge.product.not.found": "Birleştirme durduruldu: {ProductId|int} numaralı ürün bulunamadı.",
+    "lrt.product.merge.deletion.blocked": "Birleştirme durduruldu: kaynak ürün silinemiyor. {Reason|string}",
+    "product.merge.self": "Bir ürün kendisiyle birleştirilemez.",
+    "product.merge.already.queued": "Bu ürünlerin birleştirilmesi zaten kuyrukta.",
+    "notifications.product.merge.completed.title": "Ürünler birleştirildi",
+    "notifications.product.merge.completed.text": "{SourceId|int} ({SourceSku|string}) numaralı ürün {TargetId|int} numaralı ürünle birleştirildi.",
+    "notifications.product.merge.failed.title": "Ürünler birleştirilemedi",
+    "notifications.product.merge.failed.text": "{SourceId|int} numaralı ürün {TargetId|int} numaralı ürünle birleştirilemedi. {Reason|string}",
+    "notifications.product.merge.failed.unexpected": "Dahili hata, ayrıntılar {JobId|string} numaralı görevde."
+  }
+}

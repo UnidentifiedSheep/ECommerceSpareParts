@@ -37,5 +37,10 @@ public class PatchProductValidation : AbstractValidator<PatchProductCommand>
 			.Must(x => x?.Trim().Length <= 255)
 			.When(x => x.PatchProduct.Name.IsSet)
 			.WithLocalizableError(ArticleNameMaxLength255Message.Instance);
+
+		RuleFor(x => x.PatchProduct.PairId.Value)
+			.Must((command, pairId) => pairId != command.ProductId)
+			.When(x => x.PatchProduct.PairId.IsSet)
+			.WithLocalizableError(ArticlePairSelfReferenceMessage.Instance);
 	}
 }

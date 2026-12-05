@@ -6,7 +6,7 @@ using SchemaGeneration.Abstractions.Enums;
 
 namespace Main.Modules.Product.Application.Lrts.ProductImageStorageSync;
 
-public record ProductImageStorageSyncState : ProductImageStorageSyncInputState
+public record ProductImageStorageSyncState
 {
 	[JsonPropertyName("lastStorageKey")]
 	public string? LastStorageKey { get; init; }

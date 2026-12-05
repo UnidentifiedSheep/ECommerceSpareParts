@@ -1,0 +1,16 @@
+{
+  "culture": "ru",
+  "messages": {
+    "lrt.product.merge.name": "Слияние товаров",
+    "lrt.product.merge.description": "Переносит данные исходного товара в целевой и удаляет исходный.",
+    "lrt.product.merge.product.not.found": "Слияние прервано: товар {ProductId|int} не найден.",
+    "lrt.product.merge.deletion.blocked": "Слияние прервано: исходный товар нельзя удалить. {Reason|string}",
+    "product.merge.self": "Нельзя объединить товар с самим собой.",
+    "product.merge.already.queued": "Слияние этих товаров уже стоит в очереди.",
+    "notifications.product.merge.completed.title": "Товары объединены",
+    "notifications.product.merge.completed.text": "Товар {SourceId|int} ({SourceSku|string}) объединён с товаром {TargetId|int}.",
+    "notifications.product.merge.failed.title": "Не удалось объединить товары",
+    "notifications.product.merge.failed.text": "Не удалось объединить товар {SourceId|int} с товаром {TargetId|int}. {Reason|string}",
+    "notifications.product.merge.failed.unexpected": "Внутренняя ошибка, подробности в задаче {JobId|string}."
+  }
+}

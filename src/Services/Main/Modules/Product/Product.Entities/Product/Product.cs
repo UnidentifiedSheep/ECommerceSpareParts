@@ -132,7 +132,67 @@ public class Product : AuditableEntity<Product, int>, ILinqEntity<Product, int>,
 		Popularity = popularity;
 	}
 
-	public void SetPair(int? pairId) => PairId = pairId;
+	public void PairWith(Product other)
+	{
+		ArgumentNullException.ThrowIfNull(other);
+		if (other.Id == Id)
+			throw new InvalidOperationException("Product cannot be paired with itself.");
+
+		PairId = other.Id;
+		other.PairId = Id;
+	}
+
+	public void Unpair(Product? pair)
+	{
+		if (pair is not null)
+			pair.PairId = null;
+
+		PairId = null;
+	}
+
+	public IReadOnlyList<string> FillMissingFrom(Product source)
+	{
+		ArgumentNullException.ThrowIfNull(source);
+		if (source.Id == Id)
+			throw new InvalidOperationException("Product cannot be filled from itself.");
+
+		var filled = new List<string>();
+
+		if (Description is null && source.Description is not null)
+		{
+			Description = source.Description;
+			filled.Add(nameof(Description));
+		}
+
+		if (PackingUnit is null && source.PackingUnit is not null)
+		{
+			PackingUnit = source.PackingUnit;
+			filled.Add(nameof(PackingUnit));
+		}
+
+		if (Indicator is null && source.Indicator is not null)
+		{
+			Indicator = source.Indicator;
+			filled.Add(nameof(Indicator));
+		}
+
+		if (CategoryId is null && source.CategoryId is not null)
+		{
+			CategoryId = source.CategoryId;
+			filled.Add(nameof(CategoryId));
+		}
+
+		if (ProductGroupId is null && source.ProductGroupId is not null)
+		{
+			ProductGroupId = source.ProductGroupId;
+			filled.Add(nameof(ProductGroupId));
+		}
+
+		if (source.Popularity > 0)
+			Popularity = checked(Popularity + source.Popularity);
+
+		return filled;
+	}
 
 	public override void OnCreated() => AddDomainEvent(new ProductCreatedDomainEvent(this));
 

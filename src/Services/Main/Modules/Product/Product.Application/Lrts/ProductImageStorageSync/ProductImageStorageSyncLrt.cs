@@ -36,6 +36,9 @@ public class ProductImageStorageSyncLrt(
 	public override ILocalizableMessage DescriptionLocalizationMessage
 		=> LrtProductImageStorageSyncDescriptionMessage.Instance;
 
+	protected override ProductImageStorageSyncState CreateInitialState(ProductImageStorageSyncInputState inputState)
+		=> new();
+
 	protected override async Task DoWork(ProductImageStorageSyncInputState inputState)
 	{
 		var bucket = buckets.Value.Images.Name;

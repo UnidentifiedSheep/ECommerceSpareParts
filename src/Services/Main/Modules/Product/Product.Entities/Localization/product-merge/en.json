@@ -1,0 +1,16 @@
+{
+  "culture": "en",
+  "messages": {
+    "lrt.product.merge.name": "Product merge",
+    "lrt.product.merge.description": "Moves the data of the source product to the target product and deletes the source.",
+    "lrt.product.merge.product.not.found": "Merge interrupted: product {ProductId|int} was not found.",
+    "lrt.product.merge.deletion.blocked": "Merge interrupted: the source product cannot be deleted. {Reason|string}",
+    "product.merge.self": "A product cannot be merged with itself.",
+    "product.merge.already.queued": "A merge of these products is already queued.",
+    "notifications.product.merge.completed.title": "Products merged",
+    "notifications.product.merge.completed.text": "Product {SourceId|int} ({SourceSku|string}) was merged into product {TargetId|int}.",
+    "notifications.product.merge.failed.title": "Product merge failed",
+    "notifications.product.merge.failed.text": "Failed to merge product {SourceId|int} into product {TargetId|int}. {Reason|string}",
+    "notifications.product.merge.failed.unexpected": "Internal error, see job {JobId|string} for details."
+  }
+}

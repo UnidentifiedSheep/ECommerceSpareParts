@@ -117,14 +117,46 @@ public class EditProductTests : IntegrationTest
 	}
 
 	[Fact]
-	public async Task PairOnly_PersistsChangeAndInvalidatesProductCache()
+	public async Task Pair_SetsBothSides()
 	{
-		var pairId = TestContext.Products[1].Id;
-		var (reloaded, before) = await PatchAndReload(
-			new PatchProductDto { PairId = PatchField<int?>.From(pairId) },
-			updated => updated.PairId.Should().Be(pairId));
+		var (first, second) = (TestContext.Products[0].Id, TestContext.Products[1].Id);
 
-		reloaded.Should().BeEquivalentTo(before, options => options.Excluding(product => product.RowVersion));
+		await PatchPairAsync(first, second);
+
+		(await GetPairsAsync(first, second)).Should().Equal(second, first);
+	}
+
+	[Fact]
+	public async Task Pair_ReplacesPartners_ClearsPreviousPairsOnBothSides()
+	{
+		var ids = TestContext.Products.Take(4).Select(product => product.Id).ToArray();
+		await PatchPairAsync(ids[0], ids[1]);
+		await PatchPairAsync(ids[2], ids[3]);
+
+		await PatchPairAsync(ids[0], ids[2]);
+
+		(await GetPairsAsync(ids)).Should().Equal(ids[2], null, ids[0], null);
+	}
+
+	[Fact]
+	public async Task Pair_Cleared_ClearsBothSides()
+	{
+		var (first, second) = (TestContext.Products[0].Id, TestContext.Products[1].Id);
+		await PatchPairAsync(first, second);
+
+		await PatchPairAsync(first, null);
+
+		(await GetPairsAsync(first, second)).Should().Equal(new int?[] { null, null });
+	}
+
+	[Fact]
+	public async Task Pair_ToItself_FailsValidation()
+	{
+		var id = GetFirstId();
+
+		var act = () => PatchPairAsync(id, id);
+
+		await act.Should().ThrowAsync<ValidationException>();
 	}
 
 	[Fact]
@@ -269,6 +301,21 @@ public class EditProductTests : IntegrationTest
 	}
 
 	private int GetFirstId() => TestContext.Products[0].Id;
+
+	private Task PatchPairAsync(int productId, int? pairId)
+		=> Mediator.Send(
+			new PatchProductCommand(productId, new PatchProductDto { PairId = PatchField<int?>.From(pairId) }),
+			CancellationToken);
+
+	private async Task<List<int?>> GetPairsAsync(params int[] productIds)
+	{
+		var pairs = await Context.Set<Product>()
+			.AsNoTracking()
+			.Where(product => productIds.Contains(product.Id))
+			.ToDictionaryAsync(product => product.Id, product => product.PairId, CancellationToken);
+
+		return productIds.Select(id => pairs[id]).ToList();
+	}
 
 	private async Task<Product?> GetProduct(int productId)
 		=> await Context.Set<Product>()
