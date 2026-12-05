@@ -8,6 +8,8 @@ namespace Main.Entities.Product.Product;
 
 public class ProductImage : Entity<ProductImage, (int, string)>, ILinqEntity<ProductImage, (int, string)>
 {
+	public const string StoragePrefix = "products/";
+
 	public const int StorageETagMaxLength = 64;
 
 	private static readonly HashSet<string> SupportedExtensions =
@@ -48,13 +50,13 @@ public class ProductImage : Entity<ProductImage, (int, string)>, ILinqEntity<Pro
 		IsSupportedExtension(extension, out var normalizedExtension)
 			.EnsureTrue(ArticleImageInvalidExtensionMessage.Instance);
 
-		return new ProductImage(productId, $"products/{productId}/{Guid.NewGuid():N}{normalizedExtension}");
+		return new ProductImage(productId, $"{StoragePrefix}{productId}/{Guid.NewGuid():N}{normalizedExtension}");
 	}
 
 	public static ProductImage CreateFromStorageKey(int productId, string storageKey)
 	{
 		storageKey.EnsureNotNullOrWhiteSpace(ArticleImageInvalidStorageKeyMessage.Instance);
-		var fullStorageKey = $"products/{productId}/{storageKey}"
+		var fullStorageKey = $"{StoragePrefix}{productId}/{storageKey}"
 			.EnsureMaxLength(255, ArticleImageInvalidStorageKeyMessage.Instance);
 
 		(!storageKey.Contains('\\')

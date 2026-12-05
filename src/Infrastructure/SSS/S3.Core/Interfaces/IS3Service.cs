@@ -22,6 +22,16 @@ public interface IS3Service
 		string? expectedETag,
 		CancellationToken ct = default);
 
+	Task<S3ObjectMetadata> GetObjectMetadataAsync(
+		string bucketName,
+		string keyName,
+		CancellationToken ct = default);
+
+	Task<IReadOnlyList<S3ObjectMetadata>> GetObjectsMetadataAsync(
+		string bucketName,
+		IReadOnlyCollection<string> keyNames,
+		CancellationToken ct = default);
+
 	Task<DeleteObjectResult> DeleteFileAsync(
 		string bucketName,
 		string keyName,

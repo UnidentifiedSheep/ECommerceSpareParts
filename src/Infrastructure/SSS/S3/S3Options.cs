@@ -22,4 +22,7 @@ public class S3Options
 
 	[Required]
 	public required bool ForcePathStyle { get; init; }
+
+	[Range(1, 256)]
+	public int MaxParallelRequests { get; init; } = 8;
 }

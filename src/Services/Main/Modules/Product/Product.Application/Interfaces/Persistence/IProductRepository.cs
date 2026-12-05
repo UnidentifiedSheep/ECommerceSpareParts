@@ -39,6 +39,11 @@ public interface IProductRepository : IRepository<Entities.Product.Product.Produ
 		IReadOnlyCollection<ProductImage> images,
 		CancellationToken cancellationToken = default);
 
+	Task<int> SetProductImageStorageETagsAsync(
+		IReadOnlyDictionary<string, string> eTagsByStorageKey,
+		bool overwriteExisting,
+		CancellationToken cancellationToken = default);
+
 	Task UpsertProductCharacteristicsAsync(
 		IReadOnlyCollection<ProductCharacteristic> characteristics,
 		CancellationToken cancellationToken = default);

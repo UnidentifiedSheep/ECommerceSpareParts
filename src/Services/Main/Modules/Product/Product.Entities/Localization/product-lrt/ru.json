@@ -60,6 +60,19 @@
     "lrt.catalogue.enrichment.name": "Обогащение каталога",
     "lrt.catalogue.enrichment.description": "Формирует кандидатов из товаров поставщиков и сопоставляет их с каталогом.",
     "lrt.product.images.deletion.name": "Удаление изображений товара",
-    "lrt.product.images.deletion.description": "Удаляет из хранилища изображения удалённого товара."
+    "lrt.product.images.deletion.description": "Удаляет из хранилища изображения удалённого товара.",
+    "lrt.product.image.storage.sync.name": "Синхронизация изображений товаров с хранилищем",
+    "lrt.product.image.storage.sync.description": "Заполняет ETag изображений товаров из хранилища и при необходимости удаляет записи изображений, файлов которых нет в хранилище.",
+    "lrt.product.image.storage.sync.overwrite.existing.name": "Перезаписывать ETag",
+    "lrt.product.image.storage.sync.overwrite.existing.description": "Если включено, ETag обновляется у всех изображений, иначе заполняется только там, где он пустой.",
+    "lrt.product.image.storage.sync.delete.missing.name": "Удалять отсутствующие",
+    "lrt.product.image.storage.sync.delete.missing.description": "Если включено, записи изображений, файлов которых нет в хранилище, удаляются.",
+    "lrt.product.image.storage.sync.too.many.missing": "Синхронизация прервана: слишком много изображений без файла в хранилище ({Missing|int} из {Checked|int}). Удаление не выполнено.",
+    "lrt.product.image.storage.sync.max.missing.ratio.name": "Допустимая доля отсутствующих",
+    "lrt.product.image.storage.sync.max.missing.ratio.description": "Если доля изображений без файла превысит это значение (0–1), удаление прерывается.",
+    "lrt.product.image.storage.sync.min.checked.for.missing.ratio.name": "Минимум проверенных для доли",
+    "lrt.product.image.storage.sync.min.checked.for.missing.ratio.description": "Доля отсутствующих проверяется только после стольких проверенных изображений.",
+    "lrt.product.image.storage.sync.max.deleted.name": "Максимум удалений",
+    "lrt.product.image.storage.sync.max.deleted.description": "Если удалений будет больше этого числа, синхронизация прерывается."
   }
 }

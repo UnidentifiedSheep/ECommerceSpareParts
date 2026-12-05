@@ -60,6 +60,19 @@
     "lrt.catalogue.enrichment.name": "Catalogue enrichment",
     "lrt.catalogue.enrichment.description": "Builds candidates from supplier products and matches them to the catalogue.",
     "lrt.product.images.deletion.name": "Product image deletion",
-    "lrt.product.images.deletion.description": "Removes images of a deleted product from storage."
+    "lrt.product.images.deletion.description": "Removes images of a deleted product from storage.",
+    "lrt.product.image.storage.sync.name": "Product image storage synchronization",
+    "lrt.product.image.storage.sync.description": "Fills product image ETags from storage and optionally deletes image records whose files are missing from storage.",
+    "lrt.product.image.storage.sync.overwrite.existing.name": "Overwrite ETag",
+    "lrt.product.image.storage.sync.overwrite.existing.description": "When enabled, ETag is updated for all images; otherwise it is filled only where it is empty.",
+    "lrt.product.image.storage.sync.delete.missing.name": "Delete missing",
+    "lrt.product.image.storage.sync.delete.missing.description": "When enabled, image records whose files are missing from storage are deleted.",
+    "lrt.product.image.storage.sync.too.many.missing": "Synchronization interrupted: too many images have no file in storage ({Missing|int} of {Checked|int}). Nothing was deleted.",
+    "lrt.product.image.storage.sync.max.missing.ratio.name": "Allowed missing ratio",
+    "lrt.product.image.storage.sync.max.missing.ratio.description": "If the share of images without a file exceeds this value (0–1), deletion is interrupted.",
+    "lrt.product.image.storage.sync.min.checked.for.missing.ratio.name": "Minimum checked for ratio",
+    "lrt.product.image.storage.sync.min.checked.for.missing.ratio.description": "The missing ratio is checked only after this many images have been checked.",
+    "lrt.product.image.storage.sync.max.deleted.name": "Maximum deletions",
+    "lrt.product.image.storage.sync.max.deleted.description": "If more records than this would be deleted, synchronization is interrupted."
   }
 }

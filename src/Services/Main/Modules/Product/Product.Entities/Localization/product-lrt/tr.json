@@ -60,6 +60,19 @@
     "lrt.catalogue.enrichment.name": "Katalog zenginleştirme",
     "lrt.catalogue.enrichment.description": "Tedarikçi ürünlerinden adaylar oluşturur ve bunları katalogla eşleştirir.",
     "lrt.product.images.deletion.name": "Ürün görsellerini silme",
-    "lrt.product.images.deletion.description": "Silinen ürünün görsellerini depolamadan kaldırır."
+    "lrt.product.images.deletion.description": "Silinen ürünün görsellerini depolamadan kaldırır.",
+    "lrt.product.image.storage.sync.name": "Ürün görsellerinin depolama ile senkronizasyonu",
+    "lrt.product.image.storage.sync.description": "Ürün görsellerinin ETag değerlerini depolamadan doldurur ve isteğe bağlı olarak dosyası depolamada olmayan görsel kayıtlarını siler.",
+    "lrt.product.image.storage.sync.overwrite.existing.name": "ETag üzerine yaz",
+    "lrt.product.image.storage.sync.overwrite.existing.description": "Etkinleştirilirse tüm görsellerin ETag değeri güncellenir; aksi halde yalnızca boş olanlar doldurulur.",
+    "lrt.product.image.storage.sync.delete.missing.name": "Eksikleri sil",
+    "lrt.product.image.storage.sync.delete.missing.description": "Etkinleştirilirse dosyası depolamada olmayan görsel kayıtları silinir.",
+    "lrt.product.image.storage.sync.too.many.missing": "Senkronizasyon durduruldu: depolamada dosyası olmayan çok fazla görsel var ({Missing|int} / {Checked|int}). Hiçbir şey silinmedi.",
+    "lrt.product.image.storage.sync.max.missing.ratio.name": "İzin verilen eksik oranı",
+    "lrt.product.image.storage.sync.max.missing.ratio.description": "Dosyası olmayan görsellerin oranı bu değeri (0–1) aşarsa silme işlemi durdurulur.",
+    "lrt.product.image.storage.sync.min.checked.for.missing.ratio.name": "Oran için asgari kontrol",
+    "lrt.product.image.storage.sync.min.checked.for.missing.ratio.description": "Eksik oranı yalnızca bu kadar görsel kontrol edildikten sonra denetlenir.",
+    "lrt.product.image.storage.sync.max.deleted.name": "Azami silme sayısı",
+    "lrt.product.image.storage.sync.max.deleted.description": "Bu sayıdan fazla kayıt silinecekse senkronizasyon durdurulur."
   }
 }
