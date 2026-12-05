@@ -1,12 +1,14 @@
 using Enums;
 using GraphQL.Common.Attributes;
 using HotChocolate;
+using Main.Api.GraphQl.Jobs.Types;
 using Main.Api.GraphQl.Types.Inputs.Product;
 using Main.Api.GraphQl.Types.Product;
 using Main.Modules.Product.Application.Commands.Products;
 using Main.Modules.Product.Application.Commands.Products.AddProductContent;
 using Main.Modules.Product.Application.Commands.Products.CreateProducts;
 using Main.Modules.Product.Application.Commands.Products.MakeLinkageBetweenArticles;
+using Main.Modules.Product.Application.Commands.Products.MergeProducts;
 using Main.Modules.Product.Application.Commands.Products.PatchProduct;
 using Main.Modules.Product.Application.Commands.Products.RemoveProductContent;
 using Main.Modules.Product.Application.Commands.Products.SetProductContentQuantity;
@@ -14,6 +16,7 @@ using Main.Modules.Product.Application.Commands.Products.SetProductSizes;
 using Main.Modules.Product.Application.Commands.Products.SetProductWeight;
 using Main.Modules.Product.Application.Commands.Products.UpsertCharacteristics;
 using MediatR;
+using Security.Core.Interfaces;
 
 namespace Main.Api.GraphQl.Mutations;
 
@@ -46,6 +49,24 @@ public sealed class ProductMutations
 			cancellationToken);
 
 		return new GqlProduct(productId);
+	}
+
+	[GraphQLName("merge")]
+	[RequireAllPermissions(PermissionCodes.ARTICLES_EDIT)]
+	public async Task<GqlJob> MergeAsync(
+		ISender sender,
+		IUserContext userContext,
+		GqlMergeProductsInput input,
+		CancellationToken cancellationToken)
+	{
+		var result = await sender.Send(
+			new MergeProductsCommand(
+				input.SourceId,
+				input.TargetId,
+				input.Notify ? userContext.UserId : null),
+			cancellationToken);
+
+		return new GqlJob(result.JobId);
 	}
 
 	[GraphQLName("delete")]
