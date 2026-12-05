@@ -7,7 +7,7 @@ namespace Main.Modules.Purchase.Persistence.ProductMerging;
 
 public sealed class PurchaseProductMergeParticipant(UnifiedDbContext context) : IProductMergeParticipant
 {
-	public int Order => 30;
+	public int Order => 20;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<PurchaseContent>().CountAsync(x => x.ProductId == sourceId, cancellationToken);

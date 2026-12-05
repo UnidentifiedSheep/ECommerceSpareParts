@@ -9,7 +9,7 @@ namespace Main.Modules.Product.Persistence.ProductMerging;
 public sealed class ProductStockMergeParticipant(UnifiedDbContext context, IQueryableExtensions extensions)
 	: IProductMergeParticipant
 {
-	public int Order => 25;
+	public int Order => 35;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<ProductStock>().CountAsync(x => x.ProductId == sourceId, cancellationToken);
