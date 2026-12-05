@@ -24,6 +24,11 @@ public class ProductImageConfiguration : IEntityTypeConfiguration<ProductImage>
 		builder.Property(e => e.StorageKey).HasColumnName("storage_key").HasMaxLength(255);
 
 		builder
+			.Property(e => e.StorageETag)
+			.HasColumnName("storage_etag")
+			.HasMaxLength(ProductImage.StorageETagMaxLength);
+
+		builder
 			.HasOne<Entities.Product.Product.Product>()
 			.WithMany(p => p.Images)
 			.HasForeignKey(x => x.ProductId)

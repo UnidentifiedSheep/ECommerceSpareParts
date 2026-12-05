@@ -65,7 +65,7 @@ public abstract class DocumentDefinitionBase<TRequest, TSchema>(
 			$"{uploadStartedAtUtc:yyyy/MM/dd}/{Guid.NewGuid():N}" +
 			renderedType.GetFileExtension();
 		var bucket = options.Value.Documents;
-		var uploadedKey = await s3Service.UploadFileAsync(
+		var uploaded = await s3Service.UploadFileAsync(
 			bucket.Name,
 			output,
 			key,
@@ -74,7 +74,7 @@ public abstract class DocumentDefinitionBase<TRequest, TSchema>(
 		return new DocumentResponse
 		{
 			BucketName = bucket.Name,
-			StorageKey = uploadedKey
+			StorageKey = uploaded.Key
 		};
 	}
 

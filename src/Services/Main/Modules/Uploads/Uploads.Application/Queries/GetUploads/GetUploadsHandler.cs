@@ -23,7 +23,7 @@ public class GetUploadsHandler(
 			opt.Name,
 			request.Cursor.CursorValue,
 			request.Cursor.Size,
-			cancellationToken);
+			ct: cancellationToken);
 
 		var baseUrl = opt.PublicBaseUrl.EndsWith('/') ? opt.PublicBaseUrl : opt.PublicBaseUrl + "/";
 		var files = result

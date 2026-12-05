@@ -15,7 +15,7 @@ public sealed class S3Service(
 	[FromKeyedServices(Visibility.External)]
 	IAmazonS3 externalClient) : IS3Service
 {
-	public async Task<string> UploadFileAsync(
+	public async Task<S3UploadResult> UploadFileAsync(
 		string bucketName,
 		Stream stream,
 		string keyName,
@@ -30,8 +30,8 @@ public sealed class S3Service(
 			UseChunkEncoding = false
 		};
 
-		await internalClient.PutObjectAsync(request);
-		return keyName;
+		var response = await internalClient.PutObjectAsync(request);
+		return new S3UploadResult(keyName, NormalizeETag(response.ETag));
 	}
 
 	public Task<Response<IStreamResponse>> DownloadFileAsync(
@@ -150,13 +150,15 @@ public sealed class S3Service(
 		string bucketName,
 		string? continuationToken,
 		int size,
+		string? prefix = null,
 		CancellationToken ct = default)
 	{
 		var request = new ListObjectsV2Request
 		{
 			BucketName = bucketName,
 			ContinuationToken = string.IsNullOrWhiteSpace(continuationToken) ? null : continuationToken,
-			MaxKeys = size
+			MaxKeys = size,
+			Prefix = string.IsNullOrWhiteSpace(prefix) ? null : prefix
 		};
 
 		var response = await internalClient.ListObjectsV2Async(request, ct);
@@ -165,7 +167,8 @@ public sealed class S3Service(
 			{
 				Key = o.Key,
 				LastModified = o.LastModified,
-				Size = o.Size ?? 0
+				Size = o.Size ?? 0,
+				ETag = NormalizeETag(o.ETag)
 			})
 			.ToList();
 
@@ -285,4 +288,7 @@ public sealed class S3Service(
 		public string? ETag => eTag;
 		public void Dispose() { }
 	}
+
+	private static string? NormalizeETag(string? eTag)
+		=> string.IsNullOrWhiteSpace(eTag) ? null : eTag.Trim().Trim('"');
 }

@@ -8,6 +8,8 @@ namespace Main.Entities.Product.Product;
 
 public class ProductImage : Entity<ProductImage, (int, string)>, ILinqEntity<ProductImage, (int, string)>
 {
+	public const int StorageETagMaxLength = 64;
+
 	private static readonly HashSet<string> SupportedExtensions =
 	[
 		".png",
@@ -30,6 +32,8 @@ public class ProductImage : Entity<ProductImage, (int, string)>, ILinqEntity<Pro
 	public int ProductId { get; }
 
 	public string StorageKey { get; } = null!;
+
+	public string? StorageETag { get; private set; }
 
 	public static Expression<Func<ProductImage, (int, string)>> GetKeySelector()
 		=> x =>
@@ -62,6 +66,14 @@ public class ProductImage : Entity<ProductImage, (int, string)>, ILinqEntity<Pro
 			.EnsureTrue(ArticleImageInvalidExtensionMessage.Instance);
 
 		return new ProductImage(productId, fullStorageKey);
+	}
+
+	public void SetStorageETag(string storageETag)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(storageETag);
+		ArgumentOutOfRangeException.ThrowIfGreaterThan(storageETag.Length, StorageETagMaxLength);
+
+		StorageETag = storageETag;
 	}
 
 	public override void OnCreated() => AddDomainEvent(new ProductImageUpdatedDomainEvent(ProductId));

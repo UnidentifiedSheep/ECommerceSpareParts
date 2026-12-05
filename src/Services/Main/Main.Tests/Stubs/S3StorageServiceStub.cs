@@ -57,7 +57,7 @@ public sealed class S3StorageServiceStub : IS3Service
 					eTag)));
 	}
 
-	public async Task<string> UploadFileAsync(
+	public async Task<S3UploadResult> UploadFileAsync(
 		string bucketName,
 		Stream stream,
 		string keyName,
@@ -65,8 +65,9 @@ public sealed class S3StorageServiceStub : IS3Service
 	{
 		using var buffer = new MemoryStream();
 		await stream.CopyToAsync(buffer);
-		_files[(bucketName, keyName)] = buffer.ToArray();
-		return keyName;
+		var content = buffer.ToArray();
+		_files[(bucketName, keyName)] = content;
+		return new S3UploadResult(keyName, Convert.ToHexStringLower(MD5.HashData(content)));
 	}
 
 	public async Task<DeleteObjectResult> DeleteFileAsync(
@@ -103,6 +104,7 @@ public sealed class S3StorageServiceStub : IS3Service
 		string bucketName,
 		string? continuationToken,
 		int size,
+		string? prefix = null,
 		CancellationToken ct = default)
 		=> throw new NotSupportedException();
 

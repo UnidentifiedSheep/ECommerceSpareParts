@@ -41,9 +41,15 @@ public sealed class ProductMergeParticipant(UnifiedDbContext context) : IProduct
 	}
 
 	private Task MergeImagesAsync(int sourceId, int targetId, CancellationToken cancellationToken)
-		=> context.Set<ProductImage>()
+	{
+		var images = context.Set<ProductImage>();
+
+		return images
 			.Where(x => x.ProductId == sourceId)
+			.Where(x => x.StorageETag == null ||
+				!images.Any(t => t.ProductId == targetId && t.StorageETag == x.StorageETag))
 			.ExecuteUpdateAsync(s => s.SetProperty(x => x.ProductId, targetId), cancellationToken);
+	}
 
 	private async Task MergeCrossesAsync(int sourceId, int targetId, CancellationToken cancellationToken)
 	{
