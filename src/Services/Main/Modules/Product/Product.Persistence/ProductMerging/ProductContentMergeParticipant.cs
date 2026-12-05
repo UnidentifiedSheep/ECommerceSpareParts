@@ -15,46 +15,30 @@ public sealed class ProductContentMergeParticipant(UnifiedDbContext context) : I
 
 	public async Task MergeAsync(int sourceId, int targetId, CancellationToken cancellationToken = default)
 	{
-		var contents = context.Set<ProductContent>();
+		var productIds = new[] { sourceId, targetId };
+		var contents = await context.Set<ProductContent>()
+			.Where(x => productIds.Contains(x.ParentProductId) || productIds.Contains(x.ChildProductId))
+			.ToListAsync(cancellationToken);
 
-		await contents
-			.Where(x => x.ParentProductId == targetId)
-			.Where(x => contents.Any(s => s.ParentProductId == sourceId && s.ChildProductId == x.ChildProductId))
-			.ExecuteUpdateAsync(
-				s => s.SetProperty(
-					x => x.Quantity,
-					x => x.Quantity +
-						contents
-							.Where(c => c.ParentProductId == sourceId && c.ChildProductId == x.ChildProductId)
-							.Select(c => c.Quantity)
-							.First()),
-				cancellationToken);
-
-		await contents
-			.Where(x => x.ParentProductId == sourceId && x.ChildProductId != targetId)
-			.Where(x => !contents.Any(t => t.ParentProductId == targetId && t.ChildProductId == x.ChildProductId))
-			.ExecuteUpdateAsync(s => s.SetProperty(x => x.ParentProductId, targetId), cancellationToken);
-
-		await contents
-			.Where(x => x.ChildProductId == targetId)
-			.Where(x => contents.Any(s => s.ChildProductId == sourceId && s.ParentProductId == x.ParentProductId))
-			.ExecuteUpdateAsync(
-				s => s.SetProperty(
-					x => x.Quantity,
-					x => x.Quantity +
-						contents
-							.Where(c => c.ChildProductId == sourceId && c.ParentProductId == x.ParentProductId)
-							.Select(c => c.Quantity)
-							.First()),
-				cancellationToken);
-
-		await contents
-			.Where(x => x.ChildProductId == sourceId && x.ParentProductId != targetId)
-			.Where(x => !contents.Any(t => t.ChildProductId == targetId && t.ParentProductId == x.ParentProductId))
-			.ExecuteUpdateAsync(s => s.SetProperty(x => x.ChildProductId, targetId), cancellationToken);
-
-		await contents
+		var sourceContents = contents
 			.Where(x => x.ParentProductId == sourceId || x.ChildProductId == sourceId)
-			.ExecuteDeleteAsync(cancellationToken);
+			.ToList();
+		if (sourceContents.Count == 0)
+			return;
+
+		var keys = contents.Except(sourceContents).Select(x => x.GetId()).ToHashSet();
+		var merged = new List<ProductContent>();
+
+		foreach (var content in sourceContents)
+		{
+			var parentId = content.ParentProductId == sourceId ? targetId : content.ParentProductId;
+			var childId = content.ChildProductId == sourceId ? targetId : content.ChildProductId;
+			if (parentId != childId && keys.Add((parentId, childId)))
+				merged.Add(ProductContent.Create(parentId, childId, content.Quantity));
+		}
+
+		context.RemoveRange(sourceContents);
+		await context.AddRangeAsync(merged, cancellationToken);
+		await context.SaveChangesAsync(cancellationToken);
 	}
 }

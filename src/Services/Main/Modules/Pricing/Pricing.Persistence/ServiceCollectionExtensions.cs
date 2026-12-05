@@ -19,7 +19,9 @@ public static class ServiceCollectionExtensions
 		services.AddScoped<IProductPriceOptionRepository, ProductPriceOptionRepository>();
 		services.AddScoped<IPriceOfferRefreshStateRepository, PriceOfferRefreshStateRepository>();
 		services.AddScoped<IPriceOfferDailyStatRepository, PriceOfferDailyStatRepository>();
-		services.AddScoped<IProductMergeParticipant, PricingProductMergeParticipant>();
+		services.AddScoped<IProductMergeParticipant, PriceOfferMergeParticipant>();
+		services.AddScoped<IProductMergeParticipant, PriceOfferDailyStatMergeParticipant>();
+		services.AddScoped<IProductMergeParticipant, PriceCandidateRecalculationMergeParticipant>();
 
 		return services;
 	}

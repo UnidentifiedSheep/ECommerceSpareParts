@@ -6,6 +6,7 @@ using Pricing.Application.Interfaces.Persistence;
 using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Tests.TestContainers.Combined;
+using Tests.TestContexts;
 
 namespace Tests.Persistence;
 
@@ -16,8 +17,7 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 	private static readonly DateTime Afternoon = new(2026, 11, 25, 15, 0, 0, DateTimeKind.Utc);
 
 	public PriceOfferRefreshStateRepositoryTests(CombinedContainerFixture fixture) : base(fixture)
-	{
-	}
+		=> RegisterBasicContext<ProductTestContext>();
 
 	private IPriceOfferRefreshStateRepository Repository
 		=> Scope.ServiceProvider.GetRequiredService<IPriceOfferRefreshStateRepository>();
@@ -76,7 +76,7 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 	public async Task Upsert_ExistingWithoutUpdateTime_IsAllowed()
 	{
 		await Repository.UpsertStatesAsync(
-			[PriceOfferRefreshState.Create(1, PriceOfferSource.Armtek, StorageCode)],
+			[PriceOfferRefreshState.Create(ProductId(1), PriceOfferSource.Armtek, StorageCode)],
 			CancellationToken);
 
 		var allowed = await Repository.UpsertStatesAsync(
@@ -133,13 +133,15 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 		(await GetStatesAsync()).Should().BeEmpty();
 	}
 
-	private static PriceOfferRefreshState State(
-		int productId,
+	private int ProductId(int index) => GetContext<ProductTestContext>().Products[index].Id;
+
+	private PriceOfferRefreshState State(
+		int productIndex,
 		PriceOfferSource source,
 		DateTime updatedAt,
 		int offersCount)
 	{
-		var state = PriceOfferRefreshState.Create(productId, source, StorageCode);
+		var state = PriceOfferRefreshState.Create(ProductId(productIndex), source, StorageCode);
 		state.OffersUpdated(updatedAt, offersCount);
 		return state;
 	}

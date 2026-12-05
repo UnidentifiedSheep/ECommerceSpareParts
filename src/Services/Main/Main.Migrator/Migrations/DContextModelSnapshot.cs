@@ -4989,6 +4989,16 @@ namespace Main.Migrator.Migrations
                         .HasConstraintName("price_offer_daily_stat_product_id_fk");
                 });
 
+            modelBuilder.Entity("Pricing.Entities.Offers.PriceOfferRefreshState", b =>
+                {
+                    b.HasOne("Main.Entities.Product.Product.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("price_offer_refresh_state_product_id_fk");
+                });
+
             modelBuilder.Entity("Pricing.Entities.Offers.ProductPriceOption", b =>
                 {
                     b.HasOne("Pricing.Entities.Offers.PriceOffer", "PriceOffer")

@@ -4,6 +4,9 @@ using Persistence.Context;
 
 namespace Main.Modules.Cart.Persistence.ProductMerging;
 
+// TODO: Cart layer is incomplete. When it is finalized, rework the merge:
+// lock source and target cart rows (FOR UPDATE by user_id, product_id) before summing counts,
+// otherwise a concurrent cart update of the source row can be lost.
 public sealed class CartProductMergeParticipant(UnifiedDbContext context) : IProductMergeParticipant
 {
 	public int Order => 60;
