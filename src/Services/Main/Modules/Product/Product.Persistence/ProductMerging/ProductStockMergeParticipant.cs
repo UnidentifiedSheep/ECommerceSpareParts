@@ -2,12 +2,14 @@ using Main.Entities.Product.Stock;
 using Main.Modules.Product.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
+using Persistence.Interfaces;
 
 namespace Main.Modules.Product.Persistence.ProductMerging;
 
-public sealed class ProductStockMergeParticipant(UnifiedDbContext context) : IProductMergeParticipant
+public sealed class ProductStockMergeParticipant(UnifiedDbContext context, IQueryableExtensions extensions)
+	: IProductMergeParticipant
 {
-	public int Order => 17;
+	public int Order => 25;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<ProductStock>().CountAsync(x => x.ProductId == sourceId, cancellationToken);
@@ -15,6 +17,12 @@ public sealed class ProductStockMergeParticipant(UnifiedDbContext context) : IPr
 	public async Task MergeAsync(int sourceId, int targetId, CancellationToken cancellationToken = default)
 	{
 		var stocks = context.Set<ProductStock>();
+
+		await extensions.ForUpdate(stocks.Where(x => x.ProductId == sourceId || x.ProductId == targetId))
+			.OrderBy(x => x.StorageCode)
+			.ThenBy(x => x.ProductId)
+			.Select(x => x.ProductId)
+			.ToListAsync(cancellationToken);
 
 		await stocks
 			.Where(x => x.ProductId == targetId)
