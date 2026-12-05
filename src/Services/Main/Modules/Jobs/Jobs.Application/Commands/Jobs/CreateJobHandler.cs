@@ -1,7 +1,10 @@
+using Application.Common.Exceptions;
+using Application.Common.Interfaces;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Services;
 using Application.Common.Models;
 using Attributes;
+using NamedObject.Core.Interfaces;
 
 namespace Main.Modules.Jobs.Application.Commands.Jobs;
 
@@ -12,13 +15,18 @@ public record CreateJobCommand(string SystemName, string InputState, int MaxAtte
 
 public record CreateJobResult(Guid JobId);
 
-public class CreateJobHandler(IJobService jobService)
+public class CreateJobHandler(
+	IJobService jobService,
+	INamedObjectRegistry<ILrtNamedObject> registry)
 	: ICommandHandler<CreateJobCommand, CreateJobResult>
 {
 	public async Task<CreateJobResult> Handle(
 		CreateJobCommand request,
 		CancellationToken cancellationToken)
 	{
+		if (registry.TryGetBySystemName(request.SystemName) is { IsUserLaunchable: false })
+			throw new LrtNotUserLaunchableException(request.SystemName);
+
 		var jobIds = await jobService.TryEnqueueJobsAsync(
 			[
 				new JobItem(

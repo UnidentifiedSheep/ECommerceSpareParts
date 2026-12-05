@@ -7,4 +7,6 @@ public interface ILrtDescriptor
 	Type StateType { get; }
 
 	Type? OutputType => null;
+
+	bool IsUserLaunchable => true;
 }

@@ -66,6 +66,8 @@ public abstract class LrtBase<TInputState, TState>(
 
 	public virtual Type? OutputType => null;
 
+	public virtual bool IsUserLaunchable => true;
+
 	public async Task ExecuteAsync(
 		Guid jobId,
 		Guid leaseHolderId,

@@ -2,6 +2,7 @@
   "culture": "en",
   "messages": {
     "job.not.found": "Requested job not found.",
-    "job.schedule.not.found": "Requested job schedule not found."
+    "job.schedule.not.found": "Requested job schedule not found.",
+    "job.lrt.not.user.launchable": "This job cannot be started manually."
   }
 }
