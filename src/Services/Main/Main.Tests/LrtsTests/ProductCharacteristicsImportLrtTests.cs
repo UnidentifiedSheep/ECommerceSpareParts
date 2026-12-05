@@ -29,7 +29,9 @@ using Tests.TestContexts;
 namespace Tests.LrtsTests;
 
 public sealed class ProductCharacteristicsImportLrtTests : CsvLrtIntegrationTest<
-	ProductCharacteristicsImportLrtTests.TestProductCharacteristicsImportLrt>
+	ProductCharacteristicsImportLrtTests.TestProductCharacteristicsImportLrt,
+	ProductCharacteristicsImportInputState,
+	ProductCharacteristicsImportState>
 {
 	public ProductCharacteristicsImportLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProductTestContext>();
@@ -120,8 +122,8 @@ public sealed class ProductCharacteristicsImportLrtTests : CsvLrtIntegrationTest
 				rows,
 				fileName => new ProductCharacteristicsImportInputState { FileName = fileName });
 
-			execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-			var state = execution.GetState<ProductCharacteristicsImportState>();
+			execution.ShouldSucceed();
+			var state = execution.State;
 			state.Checkpoint!.CurrentLine.Should().Be(7);
 			state.Errors.Should().BeEmpty();
 		}
@@ -185,8 +187,8 @@ public sealed class ProductCharacteristicsImportLrtTests : CsvLrtIntegrationTest
 			],
 			fileName => new ProductCharacteristicsImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductCharacteristicsImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(8);
 		state.Errors.Select(error => error.RowIdx).Should().Equal(Enumerable.Range(1, 6));
 		var values =
@@ -235,7 +237,7 @@ public sealed class ProductCharacteristicsImportLrtTests : CsvLrtIntegrationTest
 		execution.Job.Attempts.Should().Be(1);
 		execution.Job.ErrorMessage.Should().Contain("product_characteristics_product_id_fk");
 		GetPublishedSnapshots().Should().BeEmpty();
-		execution.GetState<ProductCharacteristicsImportState>().Checkpoint.Should().BeNull();
+		execution.State.Checkpoint.Should().BeNull();
 		var value = (await Context.Set<ProductCharacteristic>().AsNoTracking().ToListAsync(CancellationToken))
 			.Should()
 			.ContainSingle()
@@ -304,8 +306,8 @@ public sealed class ProductCharacteristicsImportLrtTests : CsvLrtIntegrationTest
 					value.ToString("D4", CultureInfo.InvariantCulture))),
 			fileName => new ProductCharacteristicsImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductCharacteristicsImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(4);
 		state.Errors.Should().BeEmpty();
 		var value = (await Context.Set<ProductCharacteristic>().AsNoTracking().ToListAsync(CancellationToken))
@@ -363,7 +365,7 @@ public sealed class ProductCharacteristicsImportLrtTests : CsvLrtIntegrationTest
 			],
 			fileName => new ProductCharacteristicsImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
+		execution.ShouldSucceed();
 		var snapshot = GetPublishedSnapshots().Should().ContainSingle().Which;
 		snapshot.ProductId.Should().Be(product.Id);
 		snapshot.Characteristics
@@ -395,8 +397,8 @@ public sealed class ProductCharacteristicsImportLrtTests : CsvLrtIntegrationTest
 				: [],
 			fileName => new ProductCharacteristicsImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		execution.GetState<ProductCharacteristicsImportState>().Checkpoint!.CurrentLine
+		execution.ShouldSucceed();
+		execution.State.Checkpoint!.CurrentLine
 			.Should()
 			.Be(invalidRow ? 1 : 0);
 		GetPublishedSnapshots().Should().BeEmpty();
@@ -494,13 +496,11 @@ public sealed class ProductCharacteristicsImportLrtTests : CsvLrtIntegrationTest
 			fileName,
 			content);
 
-		var execution = await ExecuteLrt(
-			JsonSerializer.Serialize(new ProductCharacteristicsImportInputState { FileName = fileName }),
-			cancellationToken: CancellationToken);
+		var execution = await ExecuteLrt(new ProductCharacteristicsImportInputState { FileName = fileName });
 
 		failed.Should().BeTrue();
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var checkpoint = execution.GetState<ProductCharacteristicsImportState>().Checkpoint!;
+		execution.ShouldSucceed();
+		var checkpoint = execution.State.Checkpoint!;
 		checkpoint.CurrentLine.Should().Be(5);
 		checkpoint.Offset.Should().Be(Encoding.UTF8.GetByteCount(content));
 		storage.GetDownloadOffsets("uploads", fileName)

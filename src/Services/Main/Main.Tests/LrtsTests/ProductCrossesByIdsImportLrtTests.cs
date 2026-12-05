@@ -1,14 +1,14 @@
-using Domain.CommonEnums;
 using FluentAssertions;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Application.Lrts.ProductCrossesByIdsImport;
 using Microsoft.EntityFrameworkCore;
+using Tests.Extensions;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
 
 namespace Tests.LrtsTests;
 
-public sealed class ProductCrossesByIdsImportLrtTests : CsvLrtIntegrationTest<ProductCrossesByIdsImportLrt>
+public sealed class ProductCrossesByIdsImportLrtTests : CsvLrtIntegrationTest<ProductCrossesByIdsImportLrt, ProductCrossesByIdsImportInputState, ProductCrossesByIdsImportState>
 {
 	public ProductCrossesByIdsImportLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProductTestContext>();
@@ -31,8 +31,8 @@ public sealed class ProductCrossesByIdsImportLrtTests : CsvLrtIntegrationTest<Pr
 			],
 			fileName => new ProductCrossesByIdsImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductCrossesByIdsImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(3);
 		state.Errors.Should().BeEmpty();
 		var crosses = await Context.Set<ProductCross>()
@@ -63,8 +63,8 @@ public sealed class ProductCrossesByIdsImportLrtTests : CsvLrtIntegrationTest<Pr
 			],
 			fileName => new ProductCrossesByIdsImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var errors = execution.GetState<ProductCrossesByIdsImportState>().Errors;
+		execution.ShouldSucceed();
+		var errors = execution.State.Errors;
 		errors.Select(x => x.RowIdx)
 			.Should()
 			.Equal(

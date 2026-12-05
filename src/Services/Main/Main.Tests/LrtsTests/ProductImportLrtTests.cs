@@ -27,7 +27,10 @@ using Sku = Main.Entities.Product.Product.ValueObjects.Sku;
 
 namespace Tests.LrtsTests;
 
-public sealed class ProductImportLrtTests : CsvLrtIntegrationTest<ProductImportLrtTests.TestProductImportLrt>
+public sealed class ProductImportLrtTests : CsvLrtIntegrationTest<
+	ProductImportLrtTests.TestProductImportLrt,
+	ProductImportInputState,
+	ProductImportState>
 {
 	public ProductImportLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProducerTestContext>();
@@ -90,8 +93,8 @@ public sealed class ProductImportLrtTests : CsvLrtIntegrationTest<ProductImportL
 				FileName = fileName
 			});
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Errors.Should().BeEmpty();
 		state.Checkpoint!.CurrentLine.Should().Be(4);
 
@@ -149,8 +152,8 @@ public sealed class ProductImportLrtTests : CsvLrtIntegrationTest<ProductImportL
 			],
 			fileName => new ProductImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Errors.Should().BeEmpty();
 		state.Checkpoint!.CurrentLine.Should().Be(4);
 
@@ -199,8 +202,8 @@ public sealed class ProductImportLrtTests : CsvLrtIntegrationTest<ProductImportL
 			],
 			fileName => new ProductImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(3);
 		state.Errors.Select(error => error.RowIdx).Should().Equal(1, 2);
 
@@ -237,8 +240,8 @@ public sealed class ProductImportLrtTests : CsvLrtIntegrationTest<ProductImportL
 				: [],
 			fileName => new ProductImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		execution.GetState<ProductImportState>().Checkpoint!.CurrentLine.Should().Be(duplicate ? 1 : 0);
+		execution.ShouldSucceed();
+		execution.State.Checkpoint!.CurrentLine.Should().Be(duplicate ? 1 : 0);
 		AssertPublishedProducts([]);
 	}
 
@@ -308,13 +311,11 @@ public sealed class ProductImportLrtTests : CsvLrtIntegrationTest<ProductImportL
 			fileName,
 			content);
 
-		var execution = await ExecuteLrt(
-			JsonSerializer.Serialize(new ProductImportInputState { FileName = fileName }),
-			cancellationToken: CancellationToken);
+		var execution = await ExecuteLrt(new ProductImportInputState { FileName = fileName });
 
 		failed.Should().BeTrue();
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var checkpoint = execution.GetState<ProductImportState>().Checkpoint!;
+		execution.ShouldSucceed();
+		var checkpoint = execution.State.Checkpoint!;
 		checkpoint.CurrentLine.Should().Be(4);
 		checkpoint.Offset.Should().Be(Encoding.UTF8.GetByteCount(content));
 		storage.GetDownloadOffsets("uploads", fileName)

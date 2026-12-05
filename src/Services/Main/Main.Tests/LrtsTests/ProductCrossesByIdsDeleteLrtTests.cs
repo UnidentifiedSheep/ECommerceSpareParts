@@ -1,16 +1,16 @@
-using Domain.CommonEnums;
 using FluentAssertions;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Application.Lrts.ProductCrossesByIdsDelete;
 using Main.Modules.Product.Application.Products.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Tests.Extensions;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
 
 namespace Tests.LrtsTests;
 
-public sealed class ProductCrossesByIdsDeleteLrtTests : CsvLrtIntegrationTest<ProductCrossesByIdsDeleteLrt>
+public sealed class ProductCrossesByIdsDeleteLrtTests : CsvLrtIntegrationTest<ProductCrossesByIdsDeleteLrt, ProductCrossesByIdsDeleteInputState, ProductCrossesByIdsDeleteState>
 {
 	public ProductCrossesByIdsDeleteLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProductTestContext>();
@@ -41,8 +41,8 @@ public sealed class ProductCrossesByIdsDeleteLrtTests : CsvLrtIntegrationTest<Pr
 			],
 			fileName => new ProductCrossesByIdsDeleteInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductCrossesByIdsDeleteState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(4);
 		state.Errors.Should().BeEmpty();
 		var crosses = await Context.Set<ProductCross>()
@@ -76,8 +76,8 @@ public sealed class ProductCrossesByIdsDeleteLrtTests : CsvLrtIntegrationTest<Pr
 			],
 			fileName => new ProductCrossesByIdsDeleteInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		execution.GetState<ProductCrossesByIdsDeleteState>()
+		execution.ShouldSucceed();
+		execution.State
 			.Errors
 			.Select(x => x.RowIdx)
 			.Should()

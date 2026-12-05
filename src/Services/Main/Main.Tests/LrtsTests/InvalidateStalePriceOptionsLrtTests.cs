@@ -1,5 +1,5 @@
+using Application.Common;
 using Application.Common.Interfaces.Settings;
-using Domain.CommonEnums;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,7 +17,7 @@ using Tests.TestContexts.Storage;
 
 namespace Tests.LrtsTests;
 
-public sealed class InvalidateStalePriceOptionsLrtTests : LrtIntegrationTest<InvalidateStalePriceOptionsLrt>
+public sealed class InvalidateStalePriceOptionsLrtTests : LrtIntegrationTest<InvalidateStalePriceOptionsLrt, NoneInputState, InvalidateStalePriceOptionsState>
 {
 	public InvalidateStalePriceOptionsLrtTests(CombinedContainerFixture fixture) : base(fixture)
 	{
@@ -40,9 +40,9 @@ public sealed class InvalidateStalePriceOptionsLrtTests : LrtIntegrationTest<Inv
 		await AddOptionAsync(0, markupVersion, appliersVersion, settingsVersion);
 		await AddOptionAsync(-3, markupVersion, appliersVersion, settingsVersion);
 
-		var execution = await ExecuteLrt(cancellationToken: CancellationToken);
+		var execution = await ExecuteLrt(new NoneInputState());
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
+		execution.ShouldSucceed();
 		var remaining = await Context.Set<ProductPriceOption>()
 			.AsNoTracking()
 			.Select(x => x.PriceOfferId)

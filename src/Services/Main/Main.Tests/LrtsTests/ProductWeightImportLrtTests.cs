@@ -1,15 +1,15 @@
-using Domain.CommonEnums;
 using Enums.Units;
 using FluentAssertions;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Application.Lrts.ProductWeightImport;
 using Microsoft.EntityFrameworkCore;
+using Tests.Extensions;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
 
 namespace Tests.LrtsTests;
 
-public sealed class ProductWeightImportLrtTests : CsvLrtIntegrationTest<ProductWeightImportLrt>
+public sealed class ProductWeightImportLrtTests : CsvLrtIntegrationTest<ProductWeightImportLrt, ProductWeightImportInputState, ProductWeightImportState>
 {
 	public ProductWeightImportLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProductTestContext>();
@@ -54,8 +54,8 @@ public sealed class ProductWeightImportLrtTests : CsvLrtIntegrationTest<ProductW
 			],
 			fileName => new ProductWeightImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductWeightImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(5);
 		state.Errors.Should().ContainSingle(error => error.RowIdx == 5);
 		var weights = await Context.Set<ProductWeight>()
@@ -118,8 +118,8 @@ public sealed class ProductWeightImportLrtTests : CsvLrtIntegrationTest<ProductW
 			],
 			fileName => new ProductWeightImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductWeightImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(10);
 		state.Errors.Select(error => error.RowIdx).Should().BeEquivalentTo(Enumerable.Range(1, 9));
 		var weight = (await Context.Set<ProductWeight>().AsNoTracking().ToListAsync(CancellationToken))
@@ -144,8 +144,8 @@ public sealed class ProductWeightImportLrtTests : CsvLrtIntegrationTest<ProductW
 					weight)),
 			fileName => new ProductWeightImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductWeightImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(1001);
 		state.Errors.Should().BeEmpty();
 		var weight = (await Context.Set<ProductWeight>().AsNoTracking().ToListAsync(CancellationToken))

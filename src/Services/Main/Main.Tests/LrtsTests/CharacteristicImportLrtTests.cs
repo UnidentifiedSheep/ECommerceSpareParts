@@ -1,4 +1,3 @@
-using Domain.CommonEnums;
 using FluentAssertions;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Application.Lrts.CharacteristicImport;
@@ -10,7 +9,7 @@ using Tests.TestContainers.Combined;
 namespace Tests.LrtsTests;
 
 public sealed class CharacteristicImportLrtTests(CombinedContainerFixture fixture)
-	: CsvLrtIntegrationTest<CharacteristicImportLrt>(fixture)
+	: CsvLrtIntegrationTest<CharacteristicImportLrt, CharacteristicImportInputState, CharacteristicImportState>(fixture)
 {
 	[Fact]
 	public async Task Import_SkipsNormalizedDuplicates_AndCanBeRepeated()
@@ -35,8 +34,8 @@ public sealed class CharacteristicImportLrtTests(CombinedContainerFixture fixtur
 				rows,
 				fileName => new CharacteristicImportInputState { FileName = fileName });
 
-			execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-			var state = execution.GetState<CharacteristicImportState>();
+			execution.ShouldSucceed();
+			var state = execution.State;
 			state.Checkpoint!.CurrentLine.Should().Be(5);
 			state.Errors.Should().BeEmpty();
 		}
@@ -74,8 +73,8 @@ public sealed class CharacteristicImportLrtTests(CombinedContainerFixture fixtur
 			],
 			fileName => new CharacteristicImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<CharacteristicImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(6);
 		state.Errors
 			.Select(error => error.RowIdx)
@@ -106,8 +105,8 @@ public sealed class CharacteristicImportLrtTests(CombinedContainerFixture fixtur
 				.Append(CsvRow("  BRAKE COLOR  ")),
 			fileName => new CharacteristicImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<CharacteristicImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(1001);
 		state.Errors.Should().BeEmpty();
 		(await Context.Set<Characteristic>().AsNoTracking().ToListAsync(CancellationToken))
@@ -123,8 +122,8 @@ public sealed class CharacteristicImportLrtTests(CombinedContainerFixture fixtur
 			[CsvRow("Brake Color"), CsvRow("Material")],
 			fileName => new CharacteristicImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<CharacteristicImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(2);
 		state.Errors.Select(error => error.RowIdx).Should().Equal(1, 2);
 		(await Context.Set<Characteristic>().CountAsync(CancellationToken)).Should().Be(0);

@@ -1,4 +1,3 @@
-using Domain.CommonEnums;
 using FluentAssertions;
 using Main.Entities.Product.Producer;
 using Main.Modules.Product.Application.Lrts.ProducerAliasesImport;
@@ -10,7 +9,7 @@ using Tests.TestContexts;
 
 namespace Tests.LrtsTests;
 
-public sealed class ProducerAliasImportLrtTests : CsvLrtIntegrationTest<ProducerAliasImportLrt>
+public sealed class ProducerAliasImportLrtTests : CsvLrtIntegrationTest<ProducerAliasImportLrt, ProducerAliasesImportInputState, ProducerAliasesImportState>
 {
 	public ProducerAliasImportLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProducerTestContext>();
@@ -39,8 +38,8 @@ public sealed class ProducerAliasImportLrtTests : CsvLrtIntegrationTest<Producer
 				FileName = fileName
 			});
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProducerAliasesImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Errors.Should().HaveCount(3);
 		var aliases = await Context.Set<ProducerAlias>().AsNoTracking().ToListAsync(CancellationToken);
 		aliases.Should().ContainSingle(x => x.Alias == "NEW ALIAS");

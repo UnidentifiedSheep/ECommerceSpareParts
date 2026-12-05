@@ -1,4 +1,4 @@
-using Domain.CommonEnums;
+using Application.Common;
 using FluentAssertions;
 using Main.Entities.Auth;
 using Main.Modules.Identity.Application.Lrts;
@@ -10,7 +10,7 @@ using Tests.TestContainers.Combined;
 namespace Tests.LrtsTests;
 
 public sealed class ClearExpiredTokensLrtTests(CombinedContainerFixture fixture)
-	: LrtIntegrationTest<ClearExpiredTokensLrt>(fixture)
+	: LrtIntegrationTest<ClearExpiredTokensLrt, NoneInputState, NoneInputState>(fixture)
 {
 	[Fact]
 	public async Task Execute_RemovesExpiredTokensAndPreservesUnexpiredAndNonExpiringTokens()
@@ -30,9 +30,9 @@ public sealed class ClearExpiredTokensLrtTests(CombinedContainerFixture fixture)
 		var noExpiry = await AddTokenAsync(user.Id, null);
 		await Context.SaveChangesAsync(CancellationToken);
 
-		var execution = await ExecuteLrt(cancellationToken: CancellationToken);
+		var execution = await ExecuteLrt(new NoneInputState());
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
+		execution.ShouldSucceed();
 		var remaining = await Context.Set<UserToken>()
 			.AsNoTracking()
 			.Select(x => x.Id)
@@ -43,11 +43,11 @@ public sealed class ClearExpiredTokensLrtTests(CombinedContainerFixture fixture)
 	[Fact]
 	public async Task Execute_EmptyTableAndRepeatedCleanupSucceed()
 	{
-		var first = await ExecuteLrt(cancellationToken: CancellationToken);
-		var second = await ExecuteLrt(cancellationToken: CancellationToken);
+		var first = await ExecuteLrt(new NoneInputState());
+		var second = await ExecuteLrt(new NoneInputState());
 
-		first.Job.Status.Should().Be(JobStatus.Succeeded, first.Job.ErrorMessage);
-		second.Job.Status.Should().Be(JobStatus.Succeeded, second.Job.ErrorMessage);
+		first.ShouldSucceed();
+		second.ShouldSucceed();
 		(await Context.Set<UserToken>().CountAsync(CancellationToken)).Should().Be(0);
 	}
 
