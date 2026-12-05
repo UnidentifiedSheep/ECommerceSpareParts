@@ -1,6 +1,8 @@
+using System.Text.Json;
 using Application.Common.Interfaces;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Persistence;
+using Application.Common.LRT;
 using Attributes;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -50,4 +52,18 @@ public abstract class LrtIntegrationTest<TLrt>(CombinedContainerFixture fixture)
 		await using var lease = _environmentLease;
 		using var scope = Scope;
 	}
+}
+
+public abstract class LrtIntegrationTest<TLrt, TInputState, TState>(CombinedContainerFixture fixture)
+	: LrtIntegrationTest<TLrt>(fixture)
+	where TLrt : LrtBase<TInputState, TState>
+	where TInputState : class, IInputState
+	where TState : class
+{
+	protected async Task<LrtExecutionResult<TState>> ExecuteLrt(TInputState input, int maxAttempts = 3)
+		=> new(
+			await ExecuteLrt(
+				JsonSerializer.Serialize(input),
+				maxAttempts,
+				CancellationToken));
 }

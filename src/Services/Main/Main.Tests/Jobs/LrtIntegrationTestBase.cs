@@ -65,3 +65,10 @@ public sealed record LrtExecutionResult(Job Job)
 			throw new InvalidOperationException(
 				$"LRT state could not be deserialized as '{typeof(TState).Name}'.");
 }
+
+public sealed record LrtExecutionResult<TState>(LrtExecutionResult Raw) where TState : class
+{
+	public Job Job => Raw.Job;
+
+	public TState State => Raw.GetState<TState>();
+}
