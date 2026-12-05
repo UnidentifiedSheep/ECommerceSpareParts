@@ -15,8 +15,8 @@ using Persistence.Context;
 namespace Main.Migrator.Migrations
 {
     [DbContext(typeof(UnifiedDbContext))]
-    [Migration("20261205170116_AddProductMergesAndImageStorageETag")]
-    partial class AddProductMergesAndImageStorageETag
+    [Migration("20261205184313_AddProductImageStorageETag")]
+    partial class AddProductImageStorageETag
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -2392,60 +2392,6 @@ namespace Main.Migrator.Migrations
                     b.ToTable("product_images", "public");
                 });
 
-            modelBuilder.Entity("Main.Entities.Product.Product.ProductMerge", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<Guid?>("CreatedBy")
-                        .HasColumnType("uuid")
-                        .HasColumnName("created_by");
-
-                    b.Property<Guid>("JobId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("job_id");
-
-                    b.Property<int>("SourceId")
-                        .HasColumnType("integer")
-                        .HasColumnName("source_id");
-
-                    b.Property<string>("SourceNormalizedSku")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasColumnName("source_normalized_sku");
-
-                    b.Property<int>("SourceProducerId")
-                        .HasColumnType("integer")
-                        .HasColumnName("source_producer_id");
-
-                    b.Property<int>("TargetId")
-                        .HasColumnType("integer")
-                        .HasColumnName("target_id");
-
-                    b.HasKey("Id")
-                        .HasName("product_merges_pk");
-
-                    b.HasIndex(new[] { "JobId" }, "product_merges_job_id_index");
-
-                    b.HasIndex(new[] { "SourceId" }, "product_merges_source_id_index")
-                        .IsUnique();
-
-                    b.HasIndex(new[] { "SourceNormalizedSku", "SourceProducerId" }, "product_merges_source_normalized_sku_producer_id_index");
-
-                    b.HasIndex(new[] { "TargetId" }, "product_merges_target_id_index");
-
-                    b.ToTable("product_merges", "public");
-                });
-
             modelBuilder.Entity("Main.Entities.Product.Product.ProductSize", b =>
                 {
                     b.Property<int>("ProductId")
@@ -4691,18 +4637,6 @@ namespace Main.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("product_images_product_id_fk");
-                });
-
-            modelBuilder.Entity("Main.Entities.Product.Product.ProductMerge", b =>
-                {
-                    b.HasOne("Main.Entities.Product.Product.Product", "Target")
-                        .WithMany()
-                        .HasForeignKey("TargetId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("product_merges_target_id_fk");
-
-                    b.Navigation("Target");
                 });
 
             modelBuilder.Entity("Main.Entities.Product.Product.ProductSize", b =>
