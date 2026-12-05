@@ -1,0 +1,39 @@
+using Main.Entities.Product.Stock;
+using Main.Modules.Product.Abstractions;
+using Microsoft.EntityFrameworkCore;
+using Persistence.Context;
+
+namespace Main.Modules.Product.Persistence.ProductMerging;
+
+public sealed class ProductStockMergeParticipant(UnifiedDbContext context) : IProductMergeParticipant
+{
+	public int Order => 17;
+
+	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
+		=> context.Set<ProductStock>().CountAsync(x => x.ProductId == sourceId, cancellationToken);
+
+	public async Task MergeAsync(int sourceId, int targetId, CancellationToken cancellationToken = default)
+	{
+		var stocks = context.Set<ProductStock>();
+
+		await stocks
+			.Where(x => x.ProductId == targetId)
+			.Where(x => stocks.Any(s => s.ProductId == sourceId && s.StorageCode == x.StorageCode))
+			.ExecuteUpdateAsync(
+				s => s.SetProperty(
+					x => x.Quantity,
+					x => x.Quantity +
+						stocks
+							.Where(c => c.ProductId == sourceId && c.StorageCode == x.StorageCode)
+							.Select(c => c.Quantity)
+							.First()),
+				cancellationToken);
+
+		await stocks
+			.Where(x => x.ProductId == sourceId)
+			.Where(x => !stocks.Any(t => t.ProductId == targetId && t.StorageCode == x.StorageCode))
+			.ExecuteUpdateAsync(s => s.SetProperty(x => x.ProductId, targetId), cancellationToken);
+
+		await stocks.Where(x => x.ProductId == sourceId).ExecuteDeleteAsync(cancellationToken);
+	}
+}
