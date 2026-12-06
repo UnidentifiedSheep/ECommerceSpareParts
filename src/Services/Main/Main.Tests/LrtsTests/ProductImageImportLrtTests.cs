@@ -194,4 +194,28 @@ public sealed class ProductImageImportLrtTests : CsvLrtIntegrationTest<ProductIm
 		(await Context.Set<ProductImage>().AsNoTracking().ToListAsync(CancellationToken)).Should()
 			.ContainSingle();
 	}
+
+	[Fact]
+	public async Task ETagColumn_IsStoredWithoutQuotes_AndTooLongValueIsRowError()
+	{
+		var product = TestContext.Products[0];
+
+		var execution = await ExecuteCsv(
+			"ProductId,FileName,ETag",
+			[
+				CsvRow(product.Id, "with-etag.webp", "\"0123456789abcdef0123456789abcdef\""),
+				CsvRow(product.Id, "without-etag.webp", string.Empty),
+				CsvRow(product.Id, "too-long.webp", new string('a', ProductImage.StorageETagMaxLength + 1))
+			],
+			fileName => new ProductImageImportInputState { FileName = fileName });
+
+		execution.ShouldSucceed();
+		execution.State.Errors.Should().ContainSingle();
+		var images = await Context.Set<ProductImage>().AsNoTracking().ToListAsync(CancellationToken);
+		images.Single(image => image.StorageKey.EndsWith("with-etag.webp"))
+			.StorageETag.Should()
+			.Be("0123456789abcdef0123456789abcdef");
+		images.Single(image => image.StorageKey.EndsWith("without-etag.webp")).StorageETag.Should().BeNull();
+		images.Should().NotContain(image => image.StorageKey.EndsWith("too-long.webp"));
+	}
 }
