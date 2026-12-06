@@ -40,5 +40,6 @@ public sealed class PriceCandidateRecalculationMergeParticipant(
 					}))
 				.ToList(),
 			cancellationToken);
+		await context.SaveChangesAsync(cancellationToken);
 	}
 }

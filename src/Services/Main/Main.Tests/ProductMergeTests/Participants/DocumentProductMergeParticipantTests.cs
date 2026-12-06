@@ -1,0 +1,109 @@
+using FluentAssertions;
+using Main.Entities.Order.Order;
+using Main.Entities.Purchase.Purchase;
+using Main.Entities.Sale.Sale;
+using Main.Entities.Storage.Storage;
+using Main.Modules.Order.Persistence.ProductMerging;
+using Main.Modules.Purchase.Persistence.ProductMerging;
+using Main.Modules.Sale.Persistence.ProductMerging;
+using Main.Modules.Storage.Persistence.ProductMerging;
+using Tests.TestContainers.Combined;
+using Tests.TestContexts.Order;
+using Tests.TestContexts.Purchase;
+using Tests.TestContexts.Sale;
+using Tests.TestContexts.Storage;
+
+namespace Tests.ProductMergeTests.Participants;
+
+public sealed class StorageProductMergeParticipantTests : ProductMergeParticipantTestsBase<StorageProductMergeParticipant>
+{
+	public StorageProductMergeParticipantTests(CombinedContainerFixture fixture) : base(fixture)
+		=> RegisterBasicContext<StorageContentTestContext>();
+
+	protected override int SourceId => GetContext<StorageContentTestContext>().StorageContents.First().ProductId;
+
+	protected override int TargetId => Products.First(x => x.Id != SourceId).Id;
+
+	[Fact]
+	public async Task MovesStorageContents()
+	{
+		var expected = (await LoadAsync<StorageContent>()).Count(x => x.ProductId == SourceId);
+		(await CountAsync()).Should().Be(expected);
+
+		await MergeAsync();
+
+		var contents = await LoadAsync<StorageContent>();
+		contents.Should().NotContain(x => x.ProductId == SourceId);
+		contents.Count(x => x.ProductId == TargetId).Should().BeGreaterThanOrEqualTo(expected);
+	}
+}
+
+public sealed class PurchaseProductMergeParticipantTests : ProductMergeParticipantTestsBase<PurchaseProductMergeParticipant>
+{
+	public PurchaseProductMergeParticipantTests(CombinedContainerFixture fixture) : base(fixture)
+		=> RegisterBasicContext<PurchaseTestContext>();
+
+	protected override int SourceId => GetContext<PurchaseTestContext>().Product.Id;
+
+	protected override int TargetId => Products.First(x => x.Id != SourceId).Id;
+
+	[Fact]
+	public async Task MovesPurchaseContents()
+	{
+		var expected = (await LoadAsync<PurchaseContent>()).Count(x => x.ProductId == SourceId);
+		expected.Should().BePositive();
+		(await CountAsync()).Should().Be(expected);
+
+		await MergeAsync();
+
+		var contents = await LoadAsync<PurchaseContent>();
+		contents.Should().NotContain(x => x.ProductId == SourceId);
+		contents.Count(x => x.ProductId == TargetId).Should().BeGreaterThanOrEqualTo(expected);
+	}
+}
+
+public sealed class SaleProductMergeParticipantTests : ProductMergeParticipantTestsBase<SaleProductMergeParticipant>
+{
+	public SaleProductMergeParticipantTests(CombinedContainerFixture fixture) : base(fixture)
+		=> RegisterBasicContext<SaleTestContext>();
+
+	protected override int SourceId => GetContext<SaleTestContext>().Product.Id;
+
+	protected override int TargetId => Products.First(x => x.Id != SourceId).Id;
+
+	[Fact]
+	public async Task MovesSaleContents()
+	{
+		var expected = (await LoadAsync<SaleContent>()).Count(x => x.ProductId == SourceId);
+		expected.Should().BePositive();
+		(await CountAsync()).Should().Be(expected);
+
+		await MergeAsync();
+
+		var contents = await LoadAsync<SaleContent>();
+		contents.Should().NotContain(x => x.ProductId == SourceId);
+		contents.Count(x => x.ProductId == TargetId).Should().BeGreaterThanOrEqualTo(expected);
+	}
+}
+
+public sealed class OrderProductMergeParticipantTests : ProductMergeParticipantTestsBase<OrderProductMergeParticipant>
+{
+	public OrderProductMergeParticipantTests(CombinedContainerFixture fixture) : base(fixture)
+		=> RegisterBasicContext<OrderTestContext>();
+
+	protected override int TargetId => Products[2].Id;
+
+	[Fact]
+	public async Task MovesOrderItems()
+	{
+		var expected = (await LoadAsync<OrderItem>()).Count(x => x.ProductId == SourceId);
+		expected.Should().BePositive();
+		(await CountAsync()).Should().Be(expected);
+
+		await MergeAsync();
+
+		var items = await LoadAsync<OrderItem>();
+		items.Should().NotContain(x => x.ProductId == SourceId);
+		items.Count(x => x.ProductId == TargetId).Should().BeGreaterThanOrEqualTo(expected);
+	}
+}
