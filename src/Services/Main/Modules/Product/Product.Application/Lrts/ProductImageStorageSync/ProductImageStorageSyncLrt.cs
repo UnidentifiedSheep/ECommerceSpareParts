@@ -24,7 +24,7 @@ public class ProductImageStorageSyncLrt(
 	ILogger<ProductImageStorageSyncLrt> logger)
 	: LrtBase<ProductImageStorageSyncInputState, ProductImageStorageSyncState>(transactions, logger)
 {
-	private const int BatchSize = 500;
+	private const int BatchSize = 200;
 
 	public const string Name = nameof(ProductImageStorageSyncLrt);
 
@@ -53,6 +53,7 @@ public class ProductImageStorageSyncLrt(
 				return;
 
 			var (eTags, missing) = await LookupAsync(bucket, keys);
+			await RenewLeaseAsync(LeaseDuration);
 
 			if (inputState.DeleteMissing && missing.Count > 0)
 				EnsureSafeToDelete(missing.Count, keys.Count, inputState);

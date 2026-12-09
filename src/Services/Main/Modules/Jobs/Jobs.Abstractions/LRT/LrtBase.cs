@@ -105,7 +105,9 @@ public abstract class LrtBase<TInputState, TState>(
 			}
 			catch (LrtInterruptedException e)
 			{
-				await AttemptOrFailJobAsync(e, true);
+				if (await TryAttemptOrFailJobAsync(e, true) is null)
+					break;
+
 				logger.LogWarning(
 					e,
 					"LRT execution interrupted. JobId: {JobId}",
@@ -122,7 +124,19 @@ public abstract class LrtBase<TInputState, TState>(
 			}
 			catch (JobCancellationRequestedException e)
 			{
-				await CancelJobAsync();
+				try
+				{
+					await CancelJobAsync();
+				}
+				catch (JobLeaseLostException)
+				{
+					logger.LogWarning(
+						e,
+						"LRT cancellation could not be recorded because lease was lost. JobId: {JobId}",
+						JobId);
+					break;
+				}
+
 				logger.LogInformation(
 					e,
 					"LRT execution cancelled by request. JobId: {JobId}",
@@ -132,7 +146,11 @@ public abstract class LrtBase<TInputState, TState>(
 			}
 			catch (Exception e)
 			{
-				if (await AttemptOrFailJobAsync(e))
+				var retry = await TryAttemptOrFailJobAsync(e);
+				if (retry is null)
+					break;
+
+				if (retry.Value)
 				{
 					if (Initialized)
 						await ReloadStateAsync();
@@ -342,6 +360,22 @@ public abstract class LrtBase<TInputState, TState>(
 				return false;
 			},
 			CancellationToken);
+
+	private async Task<bool?> TryAttemptOrFailJobAsync(Exception exception, bool forceFail = false)
+	{
+		try
+		{
+			return await AttemptOrFailJobAsync(exception, forceFail);
+		}
+		catch (JobLeaseLostException)
+		{
+			logger.LogError(
+				exception,
+				"LRT failure could not be recorded because lease was lost. JobId: {JobId}",
+				JobId);
+			return null;
+		}
+	}
 
 	protected virtual Task OnFailedAsync(
 		IApplicationTransactionContext context,

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Application.Common.Exceptions;
 using Application.Common.Interfaces;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Persistence;
@@ -148,6 +149,53 @@ public class LrtBaseTests
 			TestContext.Current.CancellationToken);
 
 		fixture.Job.Status.Should().Be(JobStatus.Processing);
+	}
+
+	[Fact]
+	public async Task ExecuteAsync_DoWorkFailsAfterLeaseLost_LogsOriginalErrorAndStops()
+	{
+		var fixture = CreateFixture();
+		var lrt = fixture.CreateLrt();
+		var failure = new InvalidOperationException("storage timeout");
+		lrt.Work = _ =>
+		{
+			fixture.LoseLease();
+			throw failure;
+		};
+
+		var act = () => lrt.ExecuteAsync(
+			fixture.JobId,
+			fixture.LeaseHolderId,
+			TestContext.Current.CancellationToken);
+
+		await act.Should().NotThrowAsync();
+		lrt.DoWorkCalls.Should().Be(1);
+		fixture.Job.Status.Should().Be(JobStatus.Processing);
+		fixture.Job.Attempts.Should().Be(1);
+		fixture.VerifyErrorLogged(failure);
+	}
+
+	[Fact]
+	public async Task ExecuteAsync_InterruptedAfterLeaseLost_LogsInterruptionAndStops()
+	{
+		var fixture = CreateFixture();
+		var lrt = fixture.CreateLrt();
+		lrt.Work = x =>
+		{
+			fixture.LoseLease();
+			x.InterruptForTest("manual stop");
+			return Task.CompletedTask;
+		};
+
+		var act = () => lrt.ExecuteAsync(
+			fixture.JobId,
+			fixture.LeaseHolderId,
+			TestContext.Current.CancellationToken);
+
+		await act.Should().NotThrowAsync();
+		fixture.Job.Status.Should().Be(JobStatus.Processing);
+		fixture.Job.ErrorMessage.Should().BeNull();
+		fixture.VerifyErrorLogged<LrtInterruptedException>();
 	}
 
 	[Fact]
@@ -363,6 +411,29 @@ public class LrtBaseTests
 		public MessageBrokerStub Publisher { get; } = new();
 
 		public Mock<ILogger> Logger { get; } = new();
+
+		public void LoseLease()
+			=> typeof(Job).GetProperty(nameof(Job.LeaseHolderId))!.SetValue(Job, Guid.NewGuid());
+
+		public void VerifyErrorLogged(Exception exception)
+			=> Logger.Verify(
+				x => x.Log(
+					LogLevel.Error,
+					It.IsAny<EventId>(),
+					It.IsAny<It.IsAnyType>(),
+					exception,
+					It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
+				Times.Once);
+
+		public void VerifyErrorLogged<TException>() where TException : Exception
+			=> Logger.Verify(
+				x => x.Log(
+					LogLevel.Error,
+					It.IsAny<EventId>(),
+					It.IsAny<It.IsAnyType>(),
+					It.IsAny<TException>(),
+					It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
+				Times.Once);
 
 		public TestLrt CreateLrt()
 			=> new(
