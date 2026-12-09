@@ -24,8 +24,6 @@ public class DynamicApplierNamedObject : ApplierNamedObjectBase
 
 	public override ILocalizableMessage NameLocalizationMessage => EmptyMessage.Instance;
 
-	public override ILocalizableMessage DescriptionLocalizationMessage => EmptyMessage.Instance;
-
 	public override string SystemName { get; }
 
 	public override int Order { get; }

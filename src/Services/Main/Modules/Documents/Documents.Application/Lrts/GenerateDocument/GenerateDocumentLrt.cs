@@ -180,8 +180,8 @@ public class GenerateDocumentLrt(
 					new DocumentGeneratedNotificationData(
 						notificationLocalizer,
 						culture,
-						definition.Name,
-						definition.Description,
+						definition.NameLocalizationMessage,
+						definition.DescriptionLocalizationMessage,
 						request.RequestId,
 						documentUrl.AbsoluteUri)),
 				[new InAppRecipient(request.RequesterId.Value)],

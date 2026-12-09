@@ -15,7 +15,7 @@ public sealed class ProductStockMergeParticipant(UnifiedDbContext context, IQuer
 
 	public string SystemName => "stocks";
 
-	public ILocalizableMessage Label => ProductMergeParticipantStocksMessage.Instance;
+	public ILocalizableMessage NameLocalizationMessage => ProductMergeParticipantStocksMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<ProductStock>().CountAsync(x => x.ProductId == sourceId, cancellationToken);

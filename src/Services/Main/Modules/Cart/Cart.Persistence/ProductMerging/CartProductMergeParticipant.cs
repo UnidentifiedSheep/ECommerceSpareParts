@@ -15,7 +15,7 @@ public sealed class CartProductMergeParticipant(UnifiedDbContext context) : IPro
 
 	public string SystemName => "carts";
 
-	public ILocalizableMessage Label => ProductMergeParticipantCartsMessage.Instance;
+	public ILocalizableMessage NameLocalizationMessage => ProductMergeParticipantCartsMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<Entities.Cart.Cart.Cart>().CountAsync(x => x.ProductId == sourceId, cancellationToken);

@@ -51,7 +51,7 @@ public class GetProductMergePreviewHandler(
 			var count = await participant.CountAsync(request.SourceId, cancellationToken);
 			if (count > 0)
 				affectedRows.Add(
-					new ProductMergeAffectedRows(participant.SystemName, localizer.Get(participant.Label), count));
+					new ProductMergeAffectedRows(participant.SystemName, localizer.Get(participant.NameLocalizationMessage), count));
 		}
 
 		return new ProductMergePreviewResult(

@@ -16,9 +16,6 @@ public class PriceRoundingApplier(ISettingsService settingsService)
 	public override ILocalizableMessage NameLocalizationMessage
 		=> PriceApplierPriceRoundingNameMessage.Instance;
 
-	public override ILocalizableMessage DescriptionLocalizationMessage
-		=> PriceApplierPriceRoundingDescriptionMessage.Instance;
-
 	public override int Order => 100000;
 
 	public override async ValueTask<PriceCalculationState> ApplyAsync(

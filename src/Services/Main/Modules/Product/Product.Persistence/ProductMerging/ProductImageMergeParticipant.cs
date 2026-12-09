@@ -17,7 +17,7 @@ public sealed class ProductImageMergeParticipant(UnifiedDbContext context, IOpti
 
 	public string SystemName => "images";
 
-	public ILocalizableMessage Label => ProductMergeParticipantImagesMessage.Instance;
+	public ILocalizableMessage NameLocalizationMessage => ProductMergeParticipantImagesMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<ProductImage>().CountAsync(x => x.ProductId == sourceId, cancellationToken);

@@ -14,7 +14,7 @@ public sealed class ProductDimensionsMergeParticipant(UnifiedDbContext context) 
 
 	public string SystemName => "dimensions";
 
-	public ILocalizableMessage Label => ProductMergeParticipantDimensionsMessage.Instance;
+	public ILocalizableMessage NameLocalizationMessage => ProductMergeParticipantDimensionsMessage.Instance;
 
 	public async Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> await context.Set<ProductSize>().CountAsync(x => x.ProductId == sourceId, cancellationToken) +

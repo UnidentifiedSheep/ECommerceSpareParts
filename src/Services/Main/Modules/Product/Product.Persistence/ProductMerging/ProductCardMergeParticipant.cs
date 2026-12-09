@@ -14,7 +14,7 @@ public sealed class ProductCardMergeParticipant(UnifiedDbContext context) : IPro
 
 	public string SystemName => "card";
 
-	public ILocalizableMessage Label => ProductMergeParticipantCardMessage.Instance;
+	public ILocalizableMessage NameLocalizationMessage => ProductMergeParticipantCardMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> Task.FromResult(0);

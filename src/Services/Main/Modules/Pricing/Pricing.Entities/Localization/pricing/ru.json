@@ -1,14 +1,10 @@
-﻿{
+{
   "culture": "ru",
   "messages": {
     "price.applier.markup.name": "Наценка",
-    "price.applier.markup.description": "Применяет наценку к цене в соответствии с настроенными диапазонами наценок.",
     "price.applier.price.rounding.name": "Округление цены",
-    "price.applier.price.rounding.description": "Округляет цену в соответствии с настроенным шагом округления.",
     "price.applier.minimum.supplier.price.name": "Минимальная цена поставщика",
-    "price.applier.minimum.supplier.price.description": "Повышает цену до минимальной цены предложения поставщика, если доступны рыночные данные.",
     "price.applier.uniqueness.additional.markup.name": "Дополнительная наценка для уникального товара",
-    "price.applier.uniqueness.additional.markup.description": "Применяет дополнительную наценку, если у товара нет рыночных предложений.",
     "price.applier.order.required": "Порядок применения правила цены обязателен.",
     "price.applier.name.required": "Название правила цены обязательно.",
     "price.applier.name.max.length": "Название правила цены не должно превышать 128 символов.",

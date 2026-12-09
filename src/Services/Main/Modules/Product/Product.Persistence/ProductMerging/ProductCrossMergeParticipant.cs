@@ -13,7 +13,7 @@ public sealed class ProductCrossMergeParticipant(UnifiedDbContext context) : IPr
 
 	public string SystemName => "crosses";
 
-	public ILocalizableMessage Label => ProductMergeParticipantCrossesMessage.Instance;
+	public ILocalizableMessage NameLocalizationMessage => ProductMergeParticipantCrossesMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<ProductCross>()

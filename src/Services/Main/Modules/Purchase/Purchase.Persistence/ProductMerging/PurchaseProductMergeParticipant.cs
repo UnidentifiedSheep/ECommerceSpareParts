@@ -13,7 +13,7 @@ public sealed class PurchaseProductMergeParticipant(UnifiedDbContext context) : 
 
 	public string SystemName => "purchases";
 
-	public ILocalizableMessage Label => ProductMergeParticipantPurchasesMessage.Instance;
+	public ILocalizableMessage NameLocalizationMessage => ProductMergeParticipantPurchasesMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<PurchaseContent>().CountAsync(x => x.ProductId == sourceId, cancellationToken);

@@ -4,10 +4,8 @@ using NamedObject.Core.Interfaces;
 
 namespace Main.Modules.Product.Abstractions;
 
-public interface IProductMergeParticipant : INamedObject
+public interface IProductMergeParticipant : INamedObject, ILocalizableName
 {
-	ILocalizableMessage Label { get; }
-
 	int Order { get; }
 
 	Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default);

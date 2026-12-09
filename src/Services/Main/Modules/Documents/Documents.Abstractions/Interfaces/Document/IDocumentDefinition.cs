@@ -1,5 +1,4 @@
 using Enums;
-using Locan.Core.Interfaces;
 using NamedObject.Core.Interfaces;
 
 namespace Main.Application.Document.Interfaces.Document;
@@ -13,15 +12,13 @@ public interface IDocumentDefinition<in TRequest, TResponse> : IDocumentDefiniti
 		CancellationToken token = default);
 }
 
-public interface IDocumentDefinition : INamedObject
+public interface IDocumentDefinition : INamedObject, ILocalizableName, ILocalizableDescription
 {
 	string DocumentGroup { get; }
 	IReadOnlyCollection<PermissionCodes> RequiredPermissions { get; }
 	Type SchemaType { get; }
 	Type RequestType { get; }
 
-	ILocalizableMessage Name { get; }
-	ILocalizableMessage Description { get; }
 	bool SupportsDocumentType(DocumentType documentType);
 
 	Task<IDocumentResponse> GenerateAsync(

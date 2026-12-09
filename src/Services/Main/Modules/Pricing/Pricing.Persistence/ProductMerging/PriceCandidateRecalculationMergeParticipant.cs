@@ -20,7 +20,7 @@ public sealed class PriceCandidateRecalculationMergeParticipant(
 
 	public string SystemName => "priceRecalculation";
 
-	public ILocalizableMessage Label => ProductMergeParticipantPriceRecalculationMessage.Instance;
+	public ILocalizableMessage NameLocalizationMessage => ProductMergeParticipantPriceRecalculationMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> Task.FromResult(0);

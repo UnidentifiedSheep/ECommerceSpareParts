@@ -14,7 +14,7 @@ public sealed class ProductEanMergeParticipant(UnifiedDbContext context) : IProd
 
 	public string SystemName => "eans";
 
-	public ILocalizableMessage Label => ProductMergeParticipantEansMessage.Instance;
+	public ILocalizableMessage NameLocalizationMessage => ProductMergeParticipantEansMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<ProductEan>().CountAsync(x => x.ProductId == sourceId, cancellationToken);

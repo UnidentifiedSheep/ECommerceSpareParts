@@ -14,7 +14,7 @@ public sealed class ProductCharacteristicMergeParticipant(UnifiedDbContext conte
 
 	public string SystemName => "characteristics";
 
-	public ILocalizableMessage Label => ProductMergeParticipantCharacteristicsMessage.Instance;
+	public ILocalizableMessage NameLocalizationMessage => ProductMergeParticipantCharacteristicsMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<ProductCharacteristic>().CountAsync(x => x.ProductId == sourceId, cancellationToken);

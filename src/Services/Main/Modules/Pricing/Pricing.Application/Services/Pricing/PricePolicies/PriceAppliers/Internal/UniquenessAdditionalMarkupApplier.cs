@@ -15,9 +15,6 @@ public class UniquenessAdditionalMarkupApplier(ISettingsService settingsService)
 	public override ILocalizableMessage NameLocalizationMessage
 		=> PriceApplierUniquenessAdditionalMarkupNameMessage.Instance;
 
-	public override ILocalizableMessage DescriptionLocalizationMessage
-		=> PriceApplierUniquenessAdditionalMarkupDescriptionMessage.Instance;
-
 	public override int Order => 10000;
 
 	public override async ValueTask<PriceCalculationState> ApplyAsync(
