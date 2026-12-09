@@ -42,8 +42,28 @@ public abstract class
 		await Context.AddAsync(job, cancellationToken);
 		await Context.SaveChangesAsync(cancellationToken);
 
+		return await RunAsync(lrt, job.Id, leaseHolderId, cancellationToken);
+	}
+
+	protected async Task<LrtExecutionResult> ExecuteJob(Guid jobId, CancellationToken cancellationToken = default)
+	{
+		var lrt = ActivatorUtilities.CreateInstance<TLrt>(Scope.ServiceProvider);
+		var leaseHolderId = Guid.NewGuid();
+		var job = await Context.Set<Job>().SingleAsync(x => x.Id == jobId, cancellationToken);
+		job.AcquireLease(leaseHolderId, TimeSpan.FromMinutes(5));
+		await Context.SaveChangesAsync(cancellationToken);
+
+		return await RunAsync(lrt, jobId, leaseHolderId, cancellationToken);
+	}
+
+	private async Task<LrtExecutionResult> RunAsync(
+		TLrt lrt,
+		Guid jobId,
+		Guid leaseHolderId,
+		CancellationToken cancellationToken)
+	{
 		await lrt.ExecuteAsync(
-			job.Id,
+			jobId,
 			leaseHolderId,
 			cancellationToken);
 
@@ -52,7 +72,7 @@ public abstract class
 		var persistedJob = await verificationContext
 			.Set<Job>()
 			.AsNoTracking()
-			.SingleAsync(x => x.Id == job.Id, cancellationToken);
+			.SingleAsync(x => x.Id == jobId, cancellationToken);
 
 		return new LrtExecutionResult(persistedJob);
 	}
@@ -64,4 +84,11 @@ public sealed record LrtExecutionResult(Job Job)
 		=> LrtStateSerializer.DeserializeState<TState>(Job.State) ??
 			throw new InvalidOperationException(
 				$"LRT state could not be deserialized as '{typeof(TState).Name}'.");
+}
+
+public sealed record LrtExecutionResult<TState>(LrtExecutionResult Raw) where TState : class
+{
+	public Job Job => Raw.Job;
+
+	public TState State => Raw.GetState<TState>();
 }

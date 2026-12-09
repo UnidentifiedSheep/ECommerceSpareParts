@@ -1,14 +1,14 @@
-using Domain.CommonEnums;
 using FluentAssertions;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Application.Lrts.ProductCrossesImport;
 using Microsoft.EntityFrameworkCore;
+using Tests.Extensions;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
 
 namespace Tests.LrtsTests;
 
-public sealed class ProductCrossesImportLrtTests : CsvLrtIntegrationTest<ProductCrossesImportLrt>
+public sealed class ProductCrossesImportLrtTests : CsvLrtIntegrationTest<ProductCrossesImportLrt, ProductCrossesImportInputState, ProductCrossesImportState>
 {
 	public ProductCrossesImportLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProductTestContext>();
@@ -33,8 +33,8 @@ public sealed class ProductCrossesImportLrtTests : CsvLrtIntegrationTest<Product
 			],
 			fileName => new ProductCrossesImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var errors = execution.GetState<ProductCrossesImportState>().Errors;
+		execution.ShouldSucceed();
+		var errors = execution.State.Errors;
 		errors.Should().ContainSingle();
 		errors[0].Message.Should().Contain(missingSku).And.Contain(producer.Name);
 	}
@@ -65,8 +65,8 @@ public sealed class ProductCrossesImportLrtTests : CsvLrtIntegrationTest<Product
 				FileName = fileName
 			});
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductCrossesImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Errors.Should().BeEmpty();
 		(await Context.Set<ProductCross>().AsNoTracking().CountAsync(CancellationToken)).Should().Be(1);
 	}

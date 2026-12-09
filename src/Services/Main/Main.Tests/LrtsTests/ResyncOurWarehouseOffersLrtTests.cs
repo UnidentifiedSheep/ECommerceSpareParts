@@ -1,4 +1,4 @@
-using Domain.CommonEnums;
+using Application.Common;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application.Lrts.ResyncOurWarehouseOffers;
@@ -13,7 +13,7 @@ using Tests.TestContexts.Storage;
 
 namespace Tests.LrtsTests;
 
-public sealed class ResyncOurWarehouseOffersLrtTests : LrtIntegrationTest<ResyncOurWarehouseOffersLrt>
+public sealed class ResyncOurWarehouseOffersLrtTests : LrtIntegrationTest<ResyncOurWarehouseOffersLrt, NoneInputState, ResyncOurWarehouseOffersState>
 {
 	public ResyncOurWarehouseOffersLrtTests(CombinedContainerFixture fixture) : base(fixture)
 	{
@@ -29,9 +29,9 @@ public sealed class ResyncOurWarehouseOffersLrtTests : LrtIntegrationTest<Resync
 		await AddOfferAsync(PriceOfferSource.OurWarehouse, -2);
 		var supplierEmpty = await AddOfferAsync(PriceOfferSource.Armtek, 0);
 
-		var execution = await ExecuteLrt(cancellationToken: CancellationToken);
+		var execution = await ExecuteLrt(new NoneInputState());
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
+		execution.ShouldSucceed();
 		var remaining = await Context.Set<PriceOffer>()
 			.AsNoTracking()
 			.Select(x => x.Id)

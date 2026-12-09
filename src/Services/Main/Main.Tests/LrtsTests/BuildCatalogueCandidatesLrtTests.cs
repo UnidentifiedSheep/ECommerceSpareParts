@@ -1,4 +1,4 @@
-using Domain.CommonEnums;
+using Application.Common;
 using Enums;
 using FluentAssertions;
 using Main.Entities.Product.Product.Enrichment;
@@ -11,7 +11,7 @@ using Tests.TestContexts;
 
 namespace Tests.LrtsTests;
 
-public sealed class BuildCatalogueCandidatesLrtTests : LrtIntegrationTest<BuildCatalogueCandidatesLrt>
+public sealed class BuildCatalogueCandidatesLrtTests : LrtIntegrationTest<BuildCatalogueCandidatesLrt, NoneInputState, BuildCatalogueCandidatesState>
 {
 	public BuildCatalogueCandidatesLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProducerTestContext>();
@@ -31,10 +31,10 @@ public sealed class BuildCatalogueCandidatesLrtTests : LrtIntegrationTest<BuildC
 			producer.Name,
 			Supplier.Tmtr);
 
-		var execution = await ExecuteLrt(cancellationToken: CancellationToken);
-		var state = execution.GetState<BuildCatalogueCandidatesState>();
+		var execution = await ExecuteLrt(new NoneInputState());
+		var state = execution.State;
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded);
+		execution.ShouldSucceed();
 		state.LastProcessedId.Should().Be(Math.Max(firstProduct.Id, secondProduct.Id));
 		state.ProcessedRows.Should().Be(2);
 		state.AssignedRows.Should().Be(2);
@@ -65,10 +65,10 @@ public sealed class BuildCatalogueCandidatesLrtTests : LrtIntegrationTest<BuildC
 			producer.Name,
 			Supplier.Armtek);
 
-		var execution = await ExecuteLrt(cancellationToken: CancellationToken);
-		var state = execution.GetState<BuildCatalogueCandidatesState>();
+		var execution = await ExecuteLrt(new NoneInputState());
+		var state = execution.State;
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded);
+		execution.ShouldSucceed();
 		state.AssignedRows.Should().Be(1);
 		(await Context.Set<CatalogueCandidate>().CountAsync(CancellationToken)).Should().Be(1);
 
@@ -88,10 +88,10 @@ public sealed class BuildCatalogueCandidatesLrtTests : LrtIntegrationTest<BuildC
 			$"unknown-{Guid.NewGuid():N}",
 			Supplier.Armtek);
 
-		var execution = await ExecuteLrt(cancellationToken: CancellationToken);
-		var state = execution.GetState<BuildCatalogueCandidatesState>();
+		var execution = await ExecuteLrt(new NoneInputState());
+		var state = execution.State;
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded);
+		execution.ShouldSucceed();
 		state.LastProcessedId.Should().Be(supplierProduct.Id);
 		state.ProcessedRows.Should().Be(1);
 		state.AssignedRows.Should().Be(0);

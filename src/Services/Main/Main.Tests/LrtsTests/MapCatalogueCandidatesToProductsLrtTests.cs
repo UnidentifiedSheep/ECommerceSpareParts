@@ -1,4 +1,4 @@
-using Domain.CommonEnums;
+using Application.Common;
 using FluentAssertions;
 using Main.Entities.Product.Product.Enrichment;
 using Main.Modules.Product.Application.Lrts.EnrichCatalogue.MapCatalogueCandidatesToProducts;
@@ -11,7 +11,7 @@ using Tests.TestContexts;
 namespace Tests.LrtsTests;
 
 public sealed class
-	MapCatalogueCandidatesToProductsLrtTests : LrtIntegrationTest<MapCatalogueCandidatesToProductsLrt>
+	MapCatalogueCandidatesToProductsLrtTests : LrtIntegrationTest<MapCatalogueCandidatesToProductsLrt, NoneInputState, MapCatalogueCandidatesToProductsState>
 {
 	public MapCatalogueCandidatesToProductsLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProductTestContext>();
@@ -27,10 +27,10 @@ public sealed class
 			.WithProducerId(product.ProducerId)
 			.BuildAndAddToDb(Context, CancellationToken);
 
-		var execution = await ExecuteLrt(cancellationToken: CancellationToken);
-		var state = execution.GetState<MapCatalogueCandidatesToProductsState>();
+		var execution = await ExecuteLrt(new NoneInputState());
+		var state = execution.State;
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded);
+		execution.ShouldSucceed();
 		state.LastProcessedId.Should().Be(candidate.Id);
 		state.ProcessedRows.Should().Be(1);
 		state.MappedRows.Should().Be(1);
@@ -52,10 +52,10 @@ public sealed class
 			.WithProducerId(TestContext.ProducerTestContext.Producers[0].Id)
 			.BuildAndAddToDb(Context, CancellationToken);
 
-		var execution = await ExecuteLrt(cancellationToken: CancellationToken);
-		var state = execution.GetState<MapCatalogueCandidatesToProductsState>();
+		var execution = await ExecuteLrt(new NoneInputState());
+		var state = execution.State;
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded);
+		execution.ShouldSucceed();
 		state.LastProcessedId.Should().Be(candidate.Id);
 		state.ProcessedRows.Should().Be(1);
 		state.MappedRows.Should().Be(0);

@@ -22,7 +22,6 @@ internal sealed class BulkProductContext(DbContextOptions<BulkProductContext> op
 		product.Property(x => x.PackingUnit).HasColumnName("packing_unit");
 		product.Property(x => x.ProducerId).HasColumnName("producer_id");
 		product.Property(x => x.Indicator).HasColumnName("indicator").HasMaxLength(24);
-		product.Property(x => x.CategoryId).HasColumnName("category_id");
 		product.Property(x => x.ProductGroupId).HasColumnName("product_group_id");
 		product.Property(x => x.Popularity).HasColumnName("popularity").HasDefaultValue(1L);
 		product.Property(x => x.RowVersion).HasColumnName("xmin").IsRowVersion();

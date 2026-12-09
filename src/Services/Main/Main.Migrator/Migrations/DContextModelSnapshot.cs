@@ -2134,10 +2134,6 @@ namespace Main.Migrator.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CategoryId")
-                        .HasColumnType("integer")
-                        .HasColumnName("category_id");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -2230,8 +2226,6 @@ namespace Main.Migrator.Migrations
 
                     b.HasIndex("WhoUpdated")
                         .HasDatabaseName("products_who_updated_idx");
-
-                    b.HasIndex(new[] { "CategoryId" }, "products_category_id_index");
 
                     b.HasIndex(new[] { "PairId" }, "products_pair_id_index")
                         .IsUnique();
@@ -2374,6 +2368,11 @@ namespace Main.Migrator.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
                         .HasColumnName("storage_key");
+
+                    b.Property<string>("StorageETag")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("storage_etag");
 
                     b.HasKey("ProductId", "StorageKey")
                         .HasName("product_images_pk");
@@ -4982,6 +4981,16 @@ namespace Main.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("price_offer_daily_stat_product_id_fk");
+                });
+
+            modelBuilder.Entity("Pricing.Entities.Offers.PriceOfferRefreshState", b =>
+                {
+                    b.HasOne("Main.Entities.Product.Product.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("price_offer_refresh_state_product_id_fk");
                 });
 
             modelBuilder.Entity("Pricing.Entities.Offers.ProductPriceOption", b =>

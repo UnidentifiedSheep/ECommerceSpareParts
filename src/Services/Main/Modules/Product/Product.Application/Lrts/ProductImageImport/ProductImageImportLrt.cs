@@ -35,6 +35,8 @@ public class ProductImageImportLrt(
 	public const string Name = nameof(ProductImageImportLrt);
 
 	public override string SystemName => Name;
+
+	public override bool IsUserLaunchable => false;
 	public override ILocalizableMessage NameLocalizationMessage => LrtProductImageImportNameMessage.Instance;
 
 	public override ILocalizableMessage DescriptionLocalizationMessage
@@ -60,9 +62,21 @@ public class ProductImageImportLrt(
 			return false;
 		}
 
+		var eTag = row.ETag?.Trim().Trim('"');
+		if (eTag?.Length > ProductImage.StorageETagMaxLength)
+		{
+			errors.Add(
+				CreateError(
+					rowIdx,
+					StringLocalizer.Get(LrtProductImageImportInvalidEtagMessage.Instance)));
+			return false;
+		}
+
 		try
 		{
 			item = ProductImage.CreateFromStorageKey(row.ProductId, row.FileName);
+			if (!string.IsNullOrEmpty(eTag))
+				item.SetStorageETag(eTag);
 			return true;
 		}
 		catch (Exception ex)
@@ -143,5 +157,9 @@ public class ProductImageImportLrt(
 
 		[Name("FileName")]
 		public required string FileName { get; init; }
+
+		[Name("ETag")]
+		[Optional]
+		public string? ETag { get; init; }
 	}
 }

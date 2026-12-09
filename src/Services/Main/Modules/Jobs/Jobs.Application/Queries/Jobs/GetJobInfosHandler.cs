@@ -28,7 +28,8 @@ public sealed class GetJobInfosHandler(
 		CancellationToken cancellationToken)
 	{
 		var lrts = request.SystemNames is null
-			? registry.All.Select(lrt => (Key: lrt.SystemName, Lrt: lrt))
+			? registry.All.Where(lrt => lrt.IsUserLaunchable)
+				.Select(lrt => (Key: lrt.SystemName, Lrt: lrt))
 			: request.SystemNames
 				.Select(name => (Key: name, Lrt: registry.TryGetBySystemName(name)))
 				.Where(x => x.Lrt is not null)

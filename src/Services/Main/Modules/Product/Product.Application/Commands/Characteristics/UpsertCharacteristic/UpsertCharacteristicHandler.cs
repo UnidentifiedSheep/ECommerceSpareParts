@@ -5,6 +5,7 @@ using Application.Common.Interfaces.Repositories;
 using Attributes;
 using Main.Entities.Product.Exceptions;
 using Main.Entities.Product.Product;
+using Main.Modules.Product.Abstractions.Dtos.Product;
 using Main.Modules.Product.Application.Dtos.Product;
 
 namespace Main.Modules.Product.Application.Commands.Characteristics.UpsertCharacteristic;

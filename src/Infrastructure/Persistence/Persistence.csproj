@@ -34,5 +34,4 @@
         <ProjectReference Include="..\..\Services\Application.Common\Application.Common.csproj"/>
     </ItemGroup>
 
-
 </Project>

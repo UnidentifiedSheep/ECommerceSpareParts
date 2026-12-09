@@ -7,12 +7,13 @@ using Main.Modules.Product.Application.Products.Interfaces;
 using Main.Modules.Product.Application.Static;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Tests.Extensions;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
 
 namespace Tests.LrtsTests;
 
-public sealed class ProductImageImportLrtTests : CsvLrtIntegrationTest<ProductImageImportLrt>
+public sealed class ProductImageImportLrtTests : CsvLrtIntegrationTest<ProductImageImportLrt, ProductImageImportInputState, ProductImageImportState>
 {
 	public ProductImageImportLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProductTestContext>();
@@ -41,8 +42,8 @@ public sealed class ProductImageImportLrtTests : CsvLrtIntegrationTest<ProductIm
 				rows,
 				fileName => new ProductImageImportInputState { FileName = fileName });
 
-			execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-			var state = execution.GetState<ProductImageImportState>();
+			execution.ShouldSucceed();
+			var state = execution.State;
 			state.Checkpoint!.CurrentLine.Should().Be(4);
 			state.Errors.Should().BeEmpty();
 		}
@@ -80,8 +81,8 @@ public sealed class ProductImageImportLrtTests : CsvLrtIntegrationTest<ProductIm
 			],
 			fileName => new ProductImageImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductImageImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(10);
 		state.Errors.Select(error => error.RowIdx).Should().Equal(Enumerable.Range(1, 9));
 		var image = (await Context.Set<ProductImage>().AsNoTracking().ToListAsync(CancellationToken))
@@ -107,7 +108,7 @@ public sealed class ProductImageImportLrtTests : CsvLrtIntegrationTest<ProductIm
 		execution.Job.Status.Should().Be(JobStatus.Failed);
 		execution.Job.Attempts.Should().Be(1);
 		execution.Job.ErrorMessage.Should().Contain("product_images_product_id_fk");
-		execution.GetState<ProductImageImportState>().Checkpoint.Should().BeNull();
+		execution.State.Checkpoint.Should().BeNull();
 		(await Context.Set<ProductImage>().AsNoTracking().ToListAsync(CancellationToken)).Should().BeEmpty();
 	}
 
@@ -127,7 +128,7 @@ public sealed class ProductImageImportLrtTests : CsvLrtIntegrationTest<ProductIm
 			[CsvRow(productId, "Photo.JPG")],
 			fileName => new ProductImageImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
+		execution.ShouldSucceed();
 		var updated = await provider.GetProductOrSetAsync(productId, CancellationToken);
 		updated.Images
 			.Should()
@@ -160,9 +161,9 @@ public sealed class ProductImageImportLrtTests : CsvLrtIntegrationTest<ProductIm
 			rows,
 			fileName => new ProductImageImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
+		execution.ShouldSucceed();
 		execution.Job.Attempts.Should().Be(1);
-		var state = execution.GetState<ProductImageImportState>();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(rows.Count);
 		state.Errors.Should().BeEmpty();
 		var images = await Context.Set<ProductImage>().AsNoTracking().ToListAsync(CancellationToken);
@@ -186,11 +187,35 @@ public sealed class ProductImageImportLrtTests : CsvLrtIntegrationTest<ProductIm
 			Enumerable.Range(1, 1001).Select(_ => CsvRow(productId, "photo.jpg")),
 			fileName => new ProductImageImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductImageImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(1001);
 		state.Errors.Should().BeEmpty();
 		(await Context.Set<ProductImage>().AsNoTracking().ToListAsync(CancellationToken)).Should()
 			.ContainSingle();
+	}
+
+	[Fact]
+	public async Task ETagColumn_IsStoredWithoutQuotes_AndTooLongValueIsRowError()
+	{
+		var product = TestContext.Products[0];
+
+		var execution = await ExecuteCsv(
+			"ProductId,FileName,ETag",
+			[
+				CsvRow(product.Id, "with-etag.webp", "\"0123456789abcdef0123456789abcdef\""),
+				CsvRow(product.Id, "without-etag.webp", string.Empty),
+				CsvRow(product.Id, "too-long.webp", new string('a', ProductImage.StorageETagMaxLength + 1))
+			],
+			fileName => new ProductImageImportInputState { FileName = fileName });
+
+		execution.ShouldSucceed();
+		execution.State.Errors.Should().ContainSingle();
+		var images = await Context.Set<ProductImage>().AsNoTracking().ToListAsync(CancellationToken);
+		images.Single(image => image.StorageKey.EndsWith("with-etag.webp"))
+			.StorageETag.Should()
+			.Be("0123456789abcdef0123456789abcdef");
+		images.Single(image => image.StorageKey.EndsWith("without-etag.webp")).StorageETag.Should().BeNull();
+		images.Should().NotContain(image => image.StorageKey.EndsWith("too-long.webp"));
 	}
 }

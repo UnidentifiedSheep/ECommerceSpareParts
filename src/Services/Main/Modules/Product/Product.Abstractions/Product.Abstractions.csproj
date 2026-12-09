@@ -12,6 +12,7 @@
         <ProjectReference Include="..\..\..\..\..\Core\Enums\Enums.csproj"/>
         <ProjectReference Include="..\..\..\..\..\Core\Abstractions\Abstractions.csproj"/>
         <ProjectReference Include="..\..\..\..\..\Core\Contracts\Contracts.csproj"/>
+        <ProjectReference Include="..\..\..\..\..\Infrastructure\NamedObjects\NamedObject.Core\NamedObject.Core.csproj"/>
     </ItemGroup>
 
     <ItemGroup>

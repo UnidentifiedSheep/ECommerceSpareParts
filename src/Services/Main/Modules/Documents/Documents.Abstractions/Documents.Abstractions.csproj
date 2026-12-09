@@ -11,7 +11,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Locan.Generator" Version="1.0.6"/>
+        <PackageReference Include="Locan.Generator" Version="1.0.7"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -19,12 +19,6 @@
         <ProjectReference Include="..\..\..\..\..\Infrastructure\SSS\S3.Core\S3.Core.csproj"/>
         <ProjectReference Include="..\..\..\..\..\Infrastructure\SchemaGeneration\SchemaGeneration.Abstractions\SchemaGeneration.Abstractions.csproj"/>
         <ProjectReference Include="..\Documents.Entities\Documents.Entities.csproj"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <LocanResource Include="Localization/**/*.json"
-                       GenerateMessages="true"
-                       CopyToOutput="false"/>
     </ItemGroup>
 
 </Project>

@@ -52,20 +52,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <LocanResource Include="../Application.Common/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules.Common/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../../Core/Domain/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-    </ItemGroup>
-
-    <ItemGroup>
         <Folder Include="Tests\Api\ExceptionHandlers\"/>
     </ItemGroup>
 

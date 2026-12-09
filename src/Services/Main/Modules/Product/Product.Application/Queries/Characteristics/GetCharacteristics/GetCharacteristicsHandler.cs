@@ -5,6 +5,7 @@ using Application.Common.Interfaces.Repositories;
 using Application.Common.Models;
 using Application.Common.Querying;
 using Main.Entities.Product.Product;
+using Main.Modules.Product.Abstractions.Dtos.Product;
 using Main.Modules.Product.Application.Dtos.Product;
 using Microsoft.EntityFrameworkCore;
 

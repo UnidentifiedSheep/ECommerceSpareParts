@@ -53,7 +53,7 @@ public class PriceApplierService(
 			result.Add(
 				persisted with
 				{
-					Name = local.GetLocalizedName(localizer),
+					Name = localizer.Get(local.NameLocalizationMessage),
 					IsDynamic = false,
 					DslLogic = null,
 					States = [state]
@@ -92,7 +92,7 @@ public class PriceApplierService(
 			? applier
 			: applier with
 			{
-				Name = local.GetLocalizedName(localizer)
+				Name = localizer.Get(local.NameLocalizationMessage)
 			};
 	}
 
@@ -132,7 +132,7 @@ public class PriceApplierService(
 		=> new()
 		{
 			SystemName = local.SystemName,
-			Name = local.GetLocalizedName(localizer),
+			Name = localizer.Get(local.NameLocalizationMessage),
 			IsDynamic = false,
 			DslLogic = null,
 			States =

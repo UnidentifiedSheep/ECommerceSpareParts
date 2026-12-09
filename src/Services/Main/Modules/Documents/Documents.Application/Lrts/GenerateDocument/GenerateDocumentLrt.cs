@@ -37,6 +37,8 @@ public class GenerateDocumentLrt(
 	public override ILocalizableMessage DescriptionLocalizationMessage
 		=> LrtDocumentGenerationDescriptionMessage.Instance;
 
+	public override bool IsUserLaunchable => false;
+
 	protected override async Task DoWork(GenerateDocumentInputState inputState)
 	{
 		await using var operation = TransactionFactory.Create();
@@ -180,8 +182,8 @@ public class GenerateDocumentLrt(
 					new DocumentGeneratedNotificationData(
 						notificationLocalizer,
 						culture,
-						definition.Name,
-						definition.Description,
+						definition.NameLocalizationMessage,
+						definition.DescriptionLocalizationMessage,
 						request.RequestId,
 						documentUrl.AbsoluteUri)),
 				[new InAppRecipient(request.RequesterId.Value)],

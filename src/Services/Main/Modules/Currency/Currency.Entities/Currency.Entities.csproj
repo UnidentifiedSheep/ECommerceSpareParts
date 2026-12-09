@@ -13,7 +13,7 @@
     <ItemGroup>
         <PackageReference Include="BulkValidation.Core" Version="1.2.0"/>
         <PackageReference Include="BulkValidation.SourceGeneration" Version="1.2.0" PrivateAssets="all"/>
-        <PackageReference Include="Locan.Generator" Version="1.0.6"/>
+        <PackageReference Include="Locan.Generator" Version="1.0.7"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -22,12 +22,6 @@
         <ProjectReference Include="..\..\..\..\..\Core\Exceptions\Exceptions.csproj"/>
         <ProjectReference Include="..\..\..\..\..\Core\Extensions\Extensions.csproj"/>
         <ProjectReference Include="..\..\..\..\..\Infrastructure\SchemaGeneration\SchemaGeneration.Abstractions\SchemaGeneration.Abstractions.csproj"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <LocanResource Include="Localization/**/*.json"
-                       GenerateMessages="true"
-                       CopyToOutput="false"/>
     </ItemGroup>
 
 </Project>

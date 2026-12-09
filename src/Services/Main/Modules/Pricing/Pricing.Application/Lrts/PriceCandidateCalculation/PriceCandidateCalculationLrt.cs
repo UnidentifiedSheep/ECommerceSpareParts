@@ -29,6 +29,8 @@ public class PriceCandidateCalculationLrt(
 	public override ILocalizableMessage DescriptionLocalizationMessage
 		=> LrtPriceCandidateCalculationDescriptionMessage.Instance;
 
+	public override bool IsUserLaunchable => false;
+
 	protected override async Task DoWork(PriceCandidateCalculationState inputState)
 		=> await ExecuteInScopeAsync(
 			(context, ct) => context.GetRequiredService<ISender>()

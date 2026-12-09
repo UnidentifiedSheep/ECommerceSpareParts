@@ -1,0 +1,8 @@
+{
+  "culture": "tr",
+  "messages": {
+    "product.merge.participant.price.offers": "Fiyat teklifleri",
+    "product.merge.participant.price.offer.daily.stats": "Fiyat teklifi istatistikleri",
+    "product.merge.participant.price.recalculation": "Fiyat yeniden hesaplama"
+  }
+}

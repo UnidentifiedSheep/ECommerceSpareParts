@@ -1,15 +1,15 @@
-using Domain.CommonEnums;
 using Enums.Units;
 using FluentAssertions;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Application.Lrts.ProductSizesImport;
 using Microsoft.EntityFrameworkCore;
+using Tests.Extensions;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
 
 namespace Tests.LrtsTests;
 
-public sealed class ProductSizesImportLrtTests : CsvLrtIntegrationTest<ProductSizesImportLrt>
+public sealed class ProductSizesImportLrtTests : CsvLrtIntegrationTest<ProductSizesImportLrt, ProductSizesImportInputState, ProductSizesImportState>
 {
 	public ProductSizesImportLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProductTestContext>();
@@ -60,8 +60,8 @@ public sealed class ProductSizesImportLrtTests : CsvLrtIntegrationTest<ProductSi
 			],
 			fileName => new ProductSizesImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductSizesImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(4);
 		state.Errors.Should().BeEmpty();
 
@@ -118,8 +118,8 @@ public sealed class ProductSizesImportLrtTests : CsvLrtIntegrationTest<ProductSi
 			],
 			fileName => new ProductSizesImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductSizesImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Errors
 			.Select(x => x.RowIdx)
 			.Should()

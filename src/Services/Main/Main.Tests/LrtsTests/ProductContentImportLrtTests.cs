@@ -5,12 +5,13 @@ using Main.Modules.Product.Application.Interfaces.Persistence;
 using Main.Modules.Product.Application.Lrts.ProductContentImport;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Tests.Extensions;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
 
 namespace Tests.LrtsTests;
 
-public sealed class ProductContentImportLrtTests : CsvLrtIntegrationTest<ProductContentImportLrt>
+public sealed class ProductContentImportLrtTests : CsvLrtIntegrationTest<ProductContentImportLrt, ProductContentImportInputState, ProductContentImportState>
 {
 	public ProductContentImportLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProductTestContext>();
@@ -59,8 +60,8 @@ public sealed class ProductContentImportLrtTests : CsvLrtIntegrationTest<Product
 				rows,
 				fileName => new ProductContentImportInputState { FileName = fileName });
 
-			execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-			var state = execution.GetState<ProductContentImportState>();
+			execution.ShouldSucceed();
+			var state = execution.State;
 			state.Checkpoint!.CurrentLine.Should().Be(4);
 			state.Errors.Should().BeEmpty();
 		}
@@ -112,8 +113,8 @@ public sealed class ProductContentImportLrtTests : CsvLrtIntegrationTest<Product
 			],
 			fileName => new ProductContentImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductContentImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(7);
 		state.Errors.Select(error => error.RowIdx).Should().Equal(Enumerable.Range(1, 6));
 		var content = (await Context.Set<ProductContent>().AsNoTracking().ToListAsync(CancellationToken))
@@ -163,7 +164,7 @@ public sealed class ProductContentImportLrtTests : CsvLrtIntegrationTest<Product
 			.Should()
 			.Contain(
 				missingParent ? "product_contents_parent_fk" : "product_contents_child_fk");
-		execution.GetState<ProductContentImportState>().Checkpoint.Should().BeNull();
+		execution.State.Checkpoint.Should().BeNull();
 		var content = (await Context.Set<ProductContent>().AsNoTracking().ToListAsync(CancellationToken))
 			.Should()
 			.ContainSingle()
@@ -223,8 +224,8 @@ public sealed class ProductContentImportLrtTests : CsvLrtIntegrationTest<Product
 					quantity)),
 			fileName => new ProductContentImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductContentImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(1001);
 		state.Errors.Should().BeEmpty();
 		var content = (await Context.Set<ProductContent>().AsNoTracking().ToListAsync(CancellationToken))

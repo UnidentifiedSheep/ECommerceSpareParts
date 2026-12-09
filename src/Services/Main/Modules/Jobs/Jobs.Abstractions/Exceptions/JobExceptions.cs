@@ -16,3 +16,10 @@ public class JobScheduleNotFoundException(Guid id) : LocalizedNotFoundException(
 	{
 		Id = id
 	});
+
+public class LrtNotUserLaunchableException(string systemName) : LocalizedBadRequestException(
+	JobLrtNotUserLaunchableMessage.Instance,
+	new
+	{
+		SystemName = systemName
+	});

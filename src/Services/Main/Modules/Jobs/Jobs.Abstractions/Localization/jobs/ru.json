@@ -2,6 +2,7 @@
   "culture": "ru",
   "messages": {
     "job.not.found": "Запрошенная задача не была найдена.",
-    "job.schedule.not.found": "Запрошенное расписание задачи не было найдено."
+    "job.schedule.not.found": "Запрошенное расписание задачи не было найдено.",
+    "job.lrt.not.user.launchable": "Эту задачу нельзя запустить вручную."
   }
 }

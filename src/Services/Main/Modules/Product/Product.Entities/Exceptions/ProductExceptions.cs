@@ -80,3 +80,12 @@ public class ProductGroupNameAlreadyExistsException() : LocalizedConflictExcepti
 
 public class ProductDeletionNotAllowedException(ILocalizableMessage message)
 	: LocalizedConflictException(message);
+
+public class ProductMergeSelfException() : LocalizedBadRequestException(ProductMergeSelfMessage.Instance);
+
+public class ProductMergeAlreadyQueuedException(int sourceId, int targetId) : LocalizedConflictException(
+	ProductMergeAlreadyQueuedMessage.Instance,
+	new
+	{
+		SourceId = sourceId, TargetId = targetId
+	});

@@ -35,12 +35,14 @@ public class MapImgsToProductHandler(
 			{
 				var model = ProductImage.Create(request.ProductId, img.Extension);
 				await using var stream = img.OpenReadStream();
-				var key = await s3Storage.UploadFileAsync(
+				var uploaded = await s3Storage.UploadFileAsync(
 					opt.Name,
 					stream,
 					model.StorageKey,
 					"image/webp");
-				keys.Add(key);
+				keys.Add(uploaded.Key);
+				if (uploaded.ETag is not null)
+					model.SetStorageETag(uploaded.ETag);
 				toAdd.Add(model);
 			}
 

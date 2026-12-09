@@ -1,7 +1,6 @@
 using Application.Common.Dtos;
 using Application.Common.Interfaces.Cqrs;
 using Locan.Core.Interfaces.Localizers;
-using NamedObject.Core.Base;
 using NamedObject.Core.Interfaces;
 
 namespace Application.Common.Queries.NamedObjects;
@@ -24,14 +23,10 @@ public class GetNamedObjectsHandler(
 			.All
 			.Select(x =>
 			{
-				string? name = null;
-				string? description = null;
-
-				if (x is LocalizableNameObject loc)
-				{
-					name = localizer.Get(loc.NameLocalizationMessage);
-					description = localizer.Get(loc.DescriptionLocalizationMessage);
-				}
+				var name = x is ILocalizableName named ? localizer.Get(named.NameLocalizationMessage) : null;
+				var description = x is ILocalizableDescription described
+					? localizer.Get(described.DescriptionLocalizationMessage)
+					: null;
 
 				return new NamedObjectDto
 				{

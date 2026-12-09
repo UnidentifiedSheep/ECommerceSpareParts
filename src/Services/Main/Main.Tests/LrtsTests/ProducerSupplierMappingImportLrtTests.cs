@@ -1,5 +1,3 @@
-using System.Text.Json;
-using Domain.CommonEnums;
 using Enums;
 using FluentAssertions;
 using Main.Entities.Product.Producer;
@@ -17,10 +15,8 @@ using Tests.TestContexts;
 namespace Tests.LrtsTests;
 
 public sealed class
-	ProducerSupplierMappingImportLrtTests : LrtIntegrationTest<ProducerSupplierMappingImportLrt>
+	ProducerSupplierMappingImportLrtTests : CsvLrtIntegrationTest<ProducerSupplierMappingImportLrt, ProducerSupplierMappingImportInputState, ProducerSupplierMappingImportState>
 {
-	private const string UploadsBucket = "uploads";
-
 	public ProducerSupplierMappingImportLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProducerTestContext>();
 
@@ -31,7 +27,7 @@ public sealed class
 	{
 		var producer = TestContext.Producers[0];
 
-		var execution = await ExecuteCsv(
+		var execution = await ImportAsync(
 			CsvRow(
 				producer.Name,
 				Supplier.Armtek,
@@ -41,7 +37,7 @@ public sealed class
 				Supplier.Armtek,
 				"Bosch Automotive"));
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
+		execution.ShouldSucceed();
 		var mappings = await Context
 			.Set<ProducerSupplierMapping>()
 			.AsNoTracking()
@@ -63,13 +59,13 @@ public sealed class
 			.WithSupplierProducerName("Bosch")
 			.BuildAndAddToDb(Context, CancellationToken);
 
-		var execution = await ExecuteCsv(
+		var execution = await ImportAsync(
 			CsvRow(
 				TestContext.Producers[1].Name,
 				existing.Supplier,
 				$" {existing.Name.ToUpperInvariant()} "));
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
+		execution.ShouldSucceed();
 		Context.ChangeTracker.Clear();
 		var persisted = await Context.Set<ProducerSupplierMapping>()
 			.AsNoTracking()
@@ -82,7 +78,7 @@ public sealed class
 	{
 		var producer = TestContext.Producers[0];
 
-		var execution = await ExecuteCsv(
+		var execution = await ImportAsync(
 			CsvRow(
 				producer.Name,
 				Supplier.Armtek,
@@ -100,8 +96,8 @@ public sealed class
 				Supplier.Armtek,
 				" "));
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProducerSupplierMappingImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Errors.Should().HaveCount(3);
 
 		var mapping = await Context.Set<ProducerSupplierMapping>()
@@ -111,36 +107,9 @@ public sealed class
 		mapping.NormalizedName.Should().Be("BOSCH");
 	}
 
-	private async Task<LrtExecutionResult> ExecuteCsv(params string[] rows)
-	{
-		var fileName = $"{Guid.NewGuid():N}.csv";
-		var csv = string.Join(
-			Environment.NewLine,
-			new[]
-			{
-				"Producer,Supplier,SupplierProducer"
-			}.Concat(rows));
-		Scope
-			.ServiceProvider
-			.GetRequiredService<S3StorageServiceStub>()
-			.SetFile(
-				UploadsBucket,
-				fileName,
-				csv);
-
-		return await ExecuteLrt(
-			JsonSerializer.Serialize(
-				new ProducerSupplierMappingImportInputState
-				{
-					FileName = fileName
-				}));
-	}
-
-	private static string CsvRow(
-		string producer,
-		Supplier supplier,
-		string supplierProducerName)
-		=> $"{Escape(producer)},{supplier},{Escape(supplierProducerName)}";
-
-	private static string Escape(string value) => $"\"{value.Replace("\"", "\"\"")}\"";
+	private Task<LrtExecutionResult<ProducerSupplierMappingImportState>> ImportAsync(params string[] rows)
+		=> ExecuteCsv(
+			"Producer,Supplier,SupplierProducer",
+			rows,
+			fileName => new ProducerSupplierMappingImportInputState { FileName = fileName });
 }

@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Application.Common.Interfaces;
+using Main.Entities.Product.Product;
 
 namespace Main.Modules.Product.Application.Lrts.DeleteProductImages;
 
@@ -23,7 +24,7 @@ public record DeleteProductImagesInputState : IInputState
 			throw new InvalidOperationException("Bucket name is required.");
 
 		if (StorageKeys.Length == 0 || StorageKeys.Any(key =>
-				string.IsNullOrWhiteSpace(key) || !key.StartsWith("products/", StringComparison.Ordinal)
+				string.IsNullOrWhiteSpace(key) || !key.StartsWith(ProductImage.StoragePrefix, StringComparison.Ordinal)
 				|| key.Contains('\\') || key.Any(char.IsControl)
 				|| key.Split('/')
 					.Any(segment => string.IsNullOrWhiteSpace(segment) || segment is "." or "..")))

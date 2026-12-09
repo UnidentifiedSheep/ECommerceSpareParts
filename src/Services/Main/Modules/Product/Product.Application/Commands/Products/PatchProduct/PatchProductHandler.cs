@@ -1,5 +1,6 @@
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Cqrs;
+using Application.Common.Interfaces.Persistence;
 using Attributes;
 using Main.Entities.Product.Exceptions;
 using Main.Modules.Product.Application.Dtos.Product;
@@ -12,7 +13,8 @@ namespace Main.Modules.Product.Application.Commands.Products.PatchProduct;
 [AutoSave]
 public record PatchProductCommand(int ProductId, PatchProductDto PatchProduct) : ICommand;
 
-public class PatchProductHandler(IProductRepository productRepository) : ICommandHandler<PatchProductCommand>
+public class PatchProductHandler(IProductRepository productRepository, IUnitOfWork unitOfWork)
+	: ICommandHandler<PatchProductCommand>
 {
 	public async Task<Unit> Handle(PatchProductCommand request, CancellationToken cancellationToken)
 	{
@@ -26,9 +28,36 @@ public class PatchProductHandler(IProductRepository productRepository) : IComman
 		patch.ProducerId.Apply(product.SetProducerId);
 		patch.Indicator.Apply(x => product.SetIndicator(x));
 		patch.PackingUnit.Apply(product.SetPackingUnit);
-		patch.PairId.Apply(product.SetPair);
 		patch.Name.Apply(x => product.SetName(x));
+
+		if (patch.PairId.IsSet)
+			await SetPairAsync(product, patch.PairId.Value, cancellationToken);
 
 		return Unit.Value;
 	}
+
+	private async Task SetPairAsync(
+		Entities.Product.Product.Product product,
+		int? pairId,
+		CancellationToken cancellationToken)
+	{
+		if (product.PairId == pairId)
+			return;
+
+		await UnpairAsync(product, cancellationToken);
+
+		if (pairId is not { } newPairId)
+			return;
+
+		var newPair = await productRepository.GetById(newPairId, cancellationToken) ??
+			throw new ProductNotFoundException(newPairId);
+		await UnpairAsync(newPair, cancellationToken);
+		await unitOfWork.SaveChangesAsync(cancellationToken);
+
+		product.PairWith(newPair);
+	}
+
+	private async Task UnpairAsync(Entities.Product.Product.Product product, CancellationToken cancellationToken)
+		=> product.Unpair(
+			product.PairId is { } pairId ? await productRepository.GetById(pairId, cancellationToken) : null);
 }

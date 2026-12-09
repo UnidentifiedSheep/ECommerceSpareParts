@@ -189,6 +189,8 @@ public class ServiceProviderBuilder : IServiceProviderBuilder<ServiceProviderArg
 		services.RemoveAll<IFusionCacheBackplane>();
 		services.AddSingleton<IFusionCacheBackplane, FusionCacheBackplaneStub>();
 
+		services.AddSingleton(services);
+
 		var serviceProvider = services.BuildServiceProvider();
 		return serviceProvider;
 	}

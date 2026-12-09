@@ -17,6 +17,8 @@ public class DeleteProductImagesLrt(
 	public const string Name = nameof(DeleteProductImagesLrt);
 	public override string SystemName => Name;
 
+	public override bool IsUserLaunchable => false;
+
 	public override ILocalizableMessage NameLocalizationMessage
 		=> LrtProductImagesDeletionNameMessage.Instance;
 

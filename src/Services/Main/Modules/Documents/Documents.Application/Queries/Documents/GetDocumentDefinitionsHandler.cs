@@ -27,8 +27,8 @@ public sealed class GetDocumentDefinitionsHandler(
 			{
 				SystemName = definition.SystemName,
 				DocumentGroup = definition.DocumentGroup,
-				Name = localizer.Get(definition.Name),
-				Description = localizer.Get(definition.Description),
+				Name = localizer.Get(definition.NameLocalizationMessage),
+				Description = localizer.Get(definition.DescriptionLocalizationMessage),
 				SupportedDocumentTypes = Enum.GetValues<DocumentType>()
 					.Where(definition.SupportsDocumentType)
 					.ToArray(),

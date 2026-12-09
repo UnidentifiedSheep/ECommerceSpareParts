@@ -187,6 +187,44 @@ internal class ProductRepository(UnifiedDbContext context,
 			cancellationToken: cancellationToken);
 	}
 
+	public async Task<int> SetProductImageStorageETagsAsync(
+		IReadOnlyDictionary<string, string> eTagsByStorageKey,
+		bool overwriteExisting,
+		CancellationToken cancellationToken = default)
+	{
+		if (eTagsByStorageKey.Count == 0) return 0;
+
+		var keys = eTagsByStorageKey.Keys.ToList();
+		var images = await Context.Set<ProductImage>()
+			.AsNoTracking()
+			.Where(image => keys.Contains(image.StorageKey))
+			.Where(image => overwriteExisting || image.StorageETag == null)
+			.ToListAsync(cancellationToken);
+
+		var changed = images
+			.Where(image => image.StorageETag != eTagsByStorageKey[image.StorageKey])
+			.ToList();
+		if (changed.Count == 0) return 0;
+
+		foreach (var image in changed)
+			image.SetStorageETag(eTagsByStorageKey[image.StorageKey]);
+
+		await Context.BulkUpdateAsync(
+			changed,
+			new BulkConfig
+			{
+				PropertiesToInclude =
+				[
+					nameof(ProductImage.ProductId),
+					nameof(ProductImage.StorageKey),
+					nameof(ProductImage.StorageETag)
+				]
+			},
+			cancellationToken: cancellationToken);
+
+		return changed.Count;
+	}
+
 	public Task UpsertProductCharacteristicsAsync(
 		IReadOnlyCollection<ProductCharacteristic> characteristics,
 		CancellationToken cancellationToken = default)

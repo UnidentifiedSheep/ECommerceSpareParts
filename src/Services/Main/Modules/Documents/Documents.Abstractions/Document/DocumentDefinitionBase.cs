@@ -33,8 +33,8 @@ public abstract class DocumentDefinitionBase<TRequest, TSchema>(
 	public abstract string SystemName { get; }
 	public abstract string DocumentGroup { get; }
 	public abstract IReadOnlyCollection<PermissionCodes> RequiredPermissions { get; }
-	public abstract ILocalizableMessage Name { get; }
-	public abstract ILocalizableMessage Description { get; }
+	public abstract ILocalizableMessage NameLocalizationMessage { get; }
+	public abstract ILocalizableMessage DescriptionLocalizationMessage { get; }
 	public Type SchemaType => typeof(TSchema);
 	public Type RequestType => typeof(TRequest);
 
@@ -65,7 +65,7 @@ public abstract class DocumentDefinitionBase<TRequest, TSchema>(
 			$"{uploadStartedAtUtc:yyyy/MM/dd}/{Guid.NewGuid():N}" +
 			renderedType.GetFileExtension();
 		var bucket = options.Value.Documents;
-		var uploadedKey = await s3Service.UploadFileAsync(
+		var uploaded = await s3Service.UploadFileAsync(
 			bucket.Name,
 			output,
 			key,
@@ -74,7 +74,7 @@ public abstract class DocumentDefinitionBase<TRequest, TSchema>(
 		return new DocumentResponse
 		{
 			BucketName = bucket.Name,
-			StorageKey = uploadedKey
+			StorageKey = uploaded.Key
 		};
 	}
 

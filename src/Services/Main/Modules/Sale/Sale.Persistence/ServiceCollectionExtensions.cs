@@ -1,6 +1,8 @@
+using Main.Modules.Product.Abstractions;
 using Main.Modules.Sale.Application.Interfaces.Persistence;
 using Main.Modules.Sale.Persistence.Repositories;
 using Microsoft.Extensions.DependencyInjection;
+using NamedObject;
 using Persistence.Common;
 using Persistence.Extensions;
 
@@ -12,6 +14,7 @@ public static class ServiceCollectionExtensions
 	{
 		services.AddDbContextModule<SaleDbContextModule>()
 			.AddEntities(typeof(Entities.Sale.Sale.Sale).Assembly);
+		services.RegisterNamedObject<IProductMergeParticipant>(typeof(SaleDbContextModule).Assembly);
 		services.AddScoped<ISaleRepository, SaleRepository>();
 
 		return services;

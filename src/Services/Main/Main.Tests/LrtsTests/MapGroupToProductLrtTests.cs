@@ -28,7 +28,10 @@ using Sku = Main.Entities.Product.Product.ValueObjects.Sku;
 namespace Tests.LrtsTests;
 
 public sealed class
-	MapGroupToProductLrtTests : CsvLrtIntegrationTest<MapGroupToProductLrtTests.TestMapGroupToProductLrt>
+	MapGroupToProductLrtTests : CsvLrtIntegrationTest<
+	MapGroupToProductLrtTests.TestMapGroupToProductLrt,
+	MapGroupToProductInputState,
+	MapGroupToProductState>
 {
 	public MapGroupToProductLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProducerTestContext>();
@@ -97,8 +100,8 @@ public sealed class
 			],
 			fileName => new MapGroupToProductInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<MapGroupToProductState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(6);
 		state.Errors.Select(error => error.RowIdx).Should().Equal(5, 6);
 		var groups = await Context.Set<Product>()
@@ -159,8 +162,8 @@ public sealed class
 			rows,
 			fileName => new MapGroupToProductInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		execution.GetState<MapGroupToProductState>().Checkpoint!.CurrentLine.Should().Be(rows.Length);
+		execution.ShouldSucceed();
+		execution.State.Checkpoint!.CurrentLine.Should().Be(rows.Length);
 		var saved = (await Context.Set<Product>().AsNoTracking().ToListAsync(CancellationToken))
 			.Should()
 			.ContainSingle()
@@ -186,8 +189,8 @@ public sealed class
 					group.Name)),
 			fileName => new MapGroupToProductInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		execution.GetState<MapGroupToProductState>().Checkpoint!.CurrentLine.Should().Be(4);
+		execution.ShouldSucceed();
+		execution.State.Checkpoint!.CurrentLine.Should().Be(4);
 		var snapshots = GetPublishedSnapshots();
 		snapshots.Select(snapshot => snapshot.Id).Should().Equal(product.Id, product.Id);
 		snapshots.Select(snapshot => snapshot.ProductGroupId).Should().Equal(filters.Id, brakes.Id);
@@ -280,13 +283,11 @@ public sealed class
 			fileName,
 			content);
 
-		var execution = await ExecuteLrt(
-			JsonSerializer.Serialize(new MapGroupToProductInputState { FileName = fileName }),
-			cancellationToken: CancellationToken);
+		var execution = await ExecuteLrt(new MapGroupToProductInputState { FileName = fileName });
 
 		failed.Should().BeTrue();
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var checkpoint = execution.GetState<MapGroupToProductState>().Checkpoint!;
+		execution.ShouldSucceed();
+		var checkpoint = execution.State.Checkpoint!;
 		checkpoint.CurrentLine.Should().Be(5);
 		checkpoint.Offset.Should().Be(Encoding.UTF8.GetByteCount(content));
 		storage.GetDownloadOffsets("uploads", fileName)

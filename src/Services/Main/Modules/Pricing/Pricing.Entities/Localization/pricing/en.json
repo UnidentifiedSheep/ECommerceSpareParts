@@ -1,14 +1,10 @@
-﻿{
+{
   "culture": "en",
   "messages": {
     "price.applier.markup.name": "Markup",
-    "price.applier.markup.description": "Applies a markup to the price according to the configured markup ranges.",
     "price.applier.price.rounding.name": "Price rounding",
-    "price.applier.price.rounding.description": "Rounds the price according to the configured price rounding step.",
     "price.applier.minimum.supplier.price.name": "Minimum supplier price",
-    "price.applier.minimum.supplier.price.description": "Raises the price to the minimum supplier offer price when market data is available.",
     "price.applier.uniqueness.additional.markup.name": "Unique product additional markup",
-    "price.applier.uniqueness.additional.markup.description": "Applies an additional markup when the product has no market offers.",
     "price.applier.order.required": "Price applier order is required.",
     "price.applier.name.required": "Price applier name is required.",
     "price.applier.name.max.length": "Price applier name must not exceed 128 characters.",

@@ -53,8 +53,8 @@ public class SalesListDocumentDefinition(
 	public override string SystemName => "SalesList";
 	public override string DocumentGroup => "Sales";
 	public override IReadOnlyCollection<PermissionCodes> RequiredPermissions => [PermissionCodes.SALES_GET];
-	public override ILocalizableMessage Name => SaleDocumentListNameMessage.Instance;
-	public override ILocalizableMessage Description => SaleDocumentListDescriptionMessage.Instance;
+	public override ILocalizableMessage NameLocalizationMessage => SaleDocumentListNameMessage.Instance;
+	public override ILocalizableMessage DescriptionLocalizationMessage => SaleDocumentListDescriptionMessage.Instance;
 	protected override DocumentTypePair[] SupportedTypePairs => SupportedTypes;
 
 	protected override async Task<SalesListDocumentSchema> GetSchemaDataAsync(

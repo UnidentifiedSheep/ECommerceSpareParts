@@ -1,4 +1,5 @@
 using GreenDonut;
+using Main.Modules.Product.Abstractions.Dtos.Product;
 using Main.Modules.Product.Application.Dtos.Product;
 using Main.Modules.Product.Application.Queries.Characteristics;
 using Main.Modules.Product.Application.Queries.Products;

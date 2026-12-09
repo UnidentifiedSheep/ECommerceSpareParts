@@ -14,9 +14,6 @@ public class MinimumSupplierPriceApplier(ICurrencyConverter currencyConverter)
 	public override ILocalizableMessage NameLocalizationMessage
 		=> PriceApplierMinimumSupplierPriceNameMessage.Instance;
 
-	public override ILocalizableMessage DescriptionLocalizationMessage
-		=> PriceApplierMinimumSupplierPriceDescriptionMessage.Instance;
-
 	public override int Order => -1000;
 
 	public override async ValueTask<PriceCalculationState> ApplyAsync(

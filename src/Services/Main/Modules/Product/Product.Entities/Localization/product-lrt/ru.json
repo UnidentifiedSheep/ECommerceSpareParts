@@ -37,7 +37,7 @@
     "lrt.product.content.import.description": "Обновляет состав товаров и количество компонентов.",
     "lrt.product.content.import.invalid.id": "ParentId и ChildId должны быть положительными ID товаров.",
     "lrt.product.content.import.missing.reference": "Импорт прерван: отсутствует родительский или дочерний товар. Строки батча: {StartRow|int}–{EndRow|int}. Ограничение: {ConstraintName|string}.",
-    "lrt.product.image.import.name": "Импорт изображений товаров",
+    "lrt.product.image.import.name": "Загрузка изображений товаров из CSV",
     "lrt.product.image.import.description": "Добавляет изображения к товарам.",
     "lrt.product.image.import.invalid.product.id": "ProductId должен быть положительным ID товара.",
     "lrt.product.image.import.missing.reference": "Импорт прерван: связанный товар не найден. Строки батча: {StartRow|int}–{EndRow|int}. Ограничение: {ConstraintName|string}.",
@@ -60,6 +60,22 @@
     "lrt.catalogue.enrichment.name": "Обогащение каталога",
     "lrt.catalogue.enrichment.description": "Формирует кандидатов из товаров поставщиков и сопоставляет их с каталогом.",
     "lrt.product.images.deletion.name": "Удаление изображений товара",
-    "lrt.product.images.deletion.description": "Удаляет из хранилища изображения удалённого товара."
+    "lrt.product.images.deletion.description": "Удаляет из хранилища изображения удалённого товара.",
+    "lrt.product.image.storage.sync.name": "Синхронизация изображений товаров с хранилищем",
+    "lrt.product.image.storage.sync.description": "Заполняет ETag изображений товаров из хранилища и при необходимости удаляет записи изображений, файлов которых нет в хранилище.",
+    "lrt.product.image.storage.sync.overwrite.existing.name": "Перезаписывать ETag",
+    "lrt.product.image.storage.sync.overwrite.existing.description": "Если включено, ETag обновляется у всех изображений, иначе заполняется только там, где он пустой.",
+    "lrt.product.image.storage.sync.delete.missing.name": "Удалять отсутствующие",
+    "lrt.product.image.storage.sync.delete.missing.description": "Если включено, записи изображений, файлов которых нет в хранилище, удаляются.",
+    "lrt.product.image.storage.sync.too.many.missing": "Синхронизация прервана: слишком много изображений без файла в хранилище ({Missing|int} из {Checked|int}). Удаление не выполнено.",
+    "lrt.product.image.storage.sync.max.missing.ratio.name": "Допустимая доля отсутствующих",
+    "lrt.product.image.storage.sync.max.missing.ratio.description": "Если доля изображений без файла превысит это значение (0–1), удаление прерывается.",
+    "lrt.product.image.storage.sync.min.checked.for.missing.ratio.name": "Минимум проверенных для доли",
+    "lrt.product.image.storage.sync.min.checked.for.missing.ratio.description": "Доля отсутствующих проверяется только после стольких проверенных изображений.",
+    "lrt.product.image.storage.sync.max.deleted.name": "Максимум удалений",
+    "lrt.product.image.storage.sync.max.deleted.description": "Если удалений будет больше этого числа, синхронизация прерывается.",
+    "lrt.product.image.import.invalid.etag": "ETag не должен быть длиннее 64 символов.",
+    "lrt.product.image.import.workflow.name": "Импорт изображений товаров",
+    "lrt.product.image.import.workflow.description": "Добавляет изображения к товарам из CSV и заполняет их ETag из хранилища."
   }
 }

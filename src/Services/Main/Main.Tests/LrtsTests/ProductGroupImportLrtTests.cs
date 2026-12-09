@@ -1,4 +1,3 @@
-using Domain.CommonEnums;
 using FluentAssertions;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Application.Lrts.ProductGroupImport;
@@ -10,7 +9,7 @@ using Tests.TestContainers.Combined;
 namespace Tests.LrtsTests;
 
 public sealed class ProductGroupImportLrtTests(CombinedContainerFixture fixture)
-	: CsvLrtIntegrationTest<ProductGroupImportLrt>(fixture)
+	: CsvLrtIntegrationTest<ProductGroupImportLrt, ProductGroupImportInputState, ProductGroupImportState>(fixture)
 {
 	[Fact]
 	public async Task Import_ValidatesNames_AndSkipsNormalizedDuplicates()
@@ -30,8 +29,8 @@ public sealed class ProductGroupImportLrtTests(CombinedContainerFixture fixture)
 			],
 			fileName => new ProductGroupImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductGroupImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(5);
 		state.Errors.Should().ContainSingle(error => error.RowIdx == 4);
 
@@ -60,8 +59,8 @@ public sealed class ProductGroupImportLrtTests(CombinedContainerFixture fixture)
 			],
 			fileName => new ProductGroupImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductGroupImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(5);
 		state.Errors
 			.Select(error => error.RowIdx)
@@ -90,8 +89,8 @@ public sealed class ProductGroupImportLrtTests(CombinedContainerFixture fixture)
 				.Append(CsvRow("  BRAKE PADS  ")),
 			fileName => new ProductGroupImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductGroupImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(1001);
 		state.Errors.Should().BeEmpty();
 		(await Context.Set<ProductGroup>().AsNoTracking().ToListAsync(CancellationToken))
@@ -107,8 +106,8 @@ public sealed class ProductGroupImportLrtTests(CombinedContainerFixture fixture)
 			[CsvRow("Brake Pads"), CsvRow("Oil Filters")],
 			fileName => new ProductGroupImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductGroupImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(2);
 		state.Errors.Select(error => error.RowIdx).Should().Equal(1, 2);
 		(await Context.Set<ProductGroup>().CountAsync(CancellationToken)).Should().Be(0);

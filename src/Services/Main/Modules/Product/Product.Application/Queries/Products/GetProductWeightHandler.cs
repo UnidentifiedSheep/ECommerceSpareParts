@@ -3,6 +3,7 @@ using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Projections;
 using Application.Common.Interfaces.Repositories;
 using Main.Entities.Product.Exceptions;
+using Main.Modules.Product.Abstractions.Dtos.Product;
 using Main.Modules.Product.Application.Dtos.Product;
 using Microsoft.EntityFrameworkCore;
 using ProductWeightEntity = Main.Entities.Product.Product.ProductWeight;

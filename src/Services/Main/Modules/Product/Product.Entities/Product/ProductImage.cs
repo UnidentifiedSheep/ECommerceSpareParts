@@ -8,6 +8,10 @@ namespace Main.Entities.Product.Product;
 
 public class ProductImage : Entity<ProductImage, (int, string)>, ILinqEntity<ProductImage, (int, string)>
 {
+	public const string StoragePrefix = "products/";
+
+	public const int StorageETagMaxLength = 64;
+
 	private static readonly HashSet<string> SupportedExtensions =
 	[
 		".png",
@@ -31,6 +35,8 @@ public class ProductImage : Entity<ProductImage, (int, string)>, ILinqEntity<Pro
 
 	public string StorageKey { get; } = null!;
 
+	public string? StorageETag { get; private set; }
+
 	public static Expression<Func<ProductImage, (int, string)>> GetKeySelector()
 		=> x =>
 			ValueTuple.Create(x.ProductId, x.StorageKey);
@@ -44,13 +50,13 @@ public class ProductImage : Entity<ProductImage, (int, string)>, ILinqEntity<Pro
 		IsSupportedExtension(extension, out var normalizedExtension)
 			.EnsureTrue(ArticleImageInvalidExtensionMessage.Instance);
 
-		return new ProductImage(productId, $"products/{productId}/{Guid.NewGuid():N}{normalizedExtension}");
+		return new ProductImage(productId, $"{StoragePrefix}{productId}/{Guid.NewGuid():N}{normalizedExtension}");
 	}
 
 	public static ProductImage CreateFromStorageKey(int productId, string storageKey)
 	{
 		storageKey.EnsureNotNullOrWhiteSpace(ArticleImageInvalidStorageKeyMessage.Instance);
-		var fullStorageKey = $"products/{productId}/{storageKey}"
+		var fullStorageKey = $"{StoragePrefix}{productId}/{storageKey}"
 			.EnsureMaxLength(255, ArticleImageInvalidStorageKeyMessage.Instance);
 
 		(!storageKey.Contains('\\')
@@ -62,6 +68,14 @@ public class ProductImage : Entity<ProductImage, (int, string)>, ILinqEntity<Pro
 			.EnsureTrue(ArticleImageInvalidExtensionMessage.Instance);
 
 		return new ProductImage(productId, fullStorageKey);
+	}
+
+	public void SetStorageETag(string storageETag)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(storageETag);
+		ArgumentOutOfRangeException.ThrowIfGreaterThan(storageETag.Length, StorageETagMaxLength);
+
+		StorageETag = storageETag;
 	}
 
 	public override void OnCreated() => AddDomainEvent(new ProductImageUpdatedDomainEvent(ProductId));

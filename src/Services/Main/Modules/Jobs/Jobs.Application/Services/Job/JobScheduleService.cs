@@ -34,6 +34,9 @@ public class JobScheduleService(
 				async (ctx, ct) =>
 				{
 					var lrt = registry.GetBySystemName(newSchedule.JobSystemName);
+					if (!lrt.IsUserLaunchable)
+						throw new LrtNotUserLaunchableException(lrt.SystemName);
+
 					var validatedState = lrt.ValidateState(newSchedule.InputState);
 
 					var schedule = JobSchedule.Create(

@@ -12,7 +12,7 @@
 
     <ItemGroup>
         <PackageReference Include="BulkValidation.Core" Version="1.2.0"/>
-        <PackageReference Include="Locan.Generator" Version="1.0.6"/>
+        <PackageReference Include="Locan.Generator" Version="1.0.7"/>
         <PackageReference Include="MediatR" Version="14.1.0"/>
         <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.9"/>
         <PackageReference Include="Scrutor" Version="7.0.0"/>
@@ -24,12 +24,6 @@
         <ProjectReference Include="..\..\..\..\..\Infrastructure\Lrt\Lrt.Core\Lrt.Core.csproj"/>
         <ProjectReference Include="..\..\..\..\..\Infrastructure\SchemaGeneration\SchemaGeneration.Abstractions\SchemaGeneration.Abstractions.csproj"/>
         <ProjectReference Include="..\..\..\..\Application.Common\Application.Common.csproj"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <LocanResource Include="Localization/**/*.json"
-                       GenerateMessages="true"
-                       CopyToOutput="false"/>
     </ItemGroup>
 
     <ItemGroup>

@@ -1,7 +1,9 @@
+using Main.Modules.Product.Abstractions;
 using Main.Modules.Product.Application.Interfaces.Persistence;
 using Main.Modules.Product.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using NamedObject;
 using Persistence.Common;
 using Persistence.Context;
 using Persistence.Extensions;
@@ -18,6 +20,7 @@ public static class ServiceCollectionExtensions
 	{
 		services.AddDbContextModule<ProductDbContextModule>()
 			.AddEntities(typeof(Entities.Product.Product.Product).Assembly);
+		services.RegisterNamedObject<IProductMergeParticipant>(typeof(ProductDbContextModule).Assembly);
 
 		services.AddDbContext<BulkProductContext>((serviceProvider, options) =>
 			options.UseNpgsql(

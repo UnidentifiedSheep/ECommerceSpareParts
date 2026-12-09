@@ -57,7 +57,7 @@ public sealed class S3StorageServiceStub : IS3Service
 					eTag)));
 	}
 
-	public async Task<string> UploadFileAsync(
+	public async Task<S3UploadResult> UploadFileAsync(
 		string bucketName,
 		Stream stream,
 		string keyName,
@@ -65,9 +65,31 @@ public sealed class S3StorageServiceStub : IS3Service
 	{
 		using var buffer = new MemoryStream();
 		await stream.CopyToAsync(buffer);
-		_files[(bucketName, keyName)] = buffer.ToArray();
-		return keyName;
+		var content = buffer.ToArray();
+		_files[(bucketName, keyName)] = content;
+		return new S3UploadResult(keyName, Convert.ToHexStringLower(MD5.HashData(content)));
 	}
+
+	public Task<S3ObjectMetadata> GetObjectMetadataAsync(
+		string bucketName,
+		string keyName,
+		CancellationToken ct = default)
+		=> Task.FromResult(GetObjectMetadata(bucketName, keyName));
+
+	public Task<IReadOnlyList<S3ObjectMetadata>> GetObjectsMetadataAsync(
+		string bucketName,
+		IReadOnlyCollection<string> keyNames,
+		CancellationToken ct = default)
+		=> Task.FromResult<IReadOnlyList<S3ObjectMetadata>>(
+			keyNames
+				.Distinct(StringComparer.Ordinal)
+				.Select(key => GetObjectMetadata(bucketName, key))
+				.ToArray());
+
+	private S3ObjectMetadata GetObjectMetadata(string bucketName, string keyName)
+		=> _files.TryGetValue((bucketName, keyName), out var content)
+			? new S3ObjectMetadata(keyName, true, Convert.ToHexStringLower(MD5.HashData(content)))
+			: new S3ObjectMetadata(keyName, false, null);
 
 	public async Task<DeleteObjectResult> DeleteFileAsync(
 		string bucketName,
@@ -103,6 +125,7 @@ public sealed class S3StorageServiceStub : IS3Service
 		string bucketName,
 		string? continuationToken,
 		int size,
+		string? prefix = null,
 		CancellationToken ct = default)
 		=> throw new NotSupportedException();
 

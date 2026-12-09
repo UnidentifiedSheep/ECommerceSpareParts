@@ -2,8 +2,14 @@
 
 namespace NamedObject.Core.Interfaces;
 
-public interface ILocalizableNamedObject : INamedObject
+public interface ILocalizableName
 {
 	ILocalizableMessage NameLocalizationMessage { get; }
+}
+
+public interface ILocalizableDescription
+{
 	ILocalizableMessage DescriptionLocalizationMessage { get; }
 }
+
+public interface ILocalizableNamedObject : INamedObject, ILocalizableName, ILocalizableDescription;

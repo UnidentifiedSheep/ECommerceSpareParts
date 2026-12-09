@@ -1,14 +1,14 @@
-using Domain.CommonEnums;
 using FluentAssertions;
 using Main.Entities.Product.Producer;
 using Main.Modules.Product.Application.Lrts.ProducerImport;
 using Microsoft.EntityFrameworkCore;
+using Tests.Extensions;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
 
 namespace Tests.LrtsTests;
 
-public sealed class ProducerImportLrtTests : CsvLrtIntegrationTest<ProducerImportLrt>
+public sealed class ProducerImportLrtTests : CsvLrtIntegrationTest<ProducerImportLrt, ProducerImportInputState, ProducerImportState>
 {
 	public ProducerImportLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProducerTestContext>();
@@ -31,8 +31,8 @@ public sealed class ProducerImportLrtTests : CsvLrtIntegrationTest<ProducerImpor
 				FileName = fileName
 			});
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProducerImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Errors.Should().ContainSingle(x => x.RowIdx == 3);
 		var created = await Context
 			.Set<Producer>()

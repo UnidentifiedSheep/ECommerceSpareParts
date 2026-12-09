@@ -2,13 +2,9 @@
   "culture": "tr",
   "messages": {
     "price.applier.markup.name": "Kâr marjı",
-    "price.applier.markup.description": "Yapılandırılmış kâr marjı aralıklarına göre fiyata kâr marjı uygular.",
     "price.applier.price.rounding.name": "Fiyat yuvarlama",
-    "price.applier.price.rounding.description": "Fiyatı yapılandırılmış fiyat yuvarlama adımına göre yuvarlar.",
     "price.applier.minimum.supplier.price.name": "Minimum tedarikçi fiyatı",
-    "price.applier.minimum.supplier.price.description": "Piyasa verisi mevcut olduğunda fiyatı minimum tedarikçi teklif fiyatına yükseltir.",
     "price.applier.uniqueness.additional.markup.name": "Benzersiz ürün ek kâr marjı",
-    "price.applier.uniqueness.additional.markup.description": "Ürünün piyasa teklifi olmadığında ek kâr marjı uygular.",
     "price.applier.order.required": "Fiyat uygulayıcı sırası zorunludur.",
     "price.applier.name.required": "Fiyat uygulayıcı adı zorunludur.",
     "price.applier.name.max.length": "Fiyat uygulayıcı adı 128 karakteri aşmamalıdır.",

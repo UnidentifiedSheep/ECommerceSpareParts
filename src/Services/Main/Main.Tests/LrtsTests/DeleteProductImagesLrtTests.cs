@@ -1,15 +1,16 @@
-using System.Text.Json;
+using Application.Common;
 using Domain.CommonEnums;
 using FluentAssertions;
 using Main.Modules.Product.Application.Lrts.DeleteProductImages;
 using Microsoft.Extensions.DependencyInjection;
+using Tests.Extensions;
 using Tests.Stubs;
 using Tests.TestContainers.Combined;
 
 namespace Tests.LrtsTests;
 
 public class DeleteProductImagesLrtTests(CombinedContainerFixture fixture)
-	: LrtIntegrationTest<DeleteProductImagesLrt>(fixture)
+	: LrtIntegrationTest<DeleteProductImagesLrt, DeleteProductImagesInputState, NoneInputState>(fixture)
 {
 	private S3StorageServiceStub S3 => Sp.GetRequiredService<S3StorageServiceStub>();
 
@@ -35,10 +36,8 @@ public class DeleteProductImagesLrtTests(CombinedContainerFixture fixture)
 
 		for (var attempt = 0; attempt < 2; attempt++)
 		{
-			var execution = await ExecuteLrt(
-				JsonSerializer.Serialize(Input),
-				cancellationToken: CancellationToken);
-			execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
+			var execution = await ExecuteLrt(Input);
+			execution.ShouldSucceed();
 		}
 
 		foreach (var key in Input.StorageKeys)
@@ -72,10 +71,7 @@ public class DeleteProductImagesLrtTests(CombinedContainerFixture fixture)
 			"second");
 		S3.FailDeletion("images", Input.StorageKeys[1]);
 
-		var execution = await ExecuteLrt(
-			JsonSerializer.Serialize(Input),
-			2,
-			CancellationToken);
+		var execution = await ExecuteLrt(Input, 2);
 
 		execution.Job.Status.Should().Be(JobStatus.Failed);
 		execution.Job.Attempts.Should().Be(2);
@@ -94,8 +90,8 @@ public class DeleteProductImagesLrtTests(CombinedContainerFixture fixture)
 			.BeTrue();
 
 		S3.AllowDeletion("images", Input.StorageKeys[1]);
-		var retry = await ExecuteLrt(JsonSerializer.Serialize(Input), cancellationToken: CancellationToken);
-		retry.Job.Status.Should().Be(JobStatus.Succeeded, retry.Job.ErrorMessage);
+		var retry = await ExecuteLrt(Input);
+		retry.ShouldSucceed();
 		(await S3.DownloadFileAsync(
 				"images",
 				Input.StorageKeys[1],

@@ -1,4 +1,3 @@
-using Domain.CommonEnums;
 using FluentAssertions;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Application.Lrts.ProductEanImport;
@@ -10,7 +9,7 @@ using Tests.TestContexts;
 
 namespace Tests.LrtsTests;
 
-public sealed class ProductEanImportLrtTests : CsvLrtIntegrationTest<ProductEanImportLrt>
+public sealed class ProductEanImportLrtTests : CsvLrtIntegrationTest<ProductEanImportLrt, ProductEanImportInputState, ProductEanImportState>
 {
 	public ProductEanImportLrtTests(CombinedContainerFixture fixture) : base(fixture)
 		=> RegisterBasicContext<ProducerTestContext>();
@@ -35,8 +34,8 @@ public sealed class ProductEanImportLrtTests : CsvLrtIntegrationTest<ProductEanI
 			],
 			fileName => new ProductEanImportInputState { FileName = fileName });
 
-		execution.Job.Status.Should().Be(JobStatus.Succeeded, execution.Job.ErrorMessage);
-		var state = execution.GetState<ProductEanImportState>();
+		execution.ShouldSucceed();
+		var state = execution.State;
 		state.Checkpoint!.CurrentLine.Should().Be(4);
 		state.Errors.Should().ContainSingle(error => error.RowIdx == 4);
 		var eans = await Context.Set<ProductEan>()

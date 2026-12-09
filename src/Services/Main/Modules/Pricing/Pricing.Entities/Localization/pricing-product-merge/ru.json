@@ -1,0 +1,8 @@
+{
+  "culture": "ru",
+  "messages": {
+    "product.merge.participant.price.offers": "Предложения поставщиков",
+    "product.merge.participant.price.offer.daily.stats": "Статистика предложений",
+    "product.merge.participant.price.recalculation": "Пересчёт цен"
+  }
+}

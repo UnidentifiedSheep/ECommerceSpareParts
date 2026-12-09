@@ -1,4 +1,6 @@
+using Main.Modules.Product.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
+using NamedObject;
 using Persistence.Common;
 using Persistence.Extensions;
 using Pricing.Application.Interfaces.Persistence;
@@ -12,6 +14,7 @@ public static class ServiceCollectionExtensions
 	public static IServiceCollection AddPricingPersistence(this IServiceCollection services)
 	{
 		services.AddDbContextModule<PricingDbContextModule>().AddEntities(typeof(PriceOffer).Assembly);
+		services.RegisterNamedObject<IProductMergeParticipant>(typeof(PricingDbContextModule).Assembly);
 
 		services.AddScoped<IPriceOfferRepository, PriceOfferRepository>();
 		services.AddScoped<IProductPriceOptionRepository, ProductPriceOptionRepository>();

@@ -13,7 +13,7 @@
 
     <ItemGroup>
         <PackageReference Include="Carter" Version="10.0.0"/>
-        <PackageReference Include="Locan.Generator" Version="1.0.6"/>
+        <PackageReference Include="Locan.Generator" Version="1.0.7"/>
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.12"/>
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9"/>
         <PackageReference Include="prometheus-net.AspNetCore" Version="8.2.1"/>
@@ -74,108 +74,6 @@
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
             <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
         </Content>
-    </ItemGroup>
-
-    <ItemGroup>
-        <LocanResource Include="../Main.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Currency/Currency.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Product/Product.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Pricing/Pricing.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Storage/Storage.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Identity/Identity.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Purchase/Purchase.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Sale/Sale.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Analytics/Analytics.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Balance/Balance.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Logistics/Logistics.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Platform/Platform.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Platform/Platform.Abstractions/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../../Modules.Common/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Suppliers/Suppliers.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Documents/Documents.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Documents/Documents.Abstractions/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Jobs/Jobs.Abstractions/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Cart/Cart.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Notifications/Notifications.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Order/Order.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../Modules/Organization/Organization.Entities/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../../Application.Common/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../../../Core/Domain/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../../../Infrastructure/Security/Security.Core/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
     </ItemGroup>
 
     <ItemGroup>

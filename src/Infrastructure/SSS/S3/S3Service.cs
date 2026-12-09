@@ -4,6 +4,7 @@ using Amazon.S3;
 using Amazon.S3.Model;
 using Enums;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using S3.Core.Interfaces;
 using S3.Core.Models;
 
@@ -13,9 +14,10 @@ public sealed class S3Service(
 	[FromKeyedServices(Visibility.Internal)]
 	IAmazonS3 internalClient,
 	[FromKeyedServices(Visibility.External)]
-	IAmazonS3 externalClient) : IS3Service
+	IAmazonS3 externalClient,
+	IOptions<S3Options> options) : IS3Service
 {
-	public async Task<string> UploadFileAsync(
+	public async Task<S3UploadResult> UploadFileAsync(
 		string bucketName,
 		Stream stream,
 		string keyName,
@@ -30,8 +32,8 @@ public sealed class S3Service(
 			UseChunkEncoding = false
 		};
 
-		await internalClient.PutObjectAsync(request);
-		return keyName;
+		var response = await internalClient.PutObjectAsync(request);
+		return new S3UploadResult(keyName, NormalizeETag(response.ETag));
 	}
 
 	public Task<Response<IStreamResponse>> DownloadFileAsync(
@@ -146,17 +148,62 @@ public sealed class S3Service(
 		return results;
 	}
 
+	public async Task<S3ObjectMetadata> GetObjectMetadataAsync(
+		string bucketName,
+		string keyName,
+		CancellationToken ct = default)
+	{
+		try
+		{
+			var response = await internalClient.GetObjectMetadataAsync(
+				new GetObjectMetadataRequest
+				{
+					BucketName = bucketName,
+					Key = keyName
+				},
+				ct);
+
+			return new S3ObjectMetadata(keyName, true, NormalizeETag(response.ETag));
+		}
+		catch (AmazonS3Exception ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+		{
+			return new S3ObjectMetadata(keyName, false, null);
+		}
+	}
+
+	public async Task<IReadOnlyList<S3ObjectMetadata>> GetObjectsMetadataAsync(
+		string bucketName,
+		IReadOnlyCollection<string> keyNames,
+		CancellationToken ct = default)
+	{
+		var keys = keyNames.Distinct(StringComparer.Ordinal).ToArray();
+		var results = new S3ObjectMetadata[keys.Length];
+
+		await Parallel.ForEachAsync(
+			Enumerable.Range(0, keys.Length),
+			new ParallelOptions
+			{
+				MaxDegreeOfParallelism = options.Value.MaxParallelRequests,
+				CancellationToken = ct
+			},
+			async (index, token) => results[index] = await GetObjectMetadataAsync(bucketName, keys[index], token));
+
+		return results;
+	}
+
 	public async Task<S3ObjectListDto> ListFilesAsync(
 		string bucketName,
 		string? continuationToken,
 		int size,
+		string? prefix = null,
 		CancellationToken ct = default)
 	{
 		var request = new ListObjectsV2Request
 		{
 			BucketName = bucketName,
 			ContinuationToken = string.IsNullOrWhiteSpace(continuationToken) ? null : continuationToken,
-			MaxKeys = size
+			MaxKeys = size,
+			Prefix = string.IsNullOrWhiteSpace(prefix) ? null : prefix
 		};
 
 		var response = await internalClient.ListObjectsV2Async(request, ct);
@@ -165,7 +212,8 @@ public sealed class S3Service(
 			{
 				Key = o.Key,
 				LastModified = o.LastModified,
-				Size = o.Size ?? 0
+				Size = o.Size ?? 0,
+				ETag = NormalizeETag(o.ETag)
 			})
 			.ToList();
 
@@ -285,4 +333,7 @@ public sealed class S3Service(
 		public string? ETag => eTag;
 		public void Dispose() { }
 	}
+
+	private static string? NormalizeETag(string? eTag)
+		=> string.IsNullOrWhiteSpace(eTag) ? null : eTag.Trim().Trim('"');
 }

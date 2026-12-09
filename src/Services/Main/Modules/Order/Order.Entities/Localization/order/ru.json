@@ -11,6 +11,7 @@
     "order.item.not.found": "Позиция не принадлежит этому заказу.",
     "order.change.not.allowed": "Операция недоступна в текущем статусе заказа.",
     "order.row.version.required": "Для изменения заказа необходимо передать его версию.",
-    "order.write.access.denied": "Недостаточно прав для изменения заказа."
+    "order.write.access.denied": "Недостаточно прав для изменения заказа.",
+    "order.price.edit.access.denied": "У вас нет прав на изменение цен в заказе."
   }
 }
