@@ -5,6 +5,9 @@ using Main.Entities.Product.Product;
 using Main.Modules.Product.Application.Lrts.DeleteProductImages;
 using Main.Modules.Product.Persistence.ProductMerging;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using S3.Core.Options;
 using Tests.TestContainers.Combined;
 
 namespace Tests.ProductMergeTests.Participants;
@@ -49,5 +52,26 @@ public sealed class ProductImageMergeParticipantTests(CombinedContainerFixture f
 		var image = ProductImage.CreateFromStorageKey(productId, fileName);
 		image.SetStorageETag(eTag);
 		return image;
+	}
+
+	[Fact]
+	public async Task Preview_MatchesMergedImages()
+	{
+		await AddAsync(
+			ProductImage.CreateFromStorageKey(Source.Id, "preview-without-etag.webp"),
+			Image(Source.Id, "preview-unique.webp", "preview-unique"),
+			Image(Source.Id, "preview-duplicate.webp", "preview-shared"),
+			Image(Target.Id, "preview-target.webp", "preview-shared"));
+
+		var preview = await PreviewAsync();
+		await MergeAsync();
+
+		var imagesBaseUrl = Scope.ServiceProvider.GetRequiredService<IOptions<S3BucketsOptions>>()
+			.Value.Images.PublicBaseUrl.TrimEnd('/') + "/";
+		preview.Images.Should()
+			.BeEquivalentTo(
+				(await LoadAsync<ProductImage>())
+				.Where(x => x.ProductId == Target.Id)
+				.Select(x => imagesBaseUrl + x.StorageKey));
 	}
 }

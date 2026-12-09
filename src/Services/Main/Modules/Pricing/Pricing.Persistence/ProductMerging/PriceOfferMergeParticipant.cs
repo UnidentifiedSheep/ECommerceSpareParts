@@ -1,6 +1,8 @@
+using Locan.Core.Interfaces;
 using Main.Modules.Product.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
+using Pricing.Entities;
 using Pricing.Entities.Offers;
 
 namespace Pricing.Persistence.ProductMerging;
@@ -8,6 +10,10 @@ namespace Pricing.Persistence.ProductMerging;
 public sealed class PriceOfferMergeParticipant(UnifiedDbContext context) : IProductMergeParticipant
 {
 	public int Order => 70;
+
+	public string SystemName => "priceOffers";
+
+	public ILocalizableMessage Label => ProductMergeParticipantPriceOffersMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<PriceOffer>().CountAsync(x => x.ProductId == sourceId, cancellationToken);

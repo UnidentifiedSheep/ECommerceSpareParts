@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Main.Entities.Product;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Persistence.ProductMerging;
 using Tests.TestContainers.Combined;
@@ -73,4 +74,43 @@ public sealed class ProductCardMergeParticipantTests(CombinedContainerFixture fi
 	}
 
 	private async Task<Product> LoadProductAsync(int id) => (await LoadAsync<Product>()).Single(x => x.Id == id);
+
+	[Fact]
+	public async Task Preview_MatchesMergedCard_AndWarnsAboutConflicts()
+	{
+		var (sourcePair, targetPair) = (Products[2], Products[3]);
+		Source.SetDescription("Source description");
+		Source.SetPackingUnit(10);
+		Target.SetDescription(null);
+		Target.SetPackingUnit(2);
+		Source.PairWith(sourcePair);
+		Target.PairWith(targetPair);
+		await SaveAsync();
+
+		var preview = await PreviewAsync();
+		await MergeAsync();
+
+		var target = await LoadProductAsync(Target.Id);
+		preview.Sku.Should().Be(target.Sku.Value);
+		preview.Name.Should().Be(target.Name.Value);
+		preview.ProducerId.Should().Be(target.ProducerId);
+		preview.Description.Should().Be(target.Description);
+		preview.PackingUnit.Should().Be(target.PackingUnit);
+		preview.ProductGroupId.Should().Be(target.ProductGroupId);
+		preview.PairId.Should().Be(target.PairId);
+		WarningKeys(preview).Should()
+			.Contain([ProductMergeWarningPackingUnitDiffersMessage.Key, ProductMergeWarningSourcePairWillBeLostMessage.Key]);
+	}
+
+	[Fact]
+	public async Task Preview_MovesSourcePair_WhenTargetHasNone()
+	{
+		Source.PairWith(Products[2]);
+		await SaveAsync();
+
+		var preview = await PreviewAsync();
+		await MergeAsync();
+
+		preview.PairId.Should().Be((await LoadProductAsync(Target.Id)).PairId).And.Be(Products[2].Id);
+	}
 }

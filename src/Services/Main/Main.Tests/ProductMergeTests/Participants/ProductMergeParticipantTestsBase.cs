@@ -2,6 +2,7 @@ using Attributes;
 using Application.Common.Interfaces.Persistence;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Abstractions;
+using Main.Modules.Product.Abstractions.Models.ProductMerge;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Context;
@@ -41,6 +42,16 @@ public abstract class ProductMergeParticipantTestsBase<TParticipant> : Integrati
 					.Single()
 					.MergeAsync(SourceId, TargetId, cancellationToken),
 				CancellationToken);
+
+	protected async Task<ProductMergePreview> PreviewAsync()
+	{
+		var preview = new ProductMergePreview(SourceId, TargetId);
+		await ((IProductMergeParticipant)Participant).ApplyPreviewAsync(preview, CancellationToken);
+		return preview;
+	}
+
+	protected static IReadOnlyList<string> WarningKeys(ProductMergePreview preview)
+		=> preview.Warnings.Select(warning => warning.MessageKey).ToList();
 
 	protected async Task AddAsync(params object[] entities)
 	{

@@ -21,14 +21,13 @@
         </Reference>
     </ItemGroup>
 
-
     <ItemGroup>
         <PackageReference Include="AspNetCore.HealthChecks.NpgSql" Version="9.0.0"/>
         <PackageReference Include="AspNetCore.HealthChecks.Redis" Version="9.0.0"/>
         <PackageReference Include="FluentValidation" Version="12.1.1"/>
         <PackageReference Include="Carter" Version="10.0.0"/>
-        <PackageReference Include="Locan.AspNetCore" Version="1.0.6"/>
-        <PackageReference Include="Locan.Generator" Version="1.0.6"/>
+        <PackageReference Include="Locan.AspNetCore" Version="1.0.7"/>
+        <PackageReference Include="Locan.Generator" Version="1.0.7"/>
         <PackageReference Include="Marten.AspNetCore" Version="9.29.0"/>
         <PackageReference Include="MediatR" Version="14.1.0"/>
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9"/>
@@ -49,7 +48,6 @@
         <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.0.1"/>
     </ItemGroup>
 
-
     <ItemGroup>
         <ProjectReference Include="..\..\Infrastructure\Security\Security.Core\Security.Core.csproj"/>
         <ProjectReference Include="..\..\Core\Exceptions\Exceptions.csproj"/>
@@ -62,7 +60,6 @@
         <ProjectReference Include="..\..\Infrastructure\SSS\S3\S3.csproj"/>
         <ProjectReference Include="..\Application.Common\Application.Common.csproj"/>
     </ItemGroup>
-
 
     <ItemGroup>
         <Folder Include="EndPoints\Internal\"/>

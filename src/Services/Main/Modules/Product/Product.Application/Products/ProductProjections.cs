@@ -3,6 +3,7 @@ using Application.Common.Interfaces.Projections;
 using Attributes;
 using LinqKit;
 using Main.Entities.Product.Product;
+using Main.Modules.Product.Abstractions.Dtos.Product;
 using Main.Modules.Product.Application.Dtos.Product;
 using Microsoft.Extensions.Options;
 using S3.Core.Options;

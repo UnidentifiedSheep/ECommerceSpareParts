@@ -41,18 +41,4 @@
         <Folder Include="EndPoints\Producers\"/>
     </ItemGroup>
 
-    <ItemGroup>
-        <LocanResource Include="../Search.Abstractions/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../../Application.Common/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-        <LocanResource Include="../../../Core/Domain/Localization/**/*.json"
-                       GenerateMessages="false"
-                       CopyToOutput="true"/>
-
-    </ItemGroup>
 </Project>

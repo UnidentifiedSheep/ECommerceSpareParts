@@ -1,6 +1,6 @@
 using Main.Modules.Product.Abstractions;
-using Main.Modules.Purchase.Persistence.ProductMerging;
 using Microsoft.Extensions.DependencyInjection;
+using NamedObject;
 using Persistence.Common;
 using Persistence.Extensions;
 
@@ -12,7 +12,7 @@ public static class ServiceCollectionExtensions
 	{
 		services.AddDbContextModule<PurchaseDbContextModule>()
 			.AddEntities(typeof(Entities.Purchase.Purchase.Purchase).Assembly);
-		services.AddScoped<IProductMergeParticipant, PurchaseProductMergeParticipant>();
+		services.RegisterNamedObject<IProductMergeParticipant>(typeof(PurchaseDbContextModule).Assembly);
 
 		return services;
 	}

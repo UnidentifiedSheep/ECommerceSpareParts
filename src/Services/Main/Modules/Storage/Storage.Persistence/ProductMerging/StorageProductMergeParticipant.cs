@@ -1,3 +1,5 @@
+using Locan.Core.Interfaces;
+using Main.Entities.Storage;
 using Main.Entities.Storage.Storage;
 using Main.Modules.Product.Abstractions;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +10,10 @@ namespace Main.Modules.Storage.Persistence.ProductMerging;
 public sealed class StorageProductMergeParticipant(UnifiedDbContext context) : IProductMergeParticipant
 {
 	public int Order => 30;
+
+	public string SystemName => "storageContents";
+
+	public ILocalizableMessage Label => ProductMergeParticipantStorageContentsMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<StorageContent>().CountAsync(x => x.ProductId == sourceId, cancellationToken);

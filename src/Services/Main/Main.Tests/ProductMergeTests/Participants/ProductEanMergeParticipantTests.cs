@@ -25,4 +25,20 @@ public sealed class ProductEanMergeParticipantTests(CombinedContainerFixture fix
 			.Should()
 			.BeEquivalentTo([(Target.Id, "4600000000001"), (Target.Id, "4600000000002")]);
 	}
+
+	[Fact]
+	public async Task Preview_MatchesMergedEans()
+	{
+		await AddAsync(
+			ProductEan.Create(Source.Id, "4600000000011"),
+			ProductEan.Create(Source.Id, "4600000000012"),
+			ProductEan.Create(Target.Id, "4600000000012"),
+			ProductEan.Create(Target.Id, "4600000000013"));
+
+		var preview = await PreviewAsync();
+		await MergeAsync();
+
+		preview.Eans.Should()
+			.BeEquivalentTo((await LoadAsync<ProductEan>()).Where(x => x.ProductId == Target.Id).Select(x => x.Ean));
+	}
 }

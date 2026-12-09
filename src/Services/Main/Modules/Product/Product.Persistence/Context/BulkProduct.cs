@@ -12,7 +12,6 @@ internal sealed class BulkProduct
 	public int? PackingUnit { get; init; }
 	public int ProducerId { get; init; }
 	public string? Indicator { get; init; }
-	public int? CategoryId { get; init; }
 	public int? ProductGroupId { get; init; }
 	public long Popularity { get; init; }
 	public uint RowVersion { get; init; }
@@ -32,7 +31,6 @@ internal sealed class BulkProduct
 			PackingUnit = product.PackingUnit,
 			ProducerId = product.ProducerId,
 			Indicator = product.Indicator?.Value,
-			CategoryId = product.CategoryId,
 			ProductGroupId = product.ProductGroupId,
 			Popularity = product.Popularity,
 			CreatedAt = product.CreatedAt,

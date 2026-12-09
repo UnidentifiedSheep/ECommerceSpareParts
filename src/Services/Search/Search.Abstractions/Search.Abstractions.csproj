@@ -8,19 +8,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Locan.Generator" Version="1.0.6"/>
+        <PackageReference Include="Locan.Generator" Version="1.0.7"/>
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\..\..\Core\Exceptions\Exceptions.csproj"/>
         <ProjectReference Include="..\Search.Entities\Search.Entities.csproj"/>
         <ProjectReference Include="..\Search.Enums\Search.Enums.csproj"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <LocanResource Include="Localization/**/*.json"
-                       GenerateMessages="true"
-                       CopyToOutput="false"/>
     </ItemGroup>
 
 </Project>

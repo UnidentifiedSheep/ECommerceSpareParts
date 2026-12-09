@@ -5,6 +5,7 @@ using HotChocolate;
 using Main.Api.GraphQl.DataLoaders;
 using Main.Api.GraphQl.Types.Inputs.Product;
 using Main.Api.GraphQl.Types.Product;
+using Main.Modules.Product.Abstractions.Dtos.Product;
 using Main.Modules.Product.Application.Dtos.Product;
 using Main.Modules.Product.Application.Queries.Characteristics.GetCharacteristics;
 using MediatR;

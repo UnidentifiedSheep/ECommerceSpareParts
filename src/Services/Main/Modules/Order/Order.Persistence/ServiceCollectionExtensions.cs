@@ -1,6 +1,6 @@
-using Main.Modules.Order.Persistence.ProductMerging;
 using Main.Modules.Product.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
+using NamedObject;
 using Persistence.Common;
 using Persistence.Extensions;
 
@@ -12,7 +12,7 @@ public static class ServiceCollectionExtensions
 	{
 		services.AddDbContextModule<OrderDbContextModule>()
 			.AddEntities(typeof(Entities.Order.Order.Order).Assembly);
-		services.AddScoped<IProductMergeParticipant, OrderProductMergeParticipant>();
+		services.RegisterNamedObject<IProductMergeParticipant>(typeof(OrderDbContextModule).Assembly);
 
 		return services;
 	}

@@ -8,6 +8,7 @@ using Main.Api.GraphQl.Types.Product;
 using Main.Modules.Product.Application.Dtos.Product;
 using Main.Modules.Product.Application.Dtos.Product.References;
 using Main.Modules.Product.Application.Queries.Products;
+using Main.Modules.Product.Application.Queries.Products.GetProductMergePreview;
 using Main.Modules.Product.Application.Queries.Products.GetProductsByEan;
 using MediatR;
 
@@ -37,6 +38,15 @@ public sealed class ProductQueries
 			.OfType<ProductDto>()
 			.Select(x => new GqlProduct(x))
 			.ToList();
+
+	[GraphQLName("mergePreview")]
+	[RequireAllPermissions(PermissionCodes.ARTICLES_EDIT)]
+	public async Task<GqlProductMergePreview> GetMergePreviewAsync(
+		int sourceId,
+		int targetId,
+		ISender sender,
+		CancellationToken cancellationToken)
+		=> new(await sender.Send(new GetProductMergePreviewQuery(sourceId, targetId), cancellationToken));
 
 	[GraphQLName("byEan")]
 	[RequireAllPermissions(PermissionCodes.ARTICLES_GET_MAIN)]

@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using FluentAssertions;
 
 namespace Main.ArchTests;
@@ -16,41 +15,46 @@ public class ModuleResourcesTests
 
 	[Theory]
 	[MemberData(nameof(Hosts))]
-	public void Host_CopiesLocalizationOfEveryWiredModule(string hostProject)
+	public void Host_DoesNotRedeclareLocalizationOfReferencedProjects(string hostProject)
 	{
-		var mainRoot = Path.Combine(
-			SolutionLayout.RepositoryRoot,
-			"src",
-			"Services",
-			"Main");
-		var csproj = File.ReadAllText(Path.Combine(mainRoot, hostProject)).Replace('\\', '/');
-		var wiredModules = WiredModules(mainRoot);
+		var csproj = File.ReadAllText(Path.Combine(SolutionLayout.RepositoryRoot, "src", "Services", "Main", hostProject));
 
-		var missing = wiredModules
-			.Where(module => Directory.Exists(
-				Path.Combine(
-					SolutionLayout.ModulesRoot,
-					module,
-					$"{module}.Entities",
-					"Localization")))
-			.Select(module => $"Modules/{module}/{module}.Entities/Localization/**/*.json")
-			.Where(include => !csproj.Contains(include))
-			.ToList();
-
-		missing.Should()
-			.BeEmpty($"{hostProject} must include every wired module's localization as LocanResource");
+		csproj.Should()
+			.NotContain(
+				"<LocanResource",
+				$"{hostProject} receives localization from referenced projects; redeclaring it loads the same keys twice");
 	}
 
-	private static IReadOnlyList<string> WiredModules(string mainRoot)
-		=> Regex
-			.Matches(
-				File.ReadAllText(
-					Path.Combine(
-						mainRoot,
-						"Main.Api",
-						"Main.Api.csproj")),
-				@"Modules[\\/](\w+)[\\/]")
-			.Select(match => match.Groups[1].Value)
-			.Distinct()
+	[Fact]
+	public void ProjectsWithLocalization_CopyTheirResourcesByConvention()
+	{
+		var projects = Directory
+			.EnumerateFiles(Path.Combine(SolutionLayout.RepositoryRoot, "src"), "*.csproj", SearchOption.AllDirectories)
+			.Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+			.Where(path => Directory.Exists(Path.Combine(Path.GetDirectoryName(path)!, "Localization")) &&
+				Directory.EnumerateFiles(
+						Path.Combine(Path.GetDirectoryName(path)!, "Localization"),
+						"*.json",
+						SearchOption.AllDirectories)
+					.Any())
+			.Select(path => (Path: Path.GetRelativePath(SolutionLayout.RepositoryRoot, path), Content: File.ReadAllText(path)))
 			.ToList();
+		projects.Should().NotBeEmpty();
+
+		var violations = projects
+			.SelectMany(project => Violations(project.Content).Select(reason => $"{project.Path}: {reason}"))
+			.ToList();
+
+		violations.Should().BeEmpty();
+	}
+
+	private static IEnumerable<string> Violations(string csproj)
+	{
+		if (!csproj.Contains("Include=\"Locan.Generator\""))
+			yield return "must reference Locan.Generator to deliver its Localization resources";
+		if (csproj.Contains("CopyToOutput=\"false\""))
+			yield return "must not disable CopyToOutput for its Localization resources";
+		if (csproj.Contains("<EnableDefaultLocanResourceItems>false"))
+			yield return "must not disable default Locan resource items";
+	}
 }

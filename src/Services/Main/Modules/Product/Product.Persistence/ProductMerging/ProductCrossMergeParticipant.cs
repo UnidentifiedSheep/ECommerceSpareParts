@@ -1,3 +1,5 @@
+using Locan.Core.Interfaces;
+using Main.Entities.Product;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Abstractions;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +10,10 @@ namespace Main.Modules.Product.Persistence.ProductMerging;
 public sealed class ProductCrossMergeParticipant(UnifiedDbContext context) : IProductMergeParticipant
 {
 	public int Order => 12;
+
+	public string SystemName => "crosses";
+
+	public ILocalizableMessage Label => ProductMergeParticipantCrossesMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<ProductCross>()

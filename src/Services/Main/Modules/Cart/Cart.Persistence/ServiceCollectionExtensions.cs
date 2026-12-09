@@ -1,6 +1,6 @@
-using Main.Modules.Cart.Persistence.ProductMerging;
 using Main.Modules.Product.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
+using NamedObject;
 using Persistence.Common;
 using Persistence.Extensions;
 
@@ -12,7 +12,7 @@ public static class ServiceCollectionExtensions
 	{
 		services.AddDbContextModule<CartDbContextModule>()
 			.AddEntities(typeof(Entities.Cart.Cart.Cart).Assembly);
-		services.AddScoped<IProductMergeParticipant, CartProductMergeParticipant>();
+		services.RegisterNamedObject<IProductMergeParticipant>(typeof(CartDbContextModule).Assembly);
 
 		return services;
 	}

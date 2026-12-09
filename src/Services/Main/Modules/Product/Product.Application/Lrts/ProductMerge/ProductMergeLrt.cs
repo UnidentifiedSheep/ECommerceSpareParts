@@ -6,17 +6,20 @@ using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.LRT;
 using Attributes;
+using Exceptions.Interfaces;
 using Locan.Core.Interfaces;
 using Locan.Core.Interfaces.Localizers;
 using Main.Entities.Product;
 using Main.Entities.Product.DomainEvents.Product;
 using Main.Entities.Product.Enums;
+using Main.Entities.Product.Exceptions;
 using Main.Modules.Product.Abstractions;
 using Main.Modules.Product.Application.Interfaces.Persistence;
 using Main.Modules.Product.Application.Interfaces.Services;
 using Main.Modules.Product.Application.Notifications;
 using Main.Modules.Product.Application.Products.Interfaces;
 using Microsoft.Extensions.Logging;
+using NamedObject.Core.Interfaces;
 using Notification.Core.Interfaces.Notification;
 using Notification.Core.Recipients;
 using ProductEntity = Main.Entities.Product.Product.Product;
@@ -58,11 +61,14 @@ public class ProductMergeLrt(
 			return;
 
 		var culture = ResolveCulture(InputState.Culture);
-		var reason = exception is LrtInterruptedException interrupted
-			? interrupted.Reason
-			: notificationLocalizer.Get(
+		var reason = exception switch
+		{
+			LrtInterruptedException interrupted => interrupted.Reason,
+			ILocalizableException localizable => notificationLocalizer.Get(localizable.LocalizableMessage, culture),
+			_ => notificationLocalizer.Get(
 				new NotificationsProductMergeFailedUnexpectedMessage().WithJobId(JobId.ToString()),
-				culture);
+				culture)
+		};
 
 		await context.GetRequiredService<INotificationService>()
 			.QueueAsync(
@@ -90,7 +96,7 @@ public class ProductMergeLrt(
 
 		if (await context.GetRequiredService<IProductDeletionBlockerResolver>()
 				.GetAsync(source.Id, cancellationToken) is { } blocker)
-			Interrupt(localizer.Get(new LrtProductMergeDeletionBlockedMessage().WithReason(localizer.Get(blocker))));
+			throw new ProductDeletionNotAllowedException(blocker);
 
 		context.UnitOfWork.Remove(source);
 
@@ -152,12 +158,13 @@ public class ProductMergeLrt(
 	{
 		var mergedRows = new Dictionary<string, int>();
 		var participants = context
-			.GetRequiredService<IEnumerable<IProductMergeParticipant>>()
+			.GetRequiredService<INamedObjectRegistry<IProductMergeParticipant>>()
+			.All
 			.OrderBy(participant => participant.Order);
 
 		foreach (var participant in participants)
 		{
-			mergedRows[participant.GetType().Name] = await participant.CountAsync(sourceId, cancellationToken);
+			mergedRows[participant.SystemName] = await participant.CountAsync(sourceId, cancellationToken);
 			await participant.MergeAsync(sourceId, targetId, cancellationToken);
 		}
 

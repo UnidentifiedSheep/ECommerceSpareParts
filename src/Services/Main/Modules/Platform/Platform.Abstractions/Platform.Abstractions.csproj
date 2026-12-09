@@ -11,18 +11,12 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Locan.Generator" Version="1.0.6"/>
+        <PackageReference Include="Locan.Generator" Version="1.0.7"/>
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\..\..\..\..\Core\Domain\Domain.csproj"/>
         <ProjectReference Include="..\..\..\..\Application.Common\Application.Common.csproj"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <LocanResource Include="Localization/**/*.json"
-                       GenerateMessages="true"
-                       CopyToOutput="false"/>
     </ItemGroup>
 
 </Project>

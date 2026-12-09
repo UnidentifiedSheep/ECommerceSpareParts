@@ -1,3 +1,5 @@
+using Locan.Core.Interfaces;
+using Main.Entities.Product;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Abstractions;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +10,10 @@ namespace Main.Modules.Product.Persistence.ProductMerging;
 public sealed class ProductContentMergeParticipant(UnifiedDbContext context) : IProductMergeParticipant
 {
 	public int Order => 13;
+
+	public string SystemName => "contents";
+
+	public ILocalizableMessage Label => ProductMergeParticipantContentsMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<ProductContent>()

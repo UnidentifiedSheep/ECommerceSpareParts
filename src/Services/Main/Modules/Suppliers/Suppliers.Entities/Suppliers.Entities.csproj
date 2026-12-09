@@ -11,7 +11,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Locan.Generator" Version="1.0.6"/>
+        <PackageReference Include="Locan.Generator" Version="1.0.7"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -23,12 +23,6 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="Main.Tests"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <LocanResource Include="Localization/**/*.json"
-                       GenerateMessages="true"
-                       CopyToOutput="false"/>
     </ItemGroup>
 
 </Project>

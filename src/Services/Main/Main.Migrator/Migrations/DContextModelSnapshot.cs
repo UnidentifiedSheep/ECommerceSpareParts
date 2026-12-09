@@ -2134,10 +2134,6 @@ namespace Main.Migrator.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CategoryId")
-                        .HasColumnType("integer")
-                        .HasColumnName("category_id");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -2230,8 +2226,6 @@ namespace Main.Migrator.Migrations
 
                     b.HasIndex("WhoUpdated")
                         .HasDatabaseName("products_who_updated_idx");
-
-                    b.HasIndex(new[] { "CategoryId" }, "products_category_id_index");
 
                     b.HasIndex(new[] { "PairId" }, "products_pair_id_index")
                         .IsUnique();

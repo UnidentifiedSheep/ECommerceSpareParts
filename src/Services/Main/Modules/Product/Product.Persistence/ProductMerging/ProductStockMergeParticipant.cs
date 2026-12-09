@@ -1,3 +1,5 @@
+using Locan.Core.Interfaces;
+using Main.Entities.Product;
 using Main.Entities.Product.Stock;
 using Main.Modules.Product.Abstractions;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +12,10 @@ public sealed class ProductStockMergeParticipant(UnifiedDbContext context, IQuer
 	: IProductMergeParticipant
 {
 	public int Order => 35;
+
+	public string SystemName => "stocks";
+
+	public ILocalizableMessage Label => ProductMergeParticipantStocksMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<ProductStock>().CountAsync(x => x.ProductId == sourceId, cancellationToken);

@@ -1,0 +1,8 @@
+{
+  "culture": "en",
+  "messages": {
+    "product.merge.participant.price.offers": "Price offers",
+    "product.merge.participant.price.offer.daily.stats": "Price offer statistics",
+    "product.merge.participant.price.recalculation": "Price recalculation"
+  }
+}

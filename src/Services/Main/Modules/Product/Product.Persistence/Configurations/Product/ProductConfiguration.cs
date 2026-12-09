@@ -14,8 +14,6 @@ public class ProductConfiguration : IEntityTypeConfiguration<Entities.Product.Pr
 
 		builder.ToTable("products", "public");
 
-		builder.HasIndex(e => e.CategoryId, "products_category_id_index");
-
 		builder.HasIndex(e => e.PairId, "products_pair_id_index").IsUnique();
 
 		builder.HasIndex(e => e.Popularity, "products_popularity_index");
@@ -62,8 +60,6 @@ public class ProductConfiguration : IEntityTypeConfiguration<Entities.Product.Pr
 			.HasConversion(e => e == null ? null : e.Value, x => new Indicator(x))
 			.HasMaxLength(24)
 			.HasColumnName("indicator");
-
-		builder.Property(e => e.CategoryId).HasColumnName("category_id");
 
 		builder.Property(e => e.Description).HasMaxLength(255).HasColumnName("description");
 

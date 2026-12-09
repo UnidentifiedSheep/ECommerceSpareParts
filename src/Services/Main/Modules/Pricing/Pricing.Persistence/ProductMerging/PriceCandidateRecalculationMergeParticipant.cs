@@ -1,9 +1,11 @@
 using Application.Common.Interfaces.Lrt;
 using Application.Common.Interfaces.Services;
+using Locan.Core.Interfaces;
 using Main.Modules.Product.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 using Pricing.Application.Lrts.PriceCandidateCalculation;
+using Pricing.Entities;
 using Pricing.Entities.Offers;
 
 namespace Pricing.Persistence.ProductMerging;
@@ -15,6 +17,10 @@ public sealed class PriceCandidateRecalculationMergeParticipant(
 	: IProductMergeParticipant
 {
 	public int Order => 72;
+
+	public string SystemName => "priceRecalculation";
+
+	public ILocalizableMessage Label => ProductMergeParticipantPriceRecalculationMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> Task.FromResult(0);

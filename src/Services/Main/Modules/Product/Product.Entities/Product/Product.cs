@@ -51,8 +51,6 @@ public class Product : AuditableEntity<Product, int>, ILinqEntity<Product, int>,
 
 	public Indicator? Indicator { get; private set; }
 
-	public int? CategoryId { get; private set; }
-
 	public int? ProductGroupId { get; private set; }
 
 	public long Popularity { get; private set; }
@@ -113,8 +111,6 @@ public class Product : AuditableEntity<Product, int>, ILinqEntity<Product, int>,
 
 	public void SetIndicator(Indicator indicator) => Indicator = indicator;
 
-	public void SetCategory(int? categoryId) => CategoryId = categoryId;
-
 	public void SetProductGroup(int? productGroupId) => ProductGroupId = productGroupId;
 
 	public void AddEan(string ean)
@@ -174,12 +170,6 @@ public class Product : AuditableEntity<Product, int>, ILinqEntity<Product, int>,
 		{
 			Indicator = source.Indicator;
 			filled.Add(nameof(Indicator));
-		}
-
-		if (CategoryId is null && source.CategoryId is not null)
-		{
-			CategoryId = source.CategoryId;
-			filled.Add(nameof(CategoryId));
 		}
 
 		if (ProductGroupId is null && source.ProductGroupId is not null)

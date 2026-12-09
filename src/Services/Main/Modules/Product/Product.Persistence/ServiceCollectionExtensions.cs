@@ -1,9 +1,9 @@
 using Main.Modules.Product.Abstractions;
 using Main.Modules.Product.Application.Interfaces.Persistence;
 using Main.Modules.Product.Persistence.Context;
-using Main.Modules.Product.Persistence.ProductMerging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using NamedObject;
 using Persistence.Common;
 using Persistence.Context;
 using Persistence.Extensions;
@@ -20,6 +20,7 @@ public static class ServiceCollectionExtensions
 	{
 		services.AddDbContextModule<ProductDbContextModule>()
 			.AddEntities(typeof(Entities.Product.Product.Product).Assembly);
+		services.RegisterNamedObject<IProductMergeParticipant>(typeof(ProductDbContextModule).Assembly);
 
 		services.AddDbContext<BulkProductContext>((serviceProvider, options) =>
 			options.UseNpgsql(
@@ -28,15 +29,6 @@ public static class ServiceCollectionExtensions
 		services.AddScoped<IProductRepository, ProductRepository>();
 		services.AddScoped<ISupplierProductRepository, SupplierProductRepository>();
 		services.AddScoped<IProducerRepository, ProducerRepository>();
-		services.AddScoped<IProductMergeParticipant, ProductCardMergeParticipant>();
-		services.AddScoped<IProductMergeParticipant, ProductEanMergeParticipant>();
-		services.AddScoped<IProductMergeParticipant, ProductImageMergeParticipant>();
-		services.AddScoped<IProductMergeParticipant, ProductCrossMergeParticipant>();
-		services.AddScoped<IProductMergeParticipant, ProductContentMergeParticipant>();
-		services.AddScoped<IProductMergeParticipant, CatalogueCandidateMergeParticipant>();
-		services.AddScoped<IProductMergeParticipant, ProductCharacteristicMergeParticipant>();
-		services.AddScoped<IProductMergeParticipant, ProductDimensionsMergeParticipant>();
-		services.AddScoped<IProductMergeParticipant, ProductStockMergeParticipant>();
 
 		return services;
 	}

@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Application.Common.Interfaces.Projections;
 using Attributes;
 using Main.Entities.Product.Product;
+using Main.Modules.Product.Abstractions.Dtos.Product;
 using Main.Modules.Product.Application.Dtos.Product;
 
 namespace Main.Modules.Product.Application.Projections;

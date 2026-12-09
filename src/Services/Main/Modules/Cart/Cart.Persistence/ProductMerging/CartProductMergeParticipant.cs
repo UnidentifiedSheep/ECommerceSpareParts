@@ -1,3 +1,5 @@
+using Locan.Core.Interfaces;
+using Main.Entities;
 using Main.Modules.Product.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
@@ -10,6 +12,10 @@ namespace Main.Modules.Cart.Persistence.ProductMerging;
 public sealed class CartProductMergeParticipant(UnifiedDbContext context) : IProductMergeParticipant
 {
 	public int Order => 60;
+
+	public string SystemName => "carts";
+
+	public ILocalizableMessage Label => ProductMergeParticipantCartsMessage.Instance;
 
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<Entities.Cart.Cart.Cart>().CountAsync(x => x.ProductId == sourceId, cancellationToken);
