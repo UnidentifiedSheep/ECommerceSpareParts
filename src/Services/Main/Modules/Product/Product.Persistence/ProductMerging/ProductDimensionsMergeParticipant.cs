@@ -3,7 +3,6 @@ using Main.Entities.Product;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Abstractions;
 using Main.Modules.Product.Abstractions.Dtos.Product;
-using Main.Modules.Product.Abstractions.Models.ProductMerge;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 
@@ -38,7 +37,7 @@ public sealed class ProductDimensionsMergeParticipant(UnifiedDbContext context) 
 		await weights.Where(x => x.ProductId == sourceId).ExecuteDeleteAsync(cancellationToken);
 	}
 
-	public async Task ApplyPreviewAsync(ProductMergePreview preview, CancellationToken cancellationToken = default)
+	public async Task ApplyPreviewAsync(ProductMergePreviewDto preview, CancellationToken cancellationToken = default)
 	{
 		var ids = new[] { preview.SourceId, preview.TargetId };
 		var sizes = await context.Set<ProductSize>()

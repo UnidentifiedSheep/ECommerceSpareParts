@@ -1,5 +1,5 @@
 using HotChocolate;
-using Main.Modules.Product.Application.Models.ProductMerge;
+using Main.Modules.Product.Application.Queries.Products.GetProductMergePreview;
 
 namespace Main.Api.GraphQl.Types.Product;
 

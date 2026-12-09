@@ -1,11 +1,11 @@
 using HotChocolate;
 using Main.Api.GraphQl.Types.Producer;
-using Main.Modules.Product.Abstractions.Models.ProductMerge;
+using Main.Modules.Product.Abstractions.Dtos.Product;
 
 namespace Main.Api.GraphQl.Types.Product;
 
 [GraphQLName("ProductMergeResult")]
-public sealed class GqlProductMergeResult(ProductMergePreview product)
+public sealed class GqlProductMergeResult(ProductMergePreviewDto product)
 {
 	[GraphQLName("id")]
 	public int Id => product.TargetId;

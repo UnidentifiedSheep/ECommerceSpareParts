@@ -1,7 +1,7 @@
 using Locan.Core.Interfaces;
 using Main.Entities.Product;
 using Main.Modules.Product.Abstractions;
-using Main.Modules.Product.Abstractions.Models.ProductMerge;
+using Main.Modules.Product.Abstractions.Dtos.Product;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 using ProductEntity = Main.Entities.Product.Product.Product;
@@ -41,7 +41,7 @@ public sealed class ProductCardMergeParticipant(UnifiedDbContext context) : IPro
 		await context.SaveChangesAsync(cancellationToken);
 	}
 
-	public async Task ApplyPreviewAsync(ProductMergePreview preview, CancellationToken cancellationToken = default)
+	public async Task ApplyPreviewAsync(ProductMergePreviewDto preview, CancellationToken cancellationToken = default)
 	{
 		var ids = new[] { preview.SourceId, preview.TargetId };
 		var products = await context.Set<ProductEntity>()

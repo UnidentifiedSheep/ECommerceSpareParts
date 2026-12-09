@@ -3,9 +3,7 @@ using Application.Common.Interfaces.Repositories;
 using Locan.Core.Interfaces.Localizers;
 using Main.Entities.Product.Exceptions;
 using Main.Modules.Product.Abstractions;
-using Main.Modules.Product.Abstractions.Models.ProductMerge;
-using Main.Modules.Product.Application.Dtos.Product;
-using Main.Modules.Product.Application.Models.ProductMerge;
+using Main.Modules.Product.Abstractions.Dtos.Product;
 using Microsoft.EntityFrameworkCore;
 using NamedObject.Core.Interfaces;
 using ProductEntity = Main.Entities.Product.Product.Product;
@@ -13,6 +11,15 @@ using ProductEntity = Main.Entities.Product.Product.Product;
 namespace Main.Modules.Product.Application.Queries.Products.GetProductMergePreview;
 
 public record GetProductMergePreviewQuery(int SourceId, int TargetId) : IQuery<ProductMergePreviewResult>;
+
+public sealed record ProductMergePreviewResult(
+	ProductMergePreviewDto Product,
+	IReadOnlyList<ProductMergeWarning> Warnings,
+	IReadOnlyList<ProductMergeAffectedRows> AffectedRows);
+
+public sealed record ProductMergeWarning(string Key, string Message);
+
+public sealed record ProductMergeAffectedRows(string Participant, string Label, int Count);
 
 public class GetProductMergePreviewHandler(
 	IReadRepository<ProductEntity, int> products,
@@ -34,7 +41,7 @@ public class GetProductMergePreviewHandler(
 		foreach (var id in ids.Where(id => !existing.Contains(id)))
 			throw new ProductNotFoundException(id);
 
-		var preview = new ProductMergePreview(request.SourceId, request.TargetId);
+		var preview = new ProductMergePreviewDto(request.SourceId, request.TargetId);
 		var affectedRows = new List<ProductMergeAffectedRows>();
 
 		foreach (var participant in participants.All.OrderBy(participant => participant.Order))

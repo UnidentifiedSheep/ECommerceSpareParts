@@ -2,7 +2,6 @@ using FluentAssertions;
 using Main.Entities.Product;
 using Main.Entities.Product.Exceptions;
 using Main.Entities.Product.Product;
-using Main.Modules.Product.Application.Models.ProductMerge;
 using Main.Modules.Product.Application.Queries.Products.GetProductMergePreview;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;

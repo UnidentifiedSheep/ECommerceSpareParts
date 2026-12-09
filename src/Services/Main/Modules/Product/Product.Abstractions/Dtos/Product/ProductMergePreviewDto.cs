@@ -1,9 +1,8 @@
 using Locan.Core.Interfaces;
-using Main.Modules.Product.Abstractions.Dtos.Product;
 
-namespace Main.Modules.Product.Abstractions.Models.ProductMerge;
+namespace Main.Modules.Product.Abstractions.Dtos.Product;
 
-public sealed class ProductMergePreview(int sourceId, int targetId)
+public sealed class ProductMergePreviewDto(int sourceId, int targetId)
 {
 	public int SourceId { get; } = sourceId;
 

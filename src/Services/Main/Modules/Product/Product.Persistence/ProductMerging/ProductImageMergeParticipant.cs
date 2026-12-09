@@ -2,7 +2,7 @@ using Locan.Core.Interfaces;
 using Main.Entities.Product;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Abstractions;
-using Main.Modules.Product.Abstractions.Models.ProductMerge;
+using Main.Modules.Product.Abstractions.Dtos.Product;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Persistence.Context;
@@ -42,7 +42,7 @@ public sealed class ProductImageMergeParticipant(UnifiedDbContext context, IOpti
 		await context.SaveChangesAsync(cancellationToken);
 	}
 
-	public async Task ApplyPreviewAsync(ProductMergePreview preview, CancellationToken cancellationToken = default)
+	public async Task ApplyPreviewAsync(ProductMergePreviewDto preview, CancellationToken cancellationToken = default)
 	{
 		var ids = new[] { preview.SourceId, preview.TargetId };
 		var images = await context.Set<ProductImage>()
