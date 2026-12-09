@@ -58,6 +58,38 @@ public sealed class GetSalesTests : IntegrationTest
 		result.Sales.Select(sale => sale.Id).Should().Equal(TestContext.Sale.Id);
 	}
 
+	[Fact]
+	public async Task Search_ProductNameWords_MatchInAnyOrder()
+	{
+		TestContext.Product.SetName("Масляный фильтр RegressionMarker");
+		await Context.SaveChangesAsync(CancellationToken);
+
+		var result = await Search("regressionmarker масляный");
+
+		result.Sales.Select(sale => sale.Id).Should().Equal(TestContext.Sale.Id);
+	}
+
+	[Fact]
+	public async Task Search_ProductNameWords_RequireEveryWord()
+	{
+		TestContext.Product.SetName("Масляный фильтр RegressionMarker");
+		await Context.SaveChangesAsync(CancellationToken);
+
+		(await Search("regressionmarker воздушный")).Sales.Should().BeEmpty();
+	}
+
+	[Fact]
+	public async Task Search_ShortTerm_MatchesExactSku()
+	{
+		TestContext.Product.SetName("Unrelated product");
+		TestContext.Product.SetSku("A-1");
+		await Context.SaveChangesAsync(CancellationToken);
+
+		var result = await Search("a1");
+
+		result.Sales.Select(sale => sale.Id).Should().Equal(TestContext.Sale.Id);
+	}
+
 	[Theory]
 	[InlineData("literal%token", "literalANYtoken")]
 	[InlineData("literal_token", "literalXtoken")]
