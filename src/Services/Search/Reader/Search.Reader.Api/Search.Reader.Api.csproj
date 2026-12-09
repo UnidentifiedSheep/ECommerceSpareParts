@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <InvariantGlobalization>false</InvariantGlobalization>
+        <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Carter" Version="10.0.0"/>
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\..\Infrastructure\Common\Common.csproj"/>
+        <ProjectReference Include="..\..\..\..\Infrastructure\Security\Security\Security.csproj"/>
+        <ProjectReference Include="..\..\..\Api.Common\Api.Common.csproj"/>
+        <ProjectReference Include="..\..\..\GraphQL.Common\GraphQL.Common.csproj"/>
+        <ProjectReference Include="..\Search.Reader.Application\Search.Reader.Application.csproj"/>
+        <ProjectReference Include="..\Search.Reader.Persistence\Search.Reader.Persistence.csproj"/>
+    </ItemGroup>
+
+</Project>

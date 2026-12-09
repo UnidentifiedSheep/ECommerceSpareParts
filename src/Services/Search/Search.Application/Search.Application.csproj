@@ -12,8 +12,8 @@
         <ProjectReference Include="..\..\..\Core\Exceptions\Exceptions.csproj"/>
         <ProjectReference Include="..\..\Application.Common\Application.Common.csproj"/>
         <ProjectReference Include="..\..\..\Infrastructure\Lrt\Lrt.Core\Lrt.Core.csproj"/>
-        <ProjectReference Include="..\Search.Abstractions\Search.Abstractions.csproj"/>
-        <ProjectReference Include="..\Search.Enums\Search.Enums.csproj"/>
+        <ProjectReference Include="..\Shared\Search.Abstractions\Search.Abstractions.csproj"/>
+        <ProjectReference Include="..\Shared\Search.Enums\Search.Enums.csproj"/>
     </ItemGroup>
 
     <ItemGroup>

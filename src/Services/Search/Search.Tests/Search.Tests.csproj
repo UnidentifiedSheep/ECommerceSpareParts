@@ -28,7 +28,7 @@
         <ProjectReference Include="..\..\Test.Common\Test.Common.csproj"/>
         <ProjectReference Include="..\Search.Api\Search.Api.csproj"/>
         <ProjectReference Include="..\Search.Application\Search.Application.csproj"/>
-        <ProjectReference Include="..\Search.Entities\Search.Entities.csproj"/>
+        <ProjectReference Include="..\Shared\Search.Entities\Search.Entities.csproj"/>
         <ProjectReference Include="..\Search.Persistence\Search.Persistence.csproj"/>
     </ItemGroup>
 

@@ -8,13 +8,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Locan.Generator" Version="1.0.7"/>
-    </ItemGroup>
-
-    <ItemGroup>
-        <ProjectReference Include="..\..\..\Core\Exceptions\Exceptions.csproj"/>
-        <ProjectReference Include="..\Search.Entities\Search.Entities.csproj"/>
         <ProjectReference Include="..\Search.Enums\Search.Enums.csproj"/>
+        <ProjectReference Include="..\..\..\..\Core\Enums\Enums.csproj"/>
     </ItemGroup>
 
 </Project>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <InvariantGlobalization>false</InvariantGlobalization>
+        <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\..\Infrastructure\Common\Common.csproj"/>
+        <ProjectReference Include="..\..\..\..\Infrastructure\Integrations\Internal\Internal.Integration.Di\Internal.Integration.Di.csproj"/>
+        <ProjectReference Include="..\..\..\..\Infrastructure\RabbitMq\RabbitMq.csproj"/>
+        <ProjectReference Include="..\Search.Writer.Application\Search.Writer.Application.csproj"/>
+        <ProjectReference Include="..\Search.Writer.Persistence\Search.Writer.Persistence.csproj"/>
+    </ItemGroup>
+
+</Project>
