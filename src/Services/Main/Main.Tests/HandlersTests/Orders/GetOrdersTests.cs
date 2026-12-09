@@ -314,12 +314,12 @@ public sealed class GetOrdersMutationTests : IntegrationTest
 	}
 
 	[Theory]
-	[InlineData("%")]
-	[InlineData("_")]
-	[InlineData("\\")]
+	[InlineData("r%q")]
+	[InlineData("r_q")]
+	[InlineData("r\\q")]
 	public async Task SearchTerm_TreatsWildcardsLiterally(string term)
 	{
-		TestContext.OtherOrganization.SetName("Partner %_\\ Parts");
+		TestContext.OtherOrganization.SetName("Partner r%q r_q r\\q Parts");
 		await Context.SaveChangesAsync(CancellationToken);
 
 		var result = await Search(Query() with { SearchTerm = term });

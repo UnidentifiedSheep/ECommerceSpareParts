@@ -6,7 +6,6 @@ using Main.Modules.Identity.Abstractions.Interfaces;
 using Main.Modules.Product.Abstractions;
 using Main.Modules.Sale.Application.Interfaces.Services;
 using Main.Modules.Sale.Application.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace Main.Modules.Sale.Application.Services;
 
@@ -48,31 +47,25 @@ public sealed class SalesFilterApplier(
 		IQueryable<Entities.Sale.Sale.Sale> query,
 		string searchTerm)
 	{
-		var term = searchTerm.Trim();
-		var pattern = LikePattern.Contains(term);
-		var productIds = productSearch.MatchingIds(term);
-		var userIds = userSearch.MatchingIds(term);
+		var userIds = userSearch.MatchingIds(searchTerm);
+		var productIds = productSearch.MatchingIds(searchTerm);
 
-		var byComment = sales.Query
-			.Where(sale => EF.Functions.ILike(sale.Comment!, pattern, "\\"))
-			.Select(sale => sale.Id);
-
-		var byBuyer = sales.Query
+		var matchingIds = sales.Query
 			.Where(sale => userIds.Contains(sale.UserId))
-			.Select(sale => sale.Id);
+			.Select(sale => sale.Id)
+			.Concat(contents.Query
+				.Where(content => productIds.Contains(content.ProductId))
+				.Select(content => content.SaleId));
 
-		var byContentComment = contents.Query
-			.Where(content => EF.Functions.ILike(content.Comment!, pattern, "\\"))
-			.Select(content => content.SaleId);
-
-		var byProduct = contents.Query
-			.Where(content => productIds.Contains(content.ProductId))
-			.Select(content => content.SaleId);
-
-		var matchingIds = byComment
-			.Concat(byBuyer)
-			.Concat(byContentComment)
-			.Concat(byProduct);
+		var words = TextSearch.Words(searchTerm);
+		if (TextSearch.IsSearchable(words))
+			matchingIds = matchingIds
+				.Concat(sales.Query
+					.WhereContainsAllWords(sale => sale.Comment, words)
+					.Select(sale => sale.Id))
+				.Concat(contents.Query
+					.WhereContainsAllWords(content => content.Comment, words)
+					.Select(content => content.SaleId));
 
 		return query.Where(sale => matchingIds.Contains(sale.Id));
 	}

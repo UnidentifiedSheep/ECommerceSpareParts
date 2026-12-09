@@ -5,6 +5,7 @@ using Application.Common.Interfaces.Repositories;
 using Application.Common.Models;
 using Application.Common.Querying;
 using Main.Entities.Order.Enums.Orders;
+using Main.Entities.Order.Order;
 using Main.Modules.Identity.Abstractions.Interfaces;
 using Main.Modules.Order.Application.Orders.Dtos;
 using Main.Modules.Order.Application.Orders.Extensions;
@@ -32,6 +33,7 @@ public sealed record GetOrdersResult(IReadOnlyList<OrderDto> Orders);
 
 public sealed class GetOrdersHandler(
 	IReadRepository<Entities.Order.Order.Order, Guid> repository,
+	IReadRepository<OrderItem, int> items,
 	IOrganizationSearch organizationSearch,
 	IUserSearch userSearch,
 	IProductSearch productSearch,
@@ -79,15 +81,25 @@ public sealed class GetOrdersHandler(
 		IQueryable<Entities.Order.Order.Order> query,
 		string searchTerm)
 	{
-		var term = searchTerm.Trim();
-		var isId = Guid.TryParse(term, out var id);
-		var matchingOrganizations = organizationSearch.MatchingIds(term);
-		var matchingUsers = userSearch.MatchingIds(term);
-		var matchingProducts = productSearch.MatchingIds(term);
+		var matchingOrganizations = organizationSearch.MatchingIds(searchTerm);
+		var matchingUsers = userSearch.MatchingIds(searchTerm);
+		var matchingProducts = productSearch.MatchingIds(searchTerm);
 
-		return query.Where(order => isId && order.Id == id ||
-			matchingOrganizations.Contains(order.OrganizationId) ||
-			order.UserId.HasValue && matchingUsers.Contains(order.UserId.Value) ||
-			order.Items.Any(item => !item.IsDeleted && matchingProducts.Contains(item.ProductId)));
+		var matchingIds = repository.Query
+			.Where(order => matchingOrganizations.Contains(order.OrganizationId))
+			.Select(order => order.Id)
+			.Concat(repository.Query
+				.Where(order => order.UserId.HasValue && matchingUsers.Contains(order.UserId.Value))
+				.Select(order => order.Id))
+			.Concat(items.Query
+				.Where(item => !item.IsDeleted && matchingProducts.Contains(item.ProductId))
+				.Select(item => item.OrderId));
+
+		if (Guid.TryParse(searchTerm.Trim(), out var id))
+			matchingIds = matchingIds.Concat(repository.Query
+				.Where(order => order.Id == id)
+				.Select(order => order.Id));
+
+		return query.Where(order => matchingIds.Contains(order.Id));
 	}
 }

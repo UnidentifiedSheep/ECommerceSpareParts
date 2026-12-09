@@ -79,6 +79,27 @@ public sealed class GetSalesTests : IntegrationTest
 	}
 
 	[Fact]
+	public async Task Search_CommentWords_MatchInAnyOrder()
+	{
+		TestContext.Sale.Contents[0].SetComment("Вернуть RegressionMarker до пятницы");
+		await Context.SaveChangesAsync(CancellationToken);
+
+		var result = await Search("пятницы regressionmarker");
+
+		result.Sales.Select(sale => sale.Id).Should().Equal(TestContext.Sale.Id);
+	}
+
+	[Fact]
+	public async Task Search_ShortTerm_IgnoresComments()
+	{
+		TestContext.Product.SetSku("UNRELATED-SKU");
+		TestContext.Sale.SetComment("qz");
+		await Context.SaveChangesAsync(CancellationToken);
+
+		(await Search("qz")).Sales.Should().BeEmpty();
+	}
+
+	[Fact]
 	public async Task Search_ShortTerm_MatchesExactSku()
 	{
 		TestContext.Product.SetName("Unrelated product");

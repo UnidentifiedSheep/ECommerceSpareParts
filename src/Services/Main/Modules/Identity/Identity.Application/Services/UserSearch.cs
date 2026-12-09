@@ -13,7 +13,11 @@ public sealed class UserSearch(IReadRepository<User, Guid> users, IUserRepositor
 {
 	public IQueryable<Guid> MatchingIds(string term)
 	{
-		var pattern = LikePattern.Contains(UserName.ToNormalized(term));
+		var normalized = UserName.ToNormalized(term);
+		if (normalized.Length < TextSearch.MinContainsLength)
+			return users.Query.Where(_ => false).Select(user => user.Id);
+
+		var pattern = LikePattern.Contains(normalized);
 
 		return users.Query
 			.Where(user => EF.Functions.Like(

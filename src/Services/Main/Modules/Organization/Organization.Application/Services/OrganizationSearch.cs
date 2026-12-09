@@ -1,7 +1,6 @@
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Querying;
 using Main.Modules.Organization.Abstractions;
-using Microsoft.EntityFrameworkCore;
 
 namespace Main.Modules.Organization.Application.Services;
 
@@ -11,13 +10,12 @@ public sealed class OrganizationSearch(
 {
 	public IQueryable<Guid> MatchingIds(string term)
 	{
-		var pattern = LikePattern.Contains(term.Trim());
+		var words = TextSearch.Words(term);
+		if (!TextSearch.IsSearchable(words))
+			return organizations.Query.Where(_ => false).Select(organization => organization.Id);
 
 		return organizations.Query
-			.Where(organization => EF.Functions.ILike(
-				organization.Name,
-				pattern,
-				"\\"))
+			.WhereContainsAllWords(organization => organization.Name, words)
 			.Select(organization => organization.Id);
 	}
 }

@@ -9,15 +9,10 @@ namespace Main.Modules.Product.Application.Services;
 public sealed class ProductSearch(IReadRepository<Entities.Product.Product.Product, int> products)
 	: IProductSearch
 {
-	private const int MinContainsLength = 3;
-
 	public IQueryable<int> MatchingIds(string term)
 	{
-		var words = term.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-		var normalizedSku = Sku.ToNormalized(term);
-
-		var byName = MatchByName(words);
-		var bySku = MatchBySku(normalizedSku);
+		var byName = MatchByName(TextSearch.Words(term));
+		var bySku = MatchBySku(Sku.ToNormalized(term));
 
 		return (byName, bySku) switch
 		{
@@ -29,27 +24,18 @@ public sealed class ProductSearch(IReadRepository<Entities.Product.Product.Produ
 	}
 
 	private IQueryable<int>? MatchByName(IReadOnlyCollection<string> words)
-	{
-		if (!words.Any(word => word.Length >= MinContainsLength))
-			return null;
-
-		var query = products.Query;
-
-		foreach (var word in words)
-		{
-			var pattern = LikePattern.Contains(word);
-			query = query.Where(product => EF.Functions.ILike(product.Name.Value, pattern, "\\"));
-		}
-
-		return query.Select(product => product.Id);
-	}
+		=> TextSearch.IsSearchable(words)
+			? products.Query
+				.WhereContainsAllWords(product => product.Name.Value, words)
+				.Select(product => product.Id)
+			: null;
 
 	private IQueryable<int>? MatchBySku(string normalizedSku)
 	{
 		if (normalizedSku.Length == 0)
 			return null;
 
-		if (normalizedSku.Length < MinContainsLength)
+		if (normalizedSku.Length < TextSearch.MinContainsLength)
 			return products.Query
 				.Where(product => product.Sku.NormalizedValue == normalizedSku)
 				.Select(product => product.Id);

@@ -4,6 +4,7 @@ using Application.Common.Interfaces.Projections;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Models;
 using Application.Common.Querying;
+using Main.Entities.Purchase.Purchase;
 using Main.Modules.Product.Abstractions;
 using Main.Modules.Purchase.Application.Dtos.Purchase;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,7 @@ public record GetPurchasesResult(IReadOnlyCollection<PurchaseDto> Purchases);
 
 public class GetPurchasesHandler(
 	IReadRepository<Entities.Purchase.Purchase.Purchase, Guid> repository,
+	IReadRepository<PurchaseContent, int> contents,
 	IProductSearch productSearch,
 	IProjectionProvider<Entities.Purchase.Purchase.Purchase, PurchaseDto> projection)
 	: IQueryHandler<GetPurchasesQuery, GetPurchasesResult>
@@ -64,20 +66,22 @@ public class GetPurchasesHandler(
 		IQueryable<Entities.Purchase.Purchase.Purchase> query,
 		string searchTerm)
 	{
-		var term = searchTerm.Trim();
-		var pattern = LikePattern.Contains(term);
-		var productIds = productSearch.MatchingIds(term);
+		var productIds = productSearch.MatchingIds(searchTerm);
 
-		return query.Where(purchase =>
-			EF.Functions.ILike(
-				purchase.Comment!,
-				pattern,
-				"\\") ||
-			purchase.Contents.Any(content =>
-				EF.Functions.ILike(
-					content.Comment!,
-					pattern,
-					"\\") ||
-				productIds.Contains(content.ProductId)));
+		var matchingIds = contents.Query
+			.Where(content => productIds.Contains(content.ProductId))
+			.Select(content => content.PurchaseId);
+
+		var words = TextSearch.Words(searchTerm);
+		if (TextSearch.IsSearchable(words))
+			matchingIds = matchingIds
+				.Concat(repository.Query
+					.WhereContainsAllWords(purchase => purchase.Comment, words)
+					.Select(purchase => purchase.Id))
+				.Concat(contents.Query
+					.WhereContainsAllWords(content => content.Comment, words)
+					.Select(content => content.PurchaseId));
+
+		return query.Where(purchase => matchingIds.Contains(purchase.Id));
 	}
 }
