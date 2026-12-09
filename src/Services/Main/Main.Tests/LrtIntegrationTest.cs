@@ -66,4 +66,7 @@ public abstract class LrtIntegrationTest<TLrt, TInputState, TState>(CombinedCont
 				JsonSerializer.Serialize(input),
 				maxAttempts,
 				CancellationToken));
+
+	protected async Task<LrtExecutionResult<TState>> ExecuteJob(Guid jobId)
+		=> new(await ExecuteJob(jobId, CancellationToken));
 }
