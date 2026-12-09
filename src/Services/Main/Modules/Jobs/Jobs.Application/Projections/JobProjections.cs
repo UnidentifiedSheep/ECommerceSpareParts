@@ -5,6 +5,7 @@ using Application.Common.Interfaces.Projections;
 using Attributes;
 using CronExpressionDescriptor;
 using Domain.CommonEntities.Job;
+using Main.Modules.Jobs.Application.Extensions;
 
 namespace Main.Modules.Jobs.Application.Projections;
 
@@ -20,6 +21,7 @@ public sealed class JobDtoProjectionProvider : ProjectionProviderBase<Job, JobDt
 		ErrorMessage = job.ErrorMessage,
 		MaxAttempts = job.MaxAttempts,
 		Id = job.Id,
+		Kind = job.GetKind(),
 		IsStep = job.MultiStepJobId != null,
 		MultiStepJobId = job.MultiStepJobId,
 		StepKey = job.StepKey,

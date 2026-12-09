@@ -8,6 +8,10 @@ public record JobDto
 	[JsonPropertyName("id")]
 	public required Guid Id { get; init; }
 
+	[JsonPropertyName("kind")]
+	[JsonConverter(typeof(JsonStringEnumConverter))]
+	public required JobKind Kind { get; init; }
+
 	[JsonPropertyName("isStep")]
 	public required bool IsStep { get; init; }
 
