@@ -41,7 +41,7 @@ public sealed class GqlJobSchedule
 	{
 		var systemName = (await GetDtoAsync(loader, cancellationToken)).JobSystemName;
 		var info = await infoLoader.LoadAsync(systemName, cancellationToken);
-		return info is null ? null : new GqlJobInfo(info);
+		return info is null ? null : GqlJobInfo.Create(info);
 	}
 
 	[GraphQLName("inputState")]

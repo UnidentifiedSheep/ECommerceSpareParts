@@ -10,7 +10,7 @@ namespace Main.Api.GraphQl.Jobs.Subscriptions;
 [SubscriptionType]
 public static partial class JobSubscription
 {
-	[EventStream("job { id }")]
+	[EventStream("job { __typename id }")]
 	[GraphQLName("onJobUpdated")]
 	[RequireAllPermissions(PermissionCodes.JOBS_GET)]
 	public static GqlJobUpdated OnJobUpdated() => EventStream.Create<GqlJobUpdated>();

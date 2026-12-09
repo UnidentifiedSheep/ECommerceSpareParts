@@ -11,6 +11,8 @@ namespace Domain.CommonEntities.Job;
 
 public abstract class Job : AuditableEntity<Job, Guid>, ILinqEntity<Job, Guid>
 {
+	private static readonly Func<Job, JobKind> CompiledKindSelector = GetKindSelector().Compile();
+
 	protected Job()
 	{
 	}
@@ -69,7 +71,12 @@ public abstract class Job : AuditableEntity<Job, Guid>, ILinqEntity<Job, Guid>
 
 	public bool IsStep => MultiStepJobId.HasValue;
 
+	public JobKind Kind => CompiledKindSelector(this);
+
 	public static Expression<Func<Job, Guid>> GetKeySelector() => x => x.Id;
+
+	public static Expression<Func<Job, JobKind>> GetKindSelector()
+		=> x => x is MultiStepJob ? JobKind.MultiStep : JobKind.SingleRun;
 
 	public static Expression<Func<Job, bool>> GetEqualityExpression(Guid key) => x => x.Id == key;
 
@@ -361,6 +368,7 @@ public abstract class Job : AuditableEntity<Job, Guid>, ILinqEntity<Job, Guid>
 		=> AddDomainEvent(
 			new JobStatusUpdatedDomainEvent(
 				Id,
+				Kind,
 				Status,
 				Attempts));
 

@@ -7,6 +7,7 @@ using Application.Common.LRT;
 using Application.Common.Models.Lrt;
 using Domain.CommonEntities.Job;
 using Domain.CommonEnums;
+using Main.Modules.Jobs.Application.Extensions;
 using NamedObject.Core.Interfaces;
 
 namespace Main.Modules.Jobs.Application.LRT;
@@ -79,9 +80,7 @@ public sealed class JobStepInputInitializer(
 		if (parentLrt is not IMultiStepLrt multiStepLrt)
 			throw new InvalidOperationException($"LRT '{parent.SystemName}' is not a workflow.");
 
-		var builder = new MultiStepJobBuilder();
-		multiStepLrt.ConfigureSteps(builder);
-		var definition = builder.Steps.SingleOrDefault(x => x.Key == step.StepKey) ??
+		var definition = multiStepLrt.GetStepDefinitions().SingleOrDefault(x => x.Key == step.StepKey) ??
 			throw new InvalidOperationException($"Workflow no longer defines step '{step.StepKey}'.");
 
 		var child = registry.GetBySystemName(step.SystemName);

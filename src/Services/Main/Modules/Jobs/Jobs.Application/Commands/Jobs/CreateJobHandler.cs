@@ -4,6 +4,8 @@ using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Services;
 using Application.Common.Models;
 using Attributes;
+using Domain.CommonEnums;
+using Main.Modules.Jobs.Application.Extensions;
 using NamedObject.Core.Interfaces;
 
 namespace Main.Modules.Jobs.Application.Commands.Jobs;
@@ -13,7 +15,7 @@ namespace Main.Modules.Jobs.Application.Commands.Jobs;
 public record CreateJobCommand(string SystemName, string InputState, int MaxAttempts)
 	: ICommand<CreateJobResult>;
 
-public record CreateJobResult(Guid JobId);
+public record CreateJobResult(Guid JobId, JobKind Kind);
 
 public class CreateJobHandler(
 	IJobService jobService,
@@ -39,6 +41,6 @@ public class CreateJobHandler(
 		if (jobIds.Count != 1)
 			throw new InvalidOperationException("The requested job was not enqueued.");
 
-		return new CreateJobResult(jobIds[0]);
+		return new CreateJobResult(jobIds[0], registry.GetBySystemName(request.SystemName).GetKind());
 	}
 }

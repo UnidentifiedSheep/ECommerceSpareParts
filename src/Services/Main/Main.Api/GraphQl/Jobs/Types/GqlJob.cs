@@ -4,6 +4,7 @@ using Domain.CommonEnums;
 using Enums;
 using GraphQL.Common.Attributes;
 using HotChocolate;
+using HotChocolate.Types;
 using Main.Api.GraphQl.Jobs.DataLoaders;
 using Main.Api.GraphQl.Types.User;
 using Main.Modules.Jobs.Application.Queries.Jobs;
@@ -11,14 +12,14 @@ using MediatR;
 
 namespace Main.Api.GraphQl.Jobs.Types;
 
-[GraphQLName("Job")]
-public sealed class GqlJob
+[InterfaceType("Job")]
+public abstract class GqlJob
 {
 	private JobDto? _dto;
 
-	public GqlJob(Guid id) => Id = id;
+	protected GqlJob(Guid id) => Id = id;
 
-	public GqlJob(JobDto dto)
+	protected GqlJob(JobDto dto)
 	{
 		_dto = dto;
 		Id = dto.Id;
@@ -34,16 +35,28 @@ public sealed class GqlJob
 		=> (await GetDtoAsync(loader, cancellationToken)).IsStep;
 
 	[GraphQLName("multiStepJob")]
-	public async Task<GqlJob?> GetMultiStepJobAsync(
+	public async Task<GqlMultiStepJob?> GetMultiStepJobAsync(
 		IJobByIdDataLoader loader,
 		CancellationToken cancellationToken)
-		=> (await GetDtoAsync(loader, cancellationToken)).MultiStepJobId is { } id ? new GqlJob(id) : null;
+		=> (await GetDtoAsync(loader, cancellationToken)).MultiStepJobId is { } id ? new GqlMultiStepJob(id) : null;
 
 	[GraphQLName("stepKey")]
 	public async Task<string?> GetStepKeyAsync(
 		IJobByIdDataLoader loader,
 		CancellationToken cancellationToken)
 		=> (await GetDtoAsync(loader, cancellationToken)).StepKey;
+
+	[GraphQLName("dependsOn")]
+	public async Task<IReadOnlyList<string>> GetDependsOnAsync(
+		IJobByIdDataLoader loader,
+		IJobStepDependsOnByStepIdDataLoader dependsOnLoader,
+		CancellationToken cancellationToken)
+	{
+		if (!(await GetDtoAsync(loader, cancellationToken)).IsStep)
+			return [];
+
+		return await dependsOnLoader.LoadAsync(Id, cancellationToken) ?? [];
+	}
 
 	[GraphQLName("inputInitialized")]
 	public async Task<bool> GetInputInitializedAsync(
@@ -59,7 +72,7 @@ public sealed class GqlJob
 	{
 		var systemName = (await GetDtoAsync(loader, cancellationToken)).SystemName;
 		var info = await infoLoader.LoadAsync(systemName, cancellationToken);
-		return info is null ? null : new GqlJobInfo(info);
+		return info is null ? null : GqlJobInfo.Create(info);
 	}
 
 	[GraphQLName("status")]
@@ -114,6 +127,14 @@ public sealed class GqlJob
 	[RequireAllPermissions(PermissionCodes.JOBS_GET)]
 	public async Task<GqlJobState> GetStateAsync(ISender sender, CancellationToken cancellationToken)
 		=> new(await sender.Send(new GetJobStateQuery(Id), cancellationToken));
+
+	[GraphQLIgnore]
+	public static GqlJob Create(JobDto dto)
+		=> dto.Kind == JobKind.MultiStep ? new GqlMultiStepJob(dto) : new GqlSingleRunJob(dto);
+
+	[GraphQLIgnore]
+	public static GqlJob Create(Guid id, JobKind kind)
+		=> kind == JobKind.MultiStep ? new GqlMultiStepJob(id) : new GqlSingleRunJob(id);
 
 	private async Task<JobDto> GetDtoAsync(
 		IJobByIdDataLoader loader,

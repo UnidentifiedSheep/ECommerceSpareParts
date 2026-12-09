@@ -31,7 +31,7 @@ public record GqlDocumentGenerationRequest
 	{
 		var jobId = (await GetDocumentAsync(loader, cancellationToken)).JobId;
 		var job = await jobLoader.LoadAsync(jobId, cancellationToken);
-		return job is null ? null : new GqlJob(job);
+		return job is null ? null : GqlJob.Create(job);
 	}
 
 	[GraphQLName("status")]
