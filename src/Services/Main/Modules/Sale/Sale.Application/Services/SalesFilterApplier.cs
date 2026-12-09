@@ -1,5 +1,7 @@
 using Application.Common.Extensions;
+using Application.Common.Interfaces.Repositories;
 using Application.Common.Querying;
+using Main.Entities.Sale.Sale;
 using Main.Modules.Identity.Abstractions.Interfaces;
 using Main.Modules.Product.Abstractions;
 using Main.Modules.Sale.Application.Interfaces.Services;
@@ -8,7 +10,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Main.Modules.Sale.Application.Services;
 
-public sealed class SalesFilterApplier(IUserSearch userSearch, IProductSearch productSearch) : ISalesFilterApplier
+public sealed class SalesFilterApplier(
+	IReadRepository<Entities.Sale.Sale.Sale, Guid> sales,
+	IReadRepository<SaleContent, int> contents,
+	IUserSearch userSearch,
+	IProductSearch productSearch) : ISalesFilterApplier
 {
 	public IQueryable<Entities.Sale.Sale.Sale> Apply(
 		IQueryable<Entities.Sale.Sale.Sale> query,
@@ -47,17 +53,27 @@ public sealed class SalesFilterApplier(IUserSearch userSearch, IProductSearch pr
 		var productIds = productSearch.MatchingIds(term);
 		var userIds = userSearch.MatchingIds(term);
 
-		return query.Where(sale =>
-			EF.Functions.ILike(
-				sale.Comment!,
-				pattern,
-				"\\") ||
-			userIds.Contains(sale.UserId) ||
-			sale.Contents.Any(content =>
-				EF.Functions.ILike(
-					content.Comment!,
-					pattern,
-					"\\") ||
-				productIds.Contains(content.ProductId)));
+		var byComment = sales.Query
+			.Where(sale => EF.Functions.ILike(sale.Comment!, pattern, "\\"))
+			.Select(sale => sale.Id);
+
+		var byBuyer = sales.Query
+			.Where(sale => userIds.Contains(sale.UserId))
+			.Select(sale => sale.Id);
+
+		var byContentComment = contents.Query
+			.Where(content => EF.Functions.ILike(content.Comment!, pattern, "\\"))
+			.Select(content => content.SaleId);
+
+		var byProduct = contents.Query
+			.Where(content => productIds.Contains(content.ProductId))
+			.Select(content => content.SaleId);
+
+		var matchingIds = byComment
+			.Concat(byBuyer)
+			.Concat(byContentComment)
+			.Concat(byProduct);
+
+		return query.Where(sale => matchingIds.Contains(sale.Id));
 	}
 }

@@ -1,6 +1,7 @@
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Querying;
 using Main.Entities.User;
+using Main.Entities.User.ValueObjects;
 using Main.Modules.Identity.Abstractions.Interfaces;
 using Main.Modules.Identity.Application.Interfaces.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -12,11 +13,11 @@ public sealed class UserSearch(IReadRepository<User, Guid> users, IUserRepositor
 {
 	public IQueryable<Guid> MatchingIds(string term)
 	{
-		var pattern = LikePattern.Contains(term.Trim());
+		var pattern = LikePattern.Contains(UserName.ToNormalized(term));
 
 		return users.Query
-			.Where(user => EF.Functions.ILike(
-				user.UserName.Value,
+			.Where(user => EF.Functions.Like(
+				user.UserName.NormalizedValue,
 				pattern,
 				"\\"))
 			.Select(user => user.Id);

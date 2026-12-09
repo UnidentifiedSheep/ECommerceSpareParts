@@ -52,7 +52,14 @@ public class ProductConfiguration : IEntityTypeConfiguration<Entities.Product.Pr
 			e => e.Name,
 			b =>
 			{
-				b.Property(e => e.Value).HasColumnName("name").HasMaxLength(255);
+				b
+					.Property(e => e.Value)
+					.HasColumnName("name")
+					.HasMaxLength(255)
+					.HasComplexIndex(e =>
+					{
+						e.UseGin().HasName("products_name_index").HasOperators("gin_trgm_ops");
+					});
 			});
 
 		builder

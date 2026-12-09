@@ -2196,7 +2196,11 @@ namespace Main.Migrator.Migrations
                                 .IsRequired()
                                 .HasMaxLength(255)
                                 .HasColumnType("character varying(255)")
-                                .HasColumnName("name");
+                                .HasColumnName("name")
+                                .HasAnnotation("CustomIndex:IsIndexed", true)
+                                .HasAnnotation("CustomIndex:Name", "products_name_index")
+                                .HasAnnotation("Npgsql:IndexMethod", "gin")
+                                .HasAnnotation("Npgsql:IndexOperators", new[] { "gin_trgm_ops" });
                         });
 
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Sku", "Main.Entities.Product.Product.Product.Sku#Sku", b1 =>
