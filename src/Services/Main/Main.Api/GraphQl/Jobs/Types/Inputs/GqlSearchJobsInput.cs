@@ -16,10 +16,10 @@ public sealed record GqlSearchJobsInput
 	public IReadOnlyCollection<JobStatus> Statuses { get; init; } = [];
 
 	[GraphQLName("kinds")]
-	public IReadOnlyCollection<JobKind> Kinds { get; init; } = [];
+	public IReadOnlyCollection<JobKind>? Kinds { get; init; }
 
-	[GraphQLName("rootOnly")]
-	public bool RootOnly { get; init; } = true;
+	[GraphQLName("includeSteps")]
+	public bool? IncludeSteps { get; init; }
 
 	[GraphQLName("pagination")]
 	public required GqlPagination Pagination { get; init; }

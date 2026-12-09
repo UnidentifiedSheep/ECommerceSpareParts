@@ -61,8 +61,8 @@ public sealed class JobQueries
 				input.Pagination,
 				input.SystemNames,
 				input.Statuses,
-				input.Kinds,
-				input.RootOnly,
+				input.Kinds ?? [],
+				input.IncludeSteps != true,
 				input.SortBy.ToSortExpressions()),
 			cancellationToken);
 		return result.Jobs.Select(GqlJob.Create).ToArray();
