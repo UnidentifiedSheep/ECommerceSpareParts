@@ -25,7 +25,7 @@ public sealed class JobMutations
 				input.MaxAttempts),
 			cancellationToken);
 
-		return new GqlJob(created.JobId);
+		return GqlJob.Create(created.JobId, created.Kind);
 	}
 
 	[GraphQLName("cancel")]

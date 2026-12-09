@@ -1,4 +1,5 @@
 using GraphQL.Common.Extensions;
+using Main.Api.GraphQl.Jobs.Types;
 using Main.Api.GraphQl.Mutations;
 using Main.Api.GraphQl.Queries;
 
@@ -11,7 +12,11 @@ public static class ServiceCollectionExtensions
 		services.AddCommonGraphQl(name)
 			.AddMutationType<RootMutation>()
 			.AddQueryType<RootQuery>()
-			.AddMainGraphQL();
+			.AddMainGraphQL()
+			.AddType<GqlSingleRunJob>()
+			.AddType<GqlMultiStepJob>()
+			.AddType<GqlSingleRunJobInfo>()
+			.AddType<GqlMultiStepJobInfo>();
 
 		return services;
 	}

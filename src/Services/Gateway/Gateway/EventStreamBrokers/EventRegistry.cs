@@ -47,7 +47,14 @@ public class EventRegistry : EventRegistryBase
 
 		Add<JobStatusUpdatedEvent>(
 			"onJobUpdated",
-			@event => new { job = new { id = @event.JobId } },
+			@event => new
+			{
+				job = new
+				{
+					__typename = @event.Kind == JobKinds.MultiStep ? "MultiStepJob" : "SingleRunJob",
+					id = @event.JobId
+				}
+			},
 			_ => EventAudience.Global,
 			ServicesDefinitions.Main);
 

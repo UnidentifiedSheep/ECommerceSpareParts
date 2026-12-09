@@ -66,7 +66,7 @@ public sealed class ProductMutations
 				input.Notify ? userContext.UserId : null),
 			cancellationToken);
 
-		return new GqlJob(result.JobId);
+		return GqlJob.Create(result.JobId, result.Kind);
 	}
 
 	[GraphQLName("delete")]

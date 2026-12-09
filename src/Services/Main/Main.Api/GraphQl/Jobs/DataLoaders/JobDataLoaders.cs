@@ -23,6 +23,20 @@ public static class JobDataLoaders
 		=> (await sender.Send(new GetJobsByIdsQuery(keys), cancellationToken)).Jobs;
 
 	[DataLoader]
+	public static async Task<IReadOnlyDictionary<Guid, IReadOnlyList<JobDto>>> GetJobStepsByMultiStepJobIdAsync(
+		IReadOnlyList<Guid> keys,
+		ISender sender,
+		CancellationToken cancellationToken)
+		=> (await sender.Send(new GetJobStepsByMultiStepJobIdsQuery(keys), cancellationToken)).Steps;
+
+	[DataLoader]
+	public static async Task<IReadOnlyDictionary<Guid, IReadOnlyList<string>>> GetJobStepDependsOnByStepIdAsync(
+		IReadOnlyList<Guid> keys,
+		ISender sender,
+		CancellationToken cancellationToken)
+		=> (await sender.Send(new GetJobStepDependsOnByStepIdsQuery(keys), cancellationToken)).DependsOn;
+
+	[DataLoader]
 	public static async Task<IReadOnlyDictionary<Guid, JobScheduleDto>> GetJobScheduleByIdAsync(
 		IReadOnlyList<Guid> keys,
 		ISender sender,

@@ -23,7 +23,7 @@ public sealed class JobQueries
 		CancellationToken cancellationToken)
 		=> (await sender.Send(new GetJobInfosQuery(), cancellationToken))
 			.Jobs
-			.Select(x => new GqlJobInfo(x.Value))
+			.Select(x => GqlJobInfo.Create(x.Value))
 			.ToList();
 
 	[GraphQLName("byId")]
@@ -35,7 +35,7 @@ public sealed class JobQueries
 		CancellationToken cancellationToken)
 	{
 		var job = await loader.LoadAsync(id, cancellationToken);
-		return job is null ? null : new GqlJob(job);
+		return job is null ? null : GqlJob.Create(job);
 	}
 
 	[GraphQLName("byIds")]
@@ -46,7 +46,7 @@ public sealed class JobQueries
 		CancellationToken cancellationToken)
 		=> (await loader.LoadAsync(ids, cancellationToken))
 			.OfType<JobDto>()
-			.Select(job => new GqlJob(job))
+			.Select(GqlJob.Create)
 			.ToArray();
 
 	[GraphQLName("search")]
@@ -65,6 +65,6 @@ public sealed class JobQueries
 				input.RootOnly,
 				input.SortBy.ToSortExpressions()),
 			cancellationToken);
-		return result.Jobs.Select(job => new GqlJob(job)).ToArray();
+		return result.Jobs.Select(GqlJob.Create).ToArray();
 	}
 }

@@ -16,12 +16,10 @@ public sealed record GetJobStepsByMultiStepJobIdsQuery : IQuery<GetJobStepsByMul
 	public IReadOnlyList<Guid> MultiStepJobIds { get; }
 }
 
-public sealed record GetJobStepsByMultiStepJobIdsResult(
-	IReadOnlyDictionary<Guid, IReadOnlyList<JobStepDto>> Steps);
+public sealed record GetJobStepsByMultiStepJobIdsResult(IReadOnlyDictionary<Guid, IReadOnlyList<JobDto>> Steps);
 
 public sealed class GetJobStepsByMultiStepJobIdsHandler(
-	IReadRepository<Job, Guid> jobRepository,
-	IReadRepository<JobStepDependency, JobStepDependencyKey> dependencyRepository,
+	IReadRepository<Job, Guid> repository,
 	IProjectionProvider<Job, JobDto> projection)
 	: IQueryHandler<GetJobStepsByMultiStepJobIdsQuery, GetJobStepsByMultiStepJobIdsResult>
 {
@@ -30,42 +28,20 @@ public sealed class GetJobStepsByMultiStepJobIdsHandler(
 		CancellationToken cancellationToken)
 	{
 		if (request.MultiStepJobIds.Count == 0)
-			return new GetJobStepsByMultiStepJobIdsResult(new Dictionary<Guid, IReadOnlyList<JobStepDto>>());
+			return new GetJobStepsByMultiStepJobIdsResult(new Dictionary<Guid, IReadOnlyList<JobDto>>());
 
-		var steps = await jobRepository.Query
+		var steps = await repository.Query
 			.Where(job => job.MultiStepJobId.HasValue && request.MultiStepJobIds.Contains(job.MultiStepJobId.Value))
 			.OrderBy(job => job.CreatedAt)
 			.Project(projection)
 			.ToListAsync(cancellationToken);
 
-		var dependencies = await dependencyRepository.Query
-			.Where(x => request.MultiStepJobIds.Contains(x.MultiStepJobId))
-			.Select(x => new
-			{
-				x.StepId,
-				x.DependsOnStepId
-			})
-			.ToListAsync(cancellationToken);
-
-		var keysById = steps.ToDictionary(x => x.Id, GetKey);
-		var dependsOnByStepId = dependencies.ToLookup(
-			x => x.StepId,
-			x => keysById[x.DependsOnStepId]);
+		var stepsByParentId = steps.ToLookup(step => step.MultiStepJobId!.Value);
 
 		var result = request.MultiStepJobIds.ToDictionary(
 			id => id,
-			IReadOnlyList<JobStepDto> (id) => steps
-				.Where(step => step.MultiStepJobId == id)
-				.Select(step => new JobStepDto
-				{
-					Key = keysById[step.Id],
-					Job = step,
-					DependsOn = dependsOnByStepId[step.Id].ToArray()
-				})
-				.ToArray());
+			IReadOnlyList<JobDto> (id) => stepsByParentId[id].ToArray());
 
 		return new GetJobStepsByMultiStepJobIdsResult(result);
 	}
-
-	private static string GetKey(JobDto step) => step.StepKey ?? step.Id.ToString();
 }

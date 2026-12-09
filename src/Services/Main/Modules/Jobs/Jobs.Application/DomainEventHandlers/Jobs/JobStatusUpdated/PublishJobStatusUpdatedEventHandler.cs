@@ -4,6 +4,7 @@ using Application.Common.Interfaces.Events;
 using Application.Common.Services.Events;
 using Contracts.Job;
 using Domain.CommonEntities.Job.Events;
+using Domain.CommonEnums;
 
 namespace Main.Modules.Jobs.Application.DomainEventHandlers.Jobs.JobStatusUpdated;
 
@@ -18,6 +19,7 @@ public sealed class PublishJobStatusUpdatedEventHandler(
 		var events = notification.Items.Select(x => new JobStatusUpdatedEvent
 		{
 			JobId = x.JobId,
+			Kind = x.Kind == JobKind.MultiStep ? JobKinds.MultiStep : JobKinds.SingleRun,
 			Status = x.Status.ToString(),
 			CurrentAttempt = x.CurrentAttempt
 		});

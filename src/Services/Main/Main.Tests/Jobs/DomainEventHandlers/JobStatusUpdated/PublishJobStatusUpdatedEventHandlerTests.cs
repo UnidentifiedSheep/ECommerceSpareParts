@@ -23,10 +23,12 @@ public sealed class PublishJobStatusUpdatedEventHandlerTests
 		[
 			new JobStatusUpdatedDomainEvent(
 				firstJobId,
+				JobKind.SingleRun,
 				JobStatus.Processing,
 				2),
 			new JobStatusUpdatedDomainEvent(
 				secondJobId,
+				JobKind.MultiStep,
 				JobStatus.Succeeded,
 				1)
 		]);
@@ -44,12 +46,14 @@ public sealed class PublishJobStatusUpdatedEventHandlerTests
 				new JobStatusUpdatedEvent
 				{
 					JobId = firstJobId,
+					Kind = JobKinds.SingleRun,
 					Status = JobStatus.Processing.ToString(),
 					CurrentAttempt = 2
 				},
 				new JobStatusUpdatedEvent
 				{
 					JobId = secondJobId,
+					Kind = JobKinds.MultiStep,
 					Status = JobStatus.Succeeded.ToString(),
 					CurrentAttempt = 1
 				}

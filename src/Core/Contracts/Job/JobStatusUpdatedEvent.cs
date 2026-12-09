@@ -8,6 +8,9 @@ public record JobStatusUpdatedEvent : IKeyedEvent
 	[JsonPropertyName("jobId")]
 	public required Guid JobId { get; init; }
 
+	[JsonPropertyName("kind")]
+	public required string Kind { get; init; }
+
 	[JsonPropertyName("status")]
 	public required string Status { get; init; }
 
