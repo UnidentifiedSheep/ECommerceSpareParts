@@ -37,6 +37,8 @@ public class BuildCatalogueCandidatesLrt(
 	public override ILocalizableMessage DescriptionLocalizationMessage
 		=> LrtCatalogueCandidatesBuildDescriptionMessage.Instance;
 
+	public override bool IsUserLaunchable => false;
+
 	protected override async Task DoWork(NoneInputState inputState)
 	{
 		const int batchSize = 1000;

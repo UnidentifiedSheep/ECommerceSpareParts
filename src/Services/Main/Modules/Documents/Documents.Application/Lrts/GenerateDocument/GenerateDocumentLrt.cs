@@ -37,6 +37,8 @@ public class GenerateDocumentLrt(
 	public override ILocalizableMessage DescriptionLocalizationMessage
 		=> LrtDocumentGenerationDescriptionMessage.Instance;
 
+	public override bool IsUserLaunchable => false;
+
 	protected override async Task DoWork(GenerateDocumentInputState inputState)
 	{
 		await using var operation = TransactionFactory.Create();

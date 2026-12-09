@@ -28,6 +28,8 @@ public class MapCatalogueCandidatesToProductsLrt(
 	public override ILocalizableMessage DescriptionLocalizationMessage
 		=> LrtCatalogueCandidatesMapToProductsDescriptionMessage.Instance;
 
+	public override bool IsUserLaunchable => false;
+
 	protected override async Task DoWork(NoneInputState inputState)
 	{
 		const int batchSize = 1000;
