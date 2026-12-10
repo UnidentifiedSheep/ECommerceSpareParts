@@ -20,7 +20,7 @@ jobs:
           - name: Main
             project: src/Services/Main/Main.Api/Main.Api.csproj
           - name: Search
-            project: src/Services/Search/Search.Api/Search.Api.csproj
+            project: src/Services/Search/Reader/Search.Reader.Api/Search.Reader.Api.csproj
 
     env:
       DOTNET_ENVIRONMENT: Development

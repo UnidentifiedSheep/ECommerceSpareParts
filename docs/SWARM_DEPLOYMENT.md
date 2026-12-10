@@ -1,14 +1,15 @@
 # Docker Swarm deployment
 
-Production uses one Docker Swarm cluster and six independently deployed stacks:
+Production uses one Docker Swarm cluster and seven independently deployed stacks:
 
 | Stack | Services |
 | --- | --- |
 | `${STACK_NAME}-secrets` | Global one-shot Cloud.ru configuration sync |
-| `${STACK_NAME}-infra` | PostgreSQL, Redis, RabbitMQ and OpenSearch |
-| `${STACK_NAME}-apps` | Main, Analytics, Pricing and Search APIs |
+| `${STACK_NAME}-infra` | PostgreSQL, Redis and RabbitMQ |
+| `${STACK_NAME}-apps` | Main, Analytics and Pricing APIs |
+| `${STACK_NAME}-search` | Search writer (one instance) and Search readers (`search-api`) |
 | `${STACK_NAME}-workers` | Main, Analytics and Pricing workers |
-| `${STACK_NAME}-monitoring` | Prometheus, Grafana, Loki, Tempo and OpenSearch Dashboards |
+| `${STACK_NAME}-monitoring` | Prometheus, Grafana, Loki and Tempo |
 | `${STACK_NAME}-gateway` | Traefik, Gateway/YARP and Arcane Manager |
 
 MinIO is intentionally not deployed. Applications must use the configured external S3-compatible storage.
@@ -53,7 +54,7 @@ docker network create --driver overlay --attachable arcane_agent_network
 
 The deployment script also creates missing networks idempotently and rejects an existing network if it is not a Swarm overlay network.
 
-Internal services use stable aliases such as `postgres`, `redis`, `rabbitmq`, `opensearch`, `main-api`, `pricing-api`, `search-api`, `analytics-api`, `gateway`, `prometheus`, `loki`, and `tempo`.
+Internal services use stable aliases such as `postgres`, `redis`, `rabbitmq`, `main-api`, `pricing-api`, `search-api`, `search-writer`, `analytics-api`, `gateway`, `prometheus`, `loki`, and `tempo`.
 
 ## Node labels
 
@@ -64,23 +65,25 @@ docker node update --label-add workload.traefik=true <manager-node>
 docker node update --label-add workload.gateway=true <gateway-node>
 docker node update --label-add workload.api=true <api-node>
 docker node update --label-add workload.worker=true <worker-node>
+docker node update --label-add workload.search-writer=true <search-writer-node>
+docker node update --label-add workload.search-reader=true <search-reader-node>
 docker node update --label-add management.arcane=true <arcane-manager-node>
 
 docker node update --label-add infra.postgres=true <postgres-node>
 docker node update --label-add infra.redis=true <redis-node>
 docker node update --label-add infra.rabbitmq=true <rabbitmq-node>
-docker node update --label-add infra.opensearch=true <opensearch-node>
 
 docker node update --label-add monitoring.grafana=true <grafana-node>
 docker node update --label-add monitoring.loki=true <loki-node>
 docker node update --label-add monitoring.tempo=true <tempo-node>
 docker node update --label-add monitoring.prometheus=true <prometheus-node>
-docker node update --label-add monitoring.opensearch-dashboards=true <dashboards-node>
 ```
 
 `workload.traefik=true` must be assigned to a manager because Traefik reads the local Docker socket to discover Swarm services. `workload.gateway=true` belongs to Gateway/YARP and may be assigned to a worker node.
 
 Exactly one active, ready manager must carry `management.arcane=true`. Arcane keeps its database in the node-local external `arcane_data` volume, so the label gives it a stable placement. Node agents do not need labels: bootstrap creates a service constrained to each eligible node ID.
+
+`workload.search-writer=true` must be assigned to exactly one node: the writer owns the Lucene write lock and keeps the authoritative copy of the indexes in its node-local volume. `workload.search-reader=true` may be assigned to several nodes; readers run with `max_replicas_per_node: 1`, so scale them by labeling more nodes and raising `SEARCH_READER_REPLICAS`. Both keep full index copies, so give them nodes with enough disk space.
 
 Generic workload labels are kept only for services that can be freely distributed within a class of nodes. Infrastructure and monitoring use specialized labels because their services are stateful or comparatively heavy. Migrators run on the node labeled `infra.postgres=true`.
 
@@ -90,7 +93,7 @@ Generic workload labels are kept only for services that can be freely distribute
 docker node update --label-add secrets.sync=false <node>
 ```
 
-A node with `secrets.sync=false` must not carry `workload.gateway=true`, `workload.api=true`, `workload.worker=true`, or `infra.postgres=true`, because those workloads and migrators read `/app/configs`.
+A node with `secrets.sync=false` must not carry `workload.gateway=true`, `workload.api=true`, `workload.worker=true`, `workload.search-writer=true`, `workload.search-reader=true`, or `infra.postgres=true`, because those workloads and migrators read `/app/configs`.
 
 The deploy script automatically creates `CONFIGS_PATH` on every eligible node before running `secrets-sync`. It uses a temporary global one-shot service with the host root mounted at `/host`, executes only `mkdir -p`, verifies successful completion on every node, and immediately removes the service. `CONFIGS_PATH` must be a safe absolute path other than `/`.
 
@@ -241,12 +244,15 @@ ecommerce_arcane_data
 ecommerce_pg_data
 ecommerce_redis_data
 ecommerce_rabbitmq_data
-ecommerce_opensearch_data
+ecommerce_search_writer_data
+ecommerce_search_reader_data
 ecommerce_prometheus_data
 ecommerce_grafana_data
 ecommerce_loki_data
 ecommerce_tempo_data
 ```
+
+`ecommerce_search_writer_data` must exist on the `workload.search-writer` node and `ecommerce_search_reader_data` on every `workload.search-reader` node (`docker volume create <name>` on that node). Losing a reader volume is harmless: the reader downloads the indexes again. Losing the writer volume requires a full Search resynchronisation from Main (see [Search](SEARCH.md)).
 
 The default `local` volume driver stores data on one node. Before moving a stateful placement label, migrate its volume data or configure shared storage. Stack removal does not delete these external volumes.
 
@@ -335,4 +341,4 @@ The deploy script uses `set -euo pipefail`, checks real task states rather than 
 - Node-local persistent volumes do not follow a label to another physical node.
 - A completed one-shot `secrets-sync` service showing zero running tasks is expected.
 - A credentials-related sync failure intentionally suppresses raw Python output; inspect Cloud.ru credentials by rotating the Swarm secrets rather than printing them.
-- Traefik is the only service publishing ports `80` and `443`. Arcane agents, Arcane Manager, PostgreSQL, Redis, RabbitMQ internal ports, OpenSearch API, Prometheus, and Loki remain private behind overlay networks.
+- Traefik is the only service publishing ports `80` and `443`. Arcane agents, Arcane Manager, PostgreSQL, Redis, RabbitMQ internal ports, the Search replication endpoint, Prometheus, and Loki remain private behind overlay networks.

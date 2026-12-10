@@ -6,17 +6,6 @@
     "IndexPath": "/app/data/indexes",
     "WriterUrl": "http://search-writer:8080"
   },
-  "OpenSearch": {
-    "Uri": "https://opensearch:9200",
-    "Username": "admin",
-    "Password": "N9v#Qp7!Lm2@Rz5$",
-    "AllowInvalidCertificate": true,
-    "IndexOptions": {
-      "Products": "products-v4",
-      "Producers": "producers-v1",
-      "CatalogueCandidates": "catalogue-candidates-v2"
-    }
-  },
   "InternalServiceCredentials": {
     "Service": "Search",
     "Secret": "SuperSearchKey222"

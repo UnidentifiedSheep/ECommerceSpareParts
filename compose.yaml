@@ -45,11 +45,11 @@
       - rabbitmq
     restart: unless-stopped
 
-  search-api:
-    image: search-api
+  search-writer:
+    image: search-writer-host
     build:
       context: .
-      dockerfile: src/Services/Search/Search.Api/Dockerfile
+      dockerfile: src/Services/Search/Writer/Search.Writer.Host/Dockerfile
     expose:
       - "8080"
     healthcheck:
@@ -60,6 +60,7 @@
       start_period: 40s
     volumes:
       - ${CONFIGS_PATH:-./certs}:/app/configs:ro
+      - search_writer_data:/app/data
     environment:
       - DOTNET_ENVIRONMENT=${DOTNET_ENVIRONMENT:-Development}
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Development}
@@ -67,7 +68,35 @@
     networks:
       - backend-network
     depends_on:
-      - opensearch
+      - redis
+      - rabbitmq
+    restart: unless-stopped
+
+  search-api:
+    image: search-reader-api
+    build:
+      context: .
+      dockerfile: src/Services/Search/Reader/Search.Reader.Api/Dockerfile
+    expose:
+      - "8080"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    volumes:
+      - ${CONFIGS_PATH:-./certs}:/app/configs:ro
+      - search_reader_data:/app/data
+    environment:
+      - DOTNET_ENVIRONMENT=${DOTNET_ENVIRONMENT:-Development}
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Development}
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
+    networks:
+      - backend-network
+    depends_on:
+      - search-writer
+    restart: unless-stopped
 
   graphql-config:
     image: graphql-config
@@ -170,40 +199,6 @@
       - "5672:5672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
-    networks:
-      - backend-network
-    restart: unless-stopped
-    logging: *bounded-logging
-
-  opensearch:
-    image: opensearchproject/opensearch:latest
-    environment:
-      - discovery.type=single-node
-      - node.name=opensearch
-      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_PASSWORD}
-      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
-      - logger.level=WARN
-    ports:
-      - "9200:9200"
-      - "9600:9600"
-    volumes:
-      - opensearch_data:/usr/share/opensearch/data
-    networks:
-      - backend-network
-    restart: unless-stopped
-    logging: *bounded-logging
-
-  opensearch-dashboards:
-    image: opensearchproject/opensearch-dashboards:latest
-    environment:
-      - OPENSEARCH_HOSTS=["https://opensearch:9200"]
-      - OPENSEARCH_USERNAME=admin
-      - OPENSEARCH_PASSWORD=${OPENSEARCH_PASSWORD}
-      - OPENSEARCH_SSL_VERIFICATIONMODE=none
-    ports:
-      - "5601:5601"
-    depends_on:
-      - opensearch
     networks:
       - backend-network
     restart: unless-stopped
@@ -338,6 +333,7 @@ volumes:
   rabbitmq_data:
   minio_data:
   grafana_data:
-  opensearch_data:
+  search_writer_data:
+  search_reader_data:
   loki_data:
   tempo_data:
