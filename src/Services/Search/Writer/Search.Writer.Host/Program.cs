@@ -59,6 +59,7 @@ builder.Services.AddMassTransit(x =>
 			ep =>
 			{
 				ep.Durable = true;
+				ep.PrefetchCount = 256;
 				ep.ConfigureConsumer<ProductUpdatedConsumer>(context);
 				ep.ConfigureConsumer<ProductStocksUpdatedConsumer>(context);
 				ep.ConfigureConsumer<ProductStocksSnapshotConsumer>(context);

@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentAssertions;
 using Search.Entities;
 using Search.Enums;
@@ -112,7 +113,16 @@ public sealed class ProductIndexWriterTests : IAsyncLifetime
 		await Writer.ApplyUpdates([Core(1, Now.AddSeconds(1)) with { Name = "After restart" }], Token);
 
 		_index.ReadCommitted().Should().ContainSingle().Which.Name.Should().Be("After restart");
-		_index.ReadCommitData().Should().Contain(IndexHost<Product>.SchemaVersionKey, Schema.Version.ToString());
+		_index.ReadCommitData().Should().Contain(IndexCommitData.SchemaVersion, Schema.Version.ToString());
+	}
+
+	[Fact]
+	public async Task Commit_StoresCommitTime()
+	{
+		await Writer.ApplyUpdates([Core(1, Now)], Token);
+
+		var committedAt = long.Parse(_index.ReadCommitData()[IndexCommitData.CommittedAt], CultureInfo.InvariantCulture);
+		DateTimeOffset.FromUnixTimeMilliseconds(committedAt).Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(1));
 	}
 
 	[Fact]

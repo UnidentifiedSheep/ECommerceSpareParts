@@ -4,11 +4,14 @@ using Api.Common.Extensions;
 using Api.Common.Models.Options;
 using Carter;
 using Microsoft.Extensions.Options;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
 using Search.Reader.Api.GraphQl;
 using Search.Reader.Api.HealthChecks;
 using Search.Reader.Application;
 using Search.Reader.Persistence;
 using Search.Reader.Persistence.Indexing;
+using Search.Reader.Persistence.Telemetry;
 using Security.Extensions;
 
 const string serviceName = "Search";
@@ -21,6 +24,9 @@ builder.Host.AddLokiLogger(builder.Configuration, "search.reader", env);
 builder.Services.AddHeaderSecretsOptions();
 builder.Services.AddCommonApiInfrastructure(ServicesDefinitions.Search, "reader", ["/replicate"])
 	.AddGraphQlServices(serviceName);
+builder.Services
+	.ConfigureOpenTelemetryMeterProvider(metrics => metrics.AddMeter(SearchReaderTelemetry.Name))
+	.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddSource(SearchReaderTelemetry.Name));
 builder.Services.AddHealthChecks().AddCheck<ReplicaHealthCheck>("indexes");
 
 builder

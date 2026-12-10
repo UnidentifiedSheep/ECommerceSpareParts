@@ -17,7 +17,10 @@ internal static class SearchPages
 		Pagination pagination,
 		Func<TEntity, IReadOnlyDictionary<string, IReadOnlyCollection<string>>>? highlight)
 		where TEntity : class
-		=> index.Search(searcher =>
+	{
+		using var activity = index.Telemetry.ActivitySource.StartActivity("search.query");
+		activity?.SetTag("search.index", index.Schema.IndexName);
+		var result = index.Search(searcher =>
 		{
 			var from = pagination.Page * pagination.Size;
 			if (pagination.Size <= 0)
@@ -38,4 +41,8 @@ internal static class SearchPages
 				.ToArray();
 			return new SearchResult<TEntity>(hits, docs.TotalHits);
 		});
+
+		activity?.SetTag("search.total_hits", result.Total);
+		return result;
+	}
 }

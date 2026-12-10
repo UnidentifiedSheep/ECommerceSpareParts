@@ -18,8 +18,6 @@ namespace Search.Writer.Persistence.Indexing;
 
 internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDisposable where TEntity : class
 {
-	public const string SchemaVersionKey = "schemaVersion";
-
 	private readonly IndexSchema<TEntity> _schema;
 	private readonly SearchWriterOptions _options;
 	private readonly TimeProvider _timeProvider;
@@ -54,11 +52,7 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 				OpenMode = OpenMode.CREATE_OR_APPEND,
 				IndexDeletionPolicy = new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy())
 			});
-		_writer.SetCommitData(new Dictionary<string, string>
-		{
-			[SchemaVersionKey] = schema.Version.ToString(CultureInfo.InvariantCulture)
-		});
-		_writer.Commit();
+		Commit();
 		_searchers = new SearcherManager(_writer, true, null);
 		Publish();
 	}
@@ -162,7 +156,7 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 		{
 			try
 			{
-				_writer.Commit();
+				Commit();
 				_searchers.MaybeRefreshBlocking();
 				_hasUnpublishedCommit = true;
 				PublishIfDue();
@@ -183,6 +177,16 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 			else
 				operations[i].Complete(results[i].Affected);
 		}
+	}
+
+	private void Commit()
+	{
+		_writer.SetCommitData(new Dictionary<string, string>
+		{
+			[IndexCommitData.SchemaVersion] = _schema.Version.ToString(CultureInfo.InvariantCulture),
+			[IndexCommitData.CommittedAt] = _timeProvider.GetUtcNow().ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture)
+		});
+		_writer.Commit();
 	}
 
 	private void PublishIfDue()

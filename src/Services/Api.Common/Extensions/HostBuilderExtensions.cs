@@ -7,6 +7,9 @@ namespace Api.Common.Extensions;
 
 public static class HostBuilderExtensions
 {
+	private const int MaxDestructuredStringLength = 1000;
+	private const int MaxDestructuredCollectionCount = 20;
+
 	public static IHostBuilder AddLokiLogger(
 		this IHostBuilder hostBuilder,
 		IConfiguration configuration,
@@ -52,7 +55,11 @@ public static class HostBuilderExtensions
 			.Enrich
 			.FromLogContext()
 			.Enrich
-			.With<ActivityEnricher>();
+			.With<ActivityEnricher>()
+			.Destructure
+			.ToMaximumStringLength(MaxDestructuredStringLength)
+			.Destructure
+			.ToMaximumCollectionCount(MaxDestructuredCollectionCount);
 
 		if (!string.IsNullOrWhiteSpace(lokiUrl))
 			loggerConfiguration.WriteTo.LokiHttp(() => new LokiSinkConfiguration

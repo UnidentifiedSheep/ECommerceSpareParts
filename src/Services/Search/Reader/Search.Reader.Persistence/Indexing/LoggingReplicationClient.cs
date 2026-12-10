@@ -8,8 +8,12 @@ internal sealed class LoggingReplicationClient(
 	IReplicationHandler handler,
 	ISourceDirectoryFactory factory,
 	string indexName,
-	ILogger logger) : ReplicationClient(replicator, handler, factory)
+	ILogger logger,
+	Action onFailure) : ReplicationClient(replicator, handler, factory)
 {
 	protected override void HandleUpdateException(Exception exception)
-		=> logger.LogWarning(exception, "Failed to replicate index {IndexName}.", indexName);
+	{
+		onFailure();
+		logger.LogWarning(exception, "Failed to replicate index {IndexName}.", indexName);
+	}
 }
