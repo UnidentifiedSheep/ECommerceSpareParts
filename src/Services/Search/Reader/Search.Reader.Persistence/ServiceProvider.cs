@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Search.Abstractions.Options;
 using Search.Entities;
@@ -8,6 +9,7 @@ using Search.Reader.Application.Interfaces;
 using Search.Reader.Persistence.Indexing;
 using Search.Reader.Persistence.Interfaces;
 using Search.Reader.Persistence.Repositories;
+using Search.Reader.Persistence.Telemetry;
 
 namespace Search.Reader.Persistence;
 
@@ -19,6 +21,8 @@ public static class ServiceProvider
 			.BindConfiguration(SearchReaderOptions.SectionName)
 			.ValidateDataAnnotations()
 			.ValidateOnStart();
+		services.TryAddSingleton(TimeProvider.System);
+		services.AddSingleton<SearchReaderTelemetry>();
 		services.AddHttpClient(SearchWriterClient.Name);
 		services.AddSingleton<IWriterReplicatorFactory, HttpWriterReplicatorFactory>();
 

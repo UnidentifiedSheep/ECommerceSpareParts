@@ -1,4 +1,4 @@
-using Abstractions;
+﻿using Abstractions;
 using Api.Common;
 using Api.Common.Extensions;
 using Api.Common.Middleware;
@@ -18,10 +18,10 @@ using Search.Writer.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 var env = builder.AddServiceConfiguration("search");
 
-builder.AddLokiLogger(builder.Configuration, "search.writer", env);
+builder.AddLokiLogger(builder.Configuration, "search.writer", env, ["/replicate"]);
 
 builder.Services.AddMessageBrokerOptions().AddHeaderSecretsOptions().AddRedisOptions();
-builder.Services.AddCommonWorkerInfrastructure(ServicesDefinitions.Search);
+builder.Services.AddCommonWorkerInfrastructure(ServicesDefinitions.Search, "writer", ["/replicate"]);
 builder.Services.AddTransient<HeaderSecretMiddleware>();
 builder.Services.AddHealthChecks().AddCheck<IndexHealthCheck>("indexes");
 builder.Services.AddRedisHealthCheck();
@@ -59,6 +59,7 @@ builder.Services.AddMassTransit(x =>
 			ep =>
 			{
 				ep.Durable = true;
+				ep.PrefetchCount = 256;
 				ep.ConfigureConsumer<ProductUpdatedConsumer>(context);
 				ep.ConfigureConsumer<ProductStocksUpdatedConsumer>(context);
 				ep.ConfigureConsumer<ProductStocksSnapshotConsumer>(context);

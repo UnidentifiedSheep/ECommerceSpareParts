@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Globalization;
 using Lucene.Net.Index;
 using Lucene.Net.Replicator;
 using Lucene.Net.Search;
@@ -8,11 +10,13 @@ using Microsoft.Extensions.Options;
 using Search.Abstractions.Options;
 using Search.Index;
 using Search.Reader.Persistence.Interfaces;
+using Search.Reader.Persistence.Telemetry;
 using Directory = Lucene.Net.Store.Directory;
 
 namespace Search.Reader.Persistence.Indexing;
 
-internal sealed class ReplicaIndex<TEntity> : IReplicaIndex, IHostedService, IDisposable where TEntity : class
+internal sealed class ReplicaIndex<TEntity> : IReplicaIndex, IHostedService, IDisposable
+	where TEntity : class
 {
 	// ReSharper disable once StaticMemberInGenericType
 	private static readonly ISet<string> SourceField = new HashSet<string> { IndexFieldNames.Source };
@@ -21,21 +25,30 @@ internal sealed class ReplicaIndex<TEntity> : IReplicaIndex, IHostedService, IDi
 	private readonly IWriterReplicatorFactory _replicatorFactory;
 	private readonly SearchReaderOptions _options;
 	private readonly ILogger<ReplicaIndex<TEntity>> _logger;
+	private readonly SearchReaderTelemetry _telemetry;
+	private readonly TimeProvider _timeProvider;
+	private readonly TagList _indexTags;
 	private readonly Directory _directory;
 	private readonly System.Threading.Lock _refreshLock = new();
 	private SearcherManager? _searchers;
 	private ReplicationClient? _client;
+	private int _consecutiveFailures;
 
 	public ReplicaIndex(
 		IndexSchema<TEntity> schema,
 		IWriterReplicatorFactory replicatorFactory,
 		IOptions<SearchReaderOptions> options,
+		SearchReaderTelemetry telemetry,
+		TimeProvider timeProvider,
 		ILogger<ReplicaIndex<TEntity>> logger)
 	{
 		_schema = schema;
 		_replicatorFactory = replicatorFactory;
 		_options = options.Value;
+		_telemetry = telemetry;
+		_timeProvider = timeProvider;
 		_logger = logger;
+		_indexTags = new TagList { { "index", schema.IndexName } };
 		_directory = FSDirectory.Open(new DirectoryInfo(Path.Combine(_options.IndexPath, schema.VersionedName)));
 		if (DirectoryReader.IndexExists(_directory))
 			_searchers = new SearcherManager(_directory, null);
@@ -46,6 +59,8 @@ internal sealed class ReplicaIndex<TEntity> : IReplicaIndex, IHostedService, IDi
 	public bool IsReady => _searchers is not null;
 
 	public IndexSchema<TEntity> Schema => _schema;
+
+	internal SearchReaderTelemetry Telemetry => _telemetry;
 
 	public T Search<T>(Func<IndexSearcher, T> search)
 	{
@@ -68,11 +83,12 @@ internal sealed class ReplicaIndex<TEntity> : IReplicaIndex, IHostedService, IDi
 	{
 		var sessions = Path.Combine(_options.IndexPath, ".sessions", Name);
 		_client = new LoggingReplicationClient(
-			_replicatorFactory.Create(Name),
+			new ObservedReplicator(_replicatorFactory.Create(Name), OnPolled),
 			new IndexReplicationHandler(_directory, OnRevisionReady),
 			new PerSessionDirectoryFactory(sessions),
 			Name,
-			_logger);
+			_logger,
+			OnReplicationFailed);
 		_client.StartUpdateThread((long)_options.PollInterval.TotalMilliseconds, $"replicate-{Name}");
 		return Task.CompletedTask;
 	}
@@ -102,7 +118,50 @@ internal sealed class ReplicaIndex<TEntity> : IReplicaIndex, IHostedService, IDi
 				_logger.LogInformation("Index {IndexName} is ready.", Name);
 			}
 			else
-				_searchers.MaybeRefresh();
+				_searchers.MaybeRefreshBlocking();
+
+			RecordReplicationDelay();
 		}
+	}
+
+	private void RecordReplicationDelay()
+	{
+		var searchers = _searchers!;
+		var searcher = searchers.Acquire();
+		try
+		{
+			if (searcher.IndexReader is not DirectoryReader reader) return;
+			var commit = reader.IndexCommit;
+			if (!commit.UserData.TryGetValue(IndexCommitData.CommittedAt, out var value) ||
+				!long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var committedAt))
+				return;
+			var delay = _timeProvider.GetUtcNow() - DateTimeOffset.FromUnixTimeMilliseconds(committedAt);
+			_telemetry.ReplicationDelay.Record(delay.TotalSeconds, _indexTags);
+			_logger.LogDebug(
+				"Index {IndexName} updated to generation {Generation} with delay {DelayMs} ms.",
+				Name,
+				commit.Generation,
+				(long)delay.TotalMilliseconds);
+		}
+		finally
+		{
+			searchers.Release(searcher);
+		}
+	}
+
+	private void OnPolled()
+	{
+		var failures = Interlocked.Exchange(ref _consecutiveFailures, 0);
+		if (failures > 0)
+			_logger.LogInformation(
+				"Replication of index {IndexName} recovered after {Failures} failed attempts.",
+				Name,
+				failures);
+	}
+
+	private void OnReplicationFailed()
+	{
+		Interlocked.Increment(ref _consecutiveFailures);
+		_telemetry.ReplicationFailures.Add(1, _indexTags);
 	}
 }

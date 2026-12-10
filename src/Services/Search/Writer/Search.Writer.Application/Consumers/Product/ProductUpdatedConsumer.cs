@@ -17,5 +17,5 @@ public sealed class ProductUpdatedConsumer(IProductIndexWriter writer) : IConsum
 
 public sealed class ProductUpdatedConsumerDefinition : ConsumerDefinition<ProductUpdatedConsumer>
 {
-	public ProductUpdatedConsumerDefinition() => ConcurrentMessageLimit = 1;
+	public ProductUpdatedConsumerDefinition() => ConcurrentMessageLimit = 8;
 }

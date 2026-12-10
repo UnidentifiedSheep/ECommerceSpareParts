@@ -4,6 +4,7 @@ using Application.Common.Backplane;
 using Application.Common.Behaviors;
 using Application.Common.Extensions;
 using Application.Common.Interfaces;
+using Application.Common.Models.Options;
 using Application.Common.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,6 +40,8 @@ public static class ServiceProvider
 		services.TryAddSingleton<ProjectJsonOptions>();
 		services.TryAddSingleton<IJsonSerializer, ProjectJsonSerializer>();
 		services.AddSingleton(serviceDefinition);
+		services.AddOptions<SlowRequestOptions>()
+			.Configure(options => configuration?.GetSection(SlowRequestOptions.SectionName).Bind(options));
 
 		var hs = behaviorsToExclude.ToHashSet();
 		services.AddMediatR(config =>
@@ -50,6 +53,7 @@ public static class ServiceProvider
 			config.RegisterServicesFromAssembly(assembly);
 			config
 				.RegisterIfNotExcluded(hs, typeof(MetricsBehavior<,>))
+				.RegisterIfNotExcluded(hs, typeof(SlowRequestBehavior<,>))
 				.RegisterIfNotExcluded(hs, typeof(ValidationBehavior<,>))
 				.RegisterIfNotExcluded(
 					hs,

@@ -1,4 +1,6 @@
+using System.Diagnostics.Metrics;
 using Lucene.Net.Replicator;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Search.Abstractions.Options;
@@ -11,6 +13,7 @@ using Search.Reader.Application.Queries.Search.Catalogue;
 using Search.Reader.Persistence.Indexing;
 using Search.Reader.Persistence.Interfaces;
 using Search.Reader.Persistence.Repositories;
+using Search.Reader.Persistence.Telemetry;
 using Search.Writer.Persistence.Indexing;
 using Search.Writer.Persistence.Writers;
 
@@ -27,6 +30,16 @@ public sealed class SearchIndexes : IAsyncLifetime
 	private readonly string _root = Path.Combine(Path.GetTempPath(), $"search-reader-tests-{Guid.NewGuid():N}");
 	private readonly List<Func<Task>> _cleanup = [];
 	private readonly List<Action> _sync = [];
+	private readonly ServiceProvider _services = new ServiceCollection().AddMetrics().BuildServiceProvider();
+
+	public SearchIndexes()
+	{
+		ReaderTelemetry = new SearchReaderTelemetry(MeterFactory);
+	}
+
+	public IMeterFactory MeterFactory => _services.GetRequiredService<IMeterFactory>();
+
+	internal SearchReaderTelemetry ReaderTelemetry { get; }
 
 	public ProductIndexSchema ProductSchema { get; } = new();
 
@@ -60,9 +73,9 @@ public sealed class SearchIndexes : IAsyncLifetime
 	public async ValueTask InitializeAsync()
 	{
 		_ = SortConfiguration.Value;
-		var (productHost, productReplica) = await Start<Product>(ProductSchema);
-		var (candidateHost, candidateReplica) = await Start<CatalogueCandidate>(CandidateSchema);
-		var (producerHost, producerReplica) = await Start<Producer>(ProducerSchema);
+		var (productHost, productReplica) = await Start(ProductSchema);
+		var (candidateHost, candidateReplica) = await Start(CandidateSchema);
+		var (producerHost, producerReplica) = await Start(ProducerSchema);
 		ProductWriter = new ProductIndexWriter(productHost, ProductSchema);
 		CandidateWriter = new CatalogueCandidateIndexWriter(candidateHost, CandidateSchema);
 		ProducerWriter = new ProducerIndexWriter(producerHost, ProducerSchema);
@@ -90,12 +103,16 @@ public sealed class SearchIndexes : IAsyncLifetime
 				WriterUrl = "http://unused",
 				PollInterval = TimeSpan.FromHours(1)
 			}),
+			ReaderTelemetry,
+			TimeProvider.System,
 			NullLogger<ReplicaIndex<TEntity>>.Instance);
 
 	public async ValueTask DisposeAsync()
 	{
 		for (var i = _cleanup.Count - 1; i >= 0; i--)
 			await _cleanup[i]();
+		ReaderTelemetry.Dispose();
+		await _services.DisposeAsync();
 		Directory.Delete(_root, recursive: true);
 	}
 

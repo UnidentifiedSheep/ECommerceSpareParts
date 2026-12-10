@@ -3,6 +3,7 @@ using Abstractions;
 using Abstractions.Models.Options;
 using Api.Common;
 using Api.Common.Extensions;
+using Api.Common.Models;
 using Application.Common.Backplane;
 using Application.Common.Diagnostics;
 using Cache;
@@ -41,7 +42,7 @@ builder.Host.AddLokiLogger(
 builder
 	.Services
 	.AddOpenTelemetry()
-	.ConfigureResource(resource => resource.AddService("gateway"))
+	.ConfigureResource(resource => resource.AddService("gateway", serviceInstanceId: ServiceInstance.Id))
 	.WithMetrics(metrics =>
 	{
 		metrics

@@ -259,7 +259,7 @@ The default `local` volume driver stores data on one node. Before moving a state
 Exactly one active ready node must carry `infra.postgres=true`. PostgreSQL and its backup service share the node-local `pg_data` volume, so allowing multiple eligible PostgreSQL nodes could place them over different local volumes. Arcane has the same node-local storage consideration: migrate `arcane_data` and preserve the encryption secret before moving `management.arcane=true` to another manager.
 
 Prometheus retains metrics for 30 days in `prometheus_data`. Tempo retains
-traces for seven days in `tempo_data`. The monitoring
+traces and Loki retains logs for two days (`tempo_data`, `loki_data`). The monitoring
 stack runs `node-exporter` as a global service and discovers its tasks through
 `tasks.node-exporter` on the private `monitoring` overlay network. Grafana
 automatically provisions the Prometheus, Loki, and Tempo data sources and the
@@ -333,6 +333,19 @@ manager -> cleanup only unused old versioned configs
 ```
 
 The deploy script uses `set -euo pipefail`, checks real task states rather than relying on a fixed sleep, validates service readiness, and removes temporary migrator services on exit.
+
+## Observability
+
+- Traces go to Tempo over OTLP (`OTEL_EXPORTER_OTLP_ENDPOINT`). `service.name` matches the Loki `service` label (`main.api`, `main.worker`, `search.reader`, `search.writer`, `gateway`), so Grafana links logs and traces both ways. Every log line written inside a trace ends with `TraceId=<id> SpanId=<id>`, and API error responses return the same W3C trace id in `traceId`.
+- `/health`, `/metrics` and the Search replication endpoint are not traced. MassTransit publish/consume spans are, so a trace follows a message from Main through RabbitMQ to its consumer.
+- APIs expose Prometheus metrics at `:8080/metrics`; workers (`main-worker`, `search-writer-host`) expose them at `:9464/metrics`. Both include process, runtime, HTTP client, CQRS and MassTransit metrics.
+- Tempo's metrics-generator writes service-graph and span metrics to Prometheus through remote write (`--web.enable-remote-write-receiver`), which powers the Tempo service map in Grafana.
+- `service.instance.id` comes from `SERVICE_INSTANCE_ID`, which the stacks set to `{{.Service.Name}}.{{.Task.Slot}}` (for example `search_search-reader-api.2`); without it the container hostname is used. The container hostname itself is left alone because per-instance RabbitMQ queues (backplane, event streams) are named after it and must differ between the old and new task during a start-first update.
+- Request logs for `/health`, `/metrics` and the Search replication endpoint are dropped below `Warning`, both on the server and on the HTTP client side.
+- Any CQRS request slower than `SlowRequests:Threshold` (default `00:00:01`) is logged as a warning. Queries are logged with their payload (`{@Request}`, strings cut at 1000 characters, collections at 20 items); commands only by name, because they may carry credentials.
+- RabbitMQ is scraped twice: job `rabbitmq` (`:15692/metrics`, node totals and alarms) and job `rabbitmq-queues` (`:15692/metrics/detailed`, per-queue `rabbitmq_detailed_queue_*`).
+- Grafana provisions the dashboards **Services / Search** and **Services / MassTransit и RabbitMQ**, and the alert rules in the **Alerts** folder (`grafana/provisioning/alerting/rules.yml` in the infrastructure repository). No contact point is provisioned: add one (Telegram, email, …) in Grafana and route the default notification policy to it, otherwise alerts are only visible in the Grafana UI.
+- Trace sampling defaults to 100%. To keep only a share of traces without rebuilding images, set the standard OpenTelemetry variables on a service: `OTEL_TRACES_SAMPLER=parentbased_traceidratio` and `OTEL_TRACES_SAMPLER_ARG=0.2`. Downstream services follow the decision of the first one, so traces stay complete; Prometheus metrics are not affected, but Tempo span metrics and the service graph count only sampled traces.
 
 ## Operational caveats
 

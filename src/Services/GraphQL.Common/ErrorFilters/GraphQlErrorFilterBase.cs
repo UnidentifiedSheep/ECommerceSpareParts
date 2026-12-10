@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Exceptions.Interfaces;
 using HotChocolate.Execution;
 using Locan.Core.Interfaces.Localizers;
@@ -51,8 +51,7 @@ public abstract class GraphQlErrorFilterBase<TFilter, TException>(
 
 		builder.SetExtension("title", exception.GetType().Name).SetExtension("status", status);
 
-		var traceId = httpContextAccessor.HttpContext?.TraceIdentifier ??
-			Activity.Current?.TraceId.ToString();
+		var traceId = Activity.Current?.TraceId.ToHexString() ?? httpContextAccessor.HttpContext?.TraceIdentifier;
 		if (!string.IsNullOrWhiteSpace(traceId))
 			builder.SetExtension("traceId", traceId);
 
@@ -92,20 +91,11 @@ public abstract class GraphQlErrorFilterBase<TFilter, TException>(
 		if (!_logger.IsEnabled(logLevel))
 			return;
 
-		var traceId = httpContextAccessor.HttpContext?.TraceIdentifier ??
-			Activity.Current?.TraceId.ToString();
-		using (_logger.BeginScope(
-					new Dictionary<string, object?>
-					{
-						["TraceId"] = traceId
-					}))
-		{
-			_logger.Log(
-				logLevel,
-				exception,
-				"GraphQL request failed with status code {StatusCode} at {Time}",
-				statusCode,
-				DateTime.UtcNow);
-		}
+		_logger.Log(
+			logLevel,
+			exception,
+			"GraphQL request failed with status code {StatusCode} at {Time}",
+			statusCode,
+			DateTime.UtcNow);
 	}
 }

@@ -20,5 +20,5 @@ public sealed class ProducerUpdatedConsumerDefinition : ConsumerDefinition<Produ
 		=> consumerConfigurator.Options<BatchOptions>(options => options
 			.SetMessageLimit(100)
 			.SetTimeLimit(TimeSpan.FromSeconds(1))
-			.SetConcurrencyLimit(1));
+			.SetConcurrencyLimit(2));
 }
