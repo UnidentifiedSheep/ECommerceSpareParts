@@ -6,6 +6,7 @@ using Search.Reader.Application.Interfaces;
 using Search.Reader.Application.Models.CatalogueSearch;
 using Search.Reader.Persistence.Highlighting;
 using Search.Reader.Persistence.Indexing;
+using Search.Reader.Persistence.Models.Highlighting;
 using Search.Reader.Persistence.Querying;
 
 namespace Search.Reader.Persistence.Repositories;
@@ -41,13 +42,14 @@ internal sealed class CatalogueCandidateSearchRepository(
 		CatalogueSearchCriteria criteria)
 	{
 		if (!criteria.IncludeHighlights || string.IsNullOrWhiteSpace(criteria.Query)) return null;
+		var query = HighlightQuery.Create(criteria.Query, criteria.SkuModes, criteria.NameModes, schema.Names);
 		return candidate =>
 		{
 			var highlights = new Dictionary<string, IReadOnlyCollection<string>>();
-			if (CatalogueHighlighter.Sku(candidate.Sku, criteria.Query, criteria.SkuModes) is { } sku)
+			if (CatalogueHighlighter.Sku(candidate.Sku, query) is { } sku)
 				highlights["sku"] = [sku];
 			var names = candidate.Names
-				.Select(name => CatalogueHighlighter.Text(schema.Names, name, criteria.Query, criteria.NameModes))
+				.Select(name => CatalogueHighlighter.Text(schema.Names, name, query))
 				.OfType<string>()
 				.ToArray();
 			if (names.Length > 0)

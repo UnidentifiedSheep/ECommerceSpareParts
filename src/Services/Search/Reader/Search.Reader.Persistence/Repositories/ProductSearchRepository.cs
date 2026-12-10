@@ -5,6 +5,7 @@ using Search.Reader.Application.Interfaces;
 using Search.Reader.Application.Models.CatalogueSearch;
 using Search.Reader.Persistence.Highlighting;
 using Search.Reader.Persistence.Indexing;
+using Search.Reader.Persistence.Models.Highlighting;
 using Search.Reader.Persistence.Querying;
 
 namespace Search.Reader.Persistence.Repositories;
@@ -29,12 +30,13 @@ internal sealed class ProductSearchRepository(ReplicaIndex<Product> index, Produ
 		CatalogueSearchCriteria criteria)
 	{
 		if (!criteria.IncludeHighlights || string.IsNullOrWhiteSpace(criteria.Query)) return null;
+		var query = HighlightQuery.Create(criteria.Query, criteria.SkuModes, criteria.NameModes, schema.Name);
 		return product =>
 		{
 			var highlights = new Dictionary<string, IReadOnlyCollection<string>>();
-			if (CatalogueHighlighter.Sku(product.Sku, criteria.Query, criteria.SkuModes) is { } sku)
+			if (CatalogueHighlighter.Sku(product.Sku, query) is { } sku)
 				highlights["sku"] = [sku];
-			if (CatalogueHighlighter.Text(schema.Name, product.Name, criteria.Query, criteria.NameModes) is { } name)
+			if (CatalogueHighlighter.Text(schema.Name, product.Name, query) is { } name)
 				highlights["name"] = [name];
 			return highlights;
 		};
