@@ -2,7 +2,7 @@ using Search.Enums;
 
 namespace Search.Entities;
 
-public class Product
+public sealed record Product
 {
 	public int Id { get; init; }
 
