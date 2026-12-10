@@ -1,4 +1,4 @@
-namespace Main.Entities.Analytics.Enums;
+namespace Enums.Time;
 
 public enum TimeGranularity
 {

@@ -1,8 +1,8 @@
 using Application.Common.Interfaces.Persistence;
 using Attributes;
+using Enums.Time;
 using FluentAssertions;
 using Main.Entities.Analytics;
-using Main.Entities.Analytics.Enums;
 using Main.Entities.Currency;
 using Main.Modules.Analytics.Abstractions.Charts;
 using Main.Modules.Analytics.Application.Charts.SalesProfitOverTime;

@@ -1,10 +1,10 @@
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Repositories;
 using Domain.Validation;
+using Enums.Time;
 using Locan.Core.Interfaces;
 using Main.Entities;
 using Main.Entities.Analytics;
-using Main.Entities.Analytics.Enums;
 using Main.Modules.Analytics.Abstractions.Charts;
 using Microsoft.EntityFrameworkCore;
 using SchemaGeneration.Abstractions;

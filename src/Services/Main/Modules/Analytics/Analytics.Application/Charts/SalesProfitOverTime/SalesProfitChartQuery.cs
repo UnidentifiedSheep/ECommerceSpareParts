@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using Domain.Validation;
+using Enums.Time;
 using Main.Entities;
-using Main.Entities.Analytics.Enums;
 using Main.Modules.Analytics.Abstractions.Charts;
 using SchemaGeneration.Abstractions.Attributes;
 using SchemaGeneration.Abstractions.Enums;

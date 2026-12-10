@@ -10,7 +10,10 @@ using Main.Api.GraphQl.Pricing.Types.Inputs;
 using Main.Api.GraphQl.Types;
 using Main.Api.GraphQl.Types.Product;
 using Main.Entities.Currency;
+using Main.Modules.Analytics.Abstractions.Charts;
 using MediatR;
+using NamedObject.Core.Interfaces;
+using Pricing.Application.Charts.PriceOfferHistory;
 using Pricing.Application.Queries.Pricing;
 using Pricing.Application.Queries.Pricing.GetRecommendedPrice;
 
@@ -38,6 +41,34 @@ public sealed class GqlProductPricingExtensions
 			cancellationToken);
 
 		return result.PriceOptions.Select(option => new GqlPriceOption(option)).ToArray();
+	}
+
+	[GraphQLName("priceOfferHistory")]
+	[RequireAllPermissions(PermissionCodes.PRICES_GET_DETAILED)]
+	public async Task<GqlPriceOfferHistory> GetPriceOfferHistoryAsync(
+		[Parent] GqlProduct product,
+		GqlPriceOfferHistoryInput input,
+		INamedObjectRegistry<ChartDataSourceNamedObject> chartDataSources,
+		CancellationToken cancellationToken)
+	{
+		var dataSource = (PriceOfferHistoryChartDataSource)chartDataSources.GetBySystemName(
+			PriceOfferHistoryChartDataSource.DataSourceSystemName);
+		var result = await dataSource.QueryAsync(
+			new PriceOfferHistoryChartQuery
+			{
+				ProductId = product.Id,
+				Granularity = input.Granularity,
+				Cursor = input.Cursor.Value,
+				Size = input.Cursor.Size,
+				Descending = input.Descending,
+				StartDate = input.StartDate,
+				EndDate = input.EndDate,
+				CurrencyId = input.CurrencyId,
+				Source = input.Source,
+				StorageCode = input.StorageCode
+			},
+			cancellationToken);
+		return new GqlPriceOfferHistory(result);
 	}
 
 	[GraphQLName("recommendedPrice")]

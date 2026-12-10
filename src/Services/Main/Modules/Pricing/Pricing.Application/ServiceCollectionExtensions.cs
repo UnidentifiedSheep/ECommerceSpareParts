@@ -2,6 +2,7 @@ using Application.Common.Extensions;
 using Application.Common.Host;
 using Application.Common.Interfaces;
 using Application.Common.NamedObject;
+using Main.Modules.Analytics.Abstractions.Charts;
 using Microsoft.Extensions.DependencyInjection;
 using NamedObject;
 using Pricing.Application.Configuration;
@@ -34,6 +35,7 @@ public static class ServiceCollectionExtensions
 			.AddModuleApplication(assembly)
 			.RegisterNamedObject<ILrtNamedObject>(assembly)
 			.RegisterNamedObject<SettingDefinitionNamedObjectBase>(assembly)
+			.RegisterNamedObject<ChartDataSourceNamedObject>(assembly)
 			.RegisterNamedObject<ApplierNamedObjectBase>(
 				assembly,
 				ServiceLifetime.Scoped,
