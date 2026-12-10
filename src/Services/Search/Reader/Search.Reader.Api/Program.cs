@@ -19,7 +19,7 @@ const string serviceName = "Search";
 var builder = WebApplication.CreateBuilder(args);
 var env = builder.AddServiceConfiguration("search");
 
-builder.Host.AddLokiLogger(builder.Configuration, "search.reader", env);
+builder.Host.AddLokiLogger(builder.Configuration, "search.reader", env, ["/replicate"]);
 
 builder.Services.AddHeaderSecretsOptions();
 builder.Services.AddCommonApiInfrastructure(ServicesDefinitions.Search, "reader", ["/replicate"])

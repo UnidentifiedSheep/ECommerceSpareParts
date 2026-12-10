@@ -18,7 +18,7 @@ using Search.Writer.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 var env = builder.AddServiceConfiguration("search");
 
-builder.AddLokiLogger(builder.Configuration, "search.writer", env);
+builder.AddLokiLogger(builder.Configuration, "search.writer", env, ["/replicate"]);
 
 builder.Services.AddMessageBrokerOptions().AddHeaderSecretsOptions().AddRedisOptions();
 builder.Services.AddCommonWorkerInfrastructure(ServicesDefinitions.Search, "writer", ["/replicate"]);

@@ -1,4 +1,5 @@
 ﻿using Api.Common.Logging;
+using Api.Common.Models;
 using Serilog;
 using Serilog.Sinks.Loki;
 using Serilog.Sinks.Loki.Labels;
@@ -14,13 +15,15 @@ public static class HostBuilderExtensions
 		this IHostBuilder hostBuilder,
 		IConfiguration configuration,
 		string serviceName,
-		string environment)
+		string environment,
+		IReadOnlyCollection<string>? ignoredRequestPaths = null)
 	{
 		var loggerConfiguration = GetLoggerConfiguration(
 			configuration,
 			serviceName,
 			environment,
-			configuration["LokiUrl"]);
+			configuration["LokiUrl"],
+			ignoredRequestPaths);
 
 		hostBuilder.UseSerilog(loggerConfiguration.CreateLogger());
 		return hostBuilder;
@@ -30,15 +33,18 @@ public static class HostBuilderExtensions
 		this IHostApplicationBuilder builder,
 		IConfiguration configuration,
 		string serviceName,
-		string environment)
+		string environment,
+		IReadOnlyCollection<string>? ignoredRequestPaths = null)
 	{
 		var logger = GetLoggerConfiguration(
 				configuration,
 				serviceName,
 				environment,
-				configuration["LokiUrl"])
+				configuration["LokiUrl"],
+				ignoredRequestPaths)
 			.CreateLogger();
-		builder.Logging.AddSerilog(logger);
+		builder.Logging.ClearProviders();
+		builder.Logging.AddSerilog(logger, dispose: true);
 
 		return builder;
 	}
@@ -47,7 +53,8 @@ public static class HostBuilderExtensions
 		IConfiguration configuration,
 		string serviceName,
 		string environment,
-		string? lokiUrl)
+		string? lokiUrl,
+		IReadOnlyCollection<string>? ignoredRequestPaths)
 	{
 		var loggerConfiguration = new LoggerConfiguration()
 			.ReadFrom
@@ -56,6 +63,8 @@ public static class HostBuilderExtensions
 			.FromLogContext()
 			.Enrich
 			.With<ActivityEnricher>()
+			.Filter
+			.With(new IgnoredRequestPathFilter(IgnoredRequestPaths.With(ignoredRequestPaths)))
 			.Destructure
 			.ToMaximumStringLength(MaxDestructuredStringLength)
 			.Destructure

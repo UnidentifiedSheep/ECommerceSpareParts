@@ -1,4 +1,5 @@
 using Abstractions.Interfaces;
+using Api.Common.Models;
 using Application.Common.Diagnostics;
 using Application.Common.Models;
 using Npgsql;
@@ -13,8 +14,6 @@ internal static class TelemetryExtensions
 	private const string MassTransitInstrumentation = "MassTransit";
 	private const int WorkerMetricsPort = 9464;
 
-	private static readonly string[] DefaultUntracedPaths = ["/health", "/metrics"];
-
 	internal static IServiceCollection AddCommonTelemetry(
 		this IServiceCollection collection,
 		IServiceDefinition serviceDefinition,
@@ -22,13 +21,13 @@ internal static class TelemetryExtensions
 		IReadOnlyCollection<string>? untracedPaths,
 		bool isWebApi)
 	{
-		var ignoredPaths = DefaultUntracedPaths.Concat(untracedPaths ?? []).ToArray();
+		var ignoredPaths = IgnoredRequestPaths.With(untracedPaths);
 		collection
 			.AddOpenTelemetry()
 			.ConfigureResource(resource => resource
 				.AddService(
 					$"{serviceDefinition.ServiceName}.{serviceNameSuffix}",
-					serviceInstanceId: Environment.MachineName)
+					serviceInstanceId: ServiceInstance.Id)
 				.AddAttributes([new KeyValuePair<string, object>("deployment.environment", GetEnvironmentName())]))
 			.WithTracing(tracing =>
 			{
@@ -37,12 +36,12 @@ internal static class TelemetryExtensions
 					.AddSource(MassTransitInstrumentation)
 					.AddNpgsql()
 					.AddHttpClientInstrumentation(options => options.FilterHttpRequestMessage = request
-						=> !IsIgnoredPath(request.RequestUri?.AbsolutePath, ignoredPaths))
+						=> !IgnoredRequestPaths.Contains(ignoredPaths, request.RequestUri?.AbsolutePath))
 					.AddOtlpExporter();
 
 				if (isWebApi)
 					tracing.AddAspNetCoreInstrumentation(options => options.Filter = context
-						=> !IsIgnoredPath(context.Request.Path.Value, ignoredPaths));
+						=> !IgnoredRequestPaths.Contains(ignoredPaths, context.Request.Path.Value));
 			})
 			.WithMetrics(metrics =>
 			{
@@ -72,8 +71,4 @@ internal static class TelemetryExtensions
 	private static string GetEnvironmentName()
 		=> Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ??
 			Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production";
-
-	private static bool IsIgnoredPath(string? path, IReadOnlyCollection<string> ignoredPaths)
-		=> path is not null &&
-			ignoredPaths.Any(ignored => path.StartsWith(ignored, StringComparison.OrdinalIgnoreCase));
 }
