@@ -1,4 +1,5 @@
-﻿using Exceptions.Interfaces;
+﻿using System.Diagnostics;
+using Exceptions.Interfaces;
 using Locan.Core.Interfaces.Localizers;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -23,19 +24,12 @@ public abstract class ExceptionHandlerBase<THandler>(ILogger<THandler> logger) :
 		if (!logger.IsEnabled(logLevel))
 			return;
 
-		using (logger.BeginScope(
-					new Dictionary<string, object>
-					{
-						["TraceId"] = context.TraceIdentifier
-					}))
-		{
-			logger.Log(
-				logLevel,
-				exception,
-				"Request failed with status code {StatusCode} at {Time}",
-				statusCode,
-				DateTime.UtcNow);
-		}
+		logger.Log(
+			logLevel,
+			exception,
+			"Request failed with status code {StatusCode} at {Time}",
+			statusCode,
+			DateTime.UtcNow);
 	}
 
 	protected ProblemDetails GetBaseDetails(
@@ -51,7 +45,7 @@ public abstract class ExceptionHandlerBase<THandler>(ILogger<THandler> logger) :
 			Type = $"https://httpstatuses.io/{statusCode}",
 			Extensions = new Dictionary<string, object?>
 			{
-				["traceId"] = httpContext.TraceIdentifier
+				["traceId"] = Activity.Current?.TraceId.ToHexString() ?? httpContext.TraceIdentifier
 			}
 		};
 

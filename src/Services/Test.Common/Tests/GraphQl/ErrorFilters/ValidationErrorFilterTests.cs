@@ -1,3 +1,4 @@
+﻿using System.Diagnostics;
 using FluentAssertions;
 using FluentValidation;
 using FluentValidation.Results;
@@ -69,6 +70,20 @@ public class ValidationErrorFilterTests
 			.BeAssignableTo<IReadOnlyCollection<IReadOnlyDictionary<string, object?>>>()
 			.Subject;
 		errors.Should().ContainSingle().Which["errorMessage"].Should().Be("fallback");
+	}
+
+	[Fact]
+	public void OnError_ShouldUseCurrentTraceId_WhenActivityIsActive()
+	{
+		using var activity = new Activity("graphql-request").Start();
+		var exception = new ValidationException([new ValidationFailure("Name", "fallback")]);
+
+		var result = CreateFilter().OnError(ErrorFilterTestFactory.CreateError(exception));
+
+		result.Extensions.Should()
+			.ContainKey("traceId")
+			.WhoseValue.Should()
+			.Be(activity.TraceId.ToHexString());
 	}
 
 	[Fact]

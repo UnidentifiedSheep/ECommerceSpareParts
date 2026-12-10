@@ -1,4 +1,4 @@
-using Serilog.Sinks.Loki;
+﻿using Serilog.Sinks.Loki;
 using Serilog.Sinks.Loki.Labels;
 
 namespace Api.Common.Logging;
@@ -9,10 +9,13 @@ public class CustomLogLabelProvider(IList<LokiLabel> lokiLabels) : ILogLabelProv
 
 	public IList<string> PropertiesAsLabels { get; } = new List<string>
 	{
-		"traceId", "level"
+		"level"
 	};
 
-	public IList<string> PropertiesToAppend { get; } = new List<string>();
+	public IList<string> PropertiesToAppend { get; } = new List<string>
+	{
+		"TraceId", "SpanId"
+	};
 
 	public LokiFormatterStrategy FormatterStrategy
 		=> LokiFormatterStrategy.SpecificPropertiesAsLabelsOrAppended;

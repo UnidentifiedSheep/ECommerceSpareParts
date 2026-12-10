@@ -1,4 +1,4 @@
-using Abstractions;
+﻿using Abstractions;
 using Api.Common;
 using Api.Common.Extensions;
 using Api.Common.Models.Options;
@@ -19,7 +19,8 @@ var env = builder.AddServiceConfiguration("search");
 builder.Host.AddLokiLogger(builder.Configuration, "search.reader", env);
 
 builder.Services.AddHeaderSecretsOptions();
-builder.Services.AddCommonApiInfrastructure(ServicesDefinitions.Search).AddGraphQlServices(serviceName);
+builder.Services.AddCommonApiInfrastructure(ServicesDefinitions.Search, "reader", ["/replicate"])
+	.AddGraphQlServices(serviceName);
 builder.Services.AddHealthChecks().AddCheck<ReplicaHealthCheck>("indexes");
 
 builder

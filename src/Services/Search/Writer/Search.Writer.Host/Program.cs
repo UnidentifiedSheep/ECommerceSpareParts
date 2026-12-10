@@ -1,4 +1,4 @@
-using Abstractions;
+﻿using Abstractions;
 using Api.Common;
 using Api.Common.Extensions;
 using Api.Common.Middleware;
@@ -21,7 +21,7 @@ var env = builder.AddServiceConfiguration("search");
 builder.AddLokiLogger(builder.Configuration, "search.writer", env);
 
 builder.Services.AddMessageBrokerOptions().AddHeaderSecretsOptions().AddRedisOptions();
-builder.Services.AddCommonWorkerInfrastructure(ServicesDefinitions.Search);
+builder.Services.AddCommonWorkerInfrastructure(ServicesDefinitions.Search, "writer", ["/replicate"]);
 builder.Services.AddTransient<HeaderSecretMiddleware>();
 builder.Services.AddHealthChecks().AddCheck<IndexHealthCheck>("indexes");
 builder.Services.AddRedisHealthCheck();
