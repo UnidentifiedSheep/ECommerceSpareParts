@@ -5,7 +5,7 @@ using Lucene.Net.Index;
 
 namespace Search.Index.Fields;
 
-public sealed class TextIndexField<TEntity> : IndexField<TEntity>
+public sealed class TextIndexField<TEntity> : IndexField<TEntity, TextIndexField<TEntity>>
 {
 	private readonly Func<TEntity, IEnumerable<string>> _values;
 	private readonly bool _isMultiValued;
@@ -30,6 +30,8 @@ public sealed class TextIndexField<TEntity> : IndexField<TEntity>
 
 	public KeywordIndexField<TEntity> Keyword => _keyword ?? throw NotConfigured("a keyword subfield");
 
+	private protected override bool CanBeSortable => false;
+
 	public TextIndexField<TEntity> WithKeyword(int ignoreAbove = 256)
 	{
 		_keyword = new KeywordIndexField<TEntity>($"{Name}.keyword", _values, _isMultiValued)
@@ -52,13 +54,18 @@ public sealed class TextIndexField<TEntity> : IndexField<TEntity>
 
 	public Term Term(string token) => new(Name, token);
 
-	internal override void Write(Document document, TEntity entity)
+	private protected override bool WriteValues(Document document, TEntity entity)
 	{
+		var written = false;
 		foreach (var value in _values(entity))
-			if (value is not null)
-				document.Add(new TextField(Name, value, Field.Store.NO));
+		{
+			if (value is null) continue;
+			document.Add(new TextField(Name, value, Field.Store.NO));
+			written = true;
+		}
 
 		_keyword?.Write(document, entity);
+		return written;
 	}
 
 	internal override void CollectAnalyzers(IDictionary<string, Analyzer> analyzers)

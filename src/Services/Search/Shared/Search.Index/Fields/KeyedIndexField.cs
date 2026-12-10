@@ -38,7 +38,7 @@ public sealed class KeyedIndexField<TEntity, TItem, TKey> : IndexField<TEntity> 
 		return this;
 	}
 
-	internal override void Write(Document document, TEntity entity)
+	private protected override bool WriteValues(Document document, TEntity entity)
 	{
 		var written = new HashSet<TKey>();
 		foreach (var item in _items(entity))
@@ -54,5 +54,7 @@ public sealed class KeyedIndexField<TEntity, TItem, TKey> : IndexField<TEntity> 
 			if (_numberSortable)
 				document.Add(new DoubleDocValuesField(entry.NumberName, value));
 		}
+
+		return written.Count > 0;
 	}
 }

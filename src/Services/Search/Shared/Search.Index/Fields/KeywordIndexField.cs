@@ -7,13 +7,12 @@ using Search.Index.Analysis;
 
 namespace Search.Index.Fields;
 
-public sealed class KeywordIndexField<TEntity> : IndexField<TEntity>
+public sealed class KeywordIndexField<TEntity> : IndexField<TEntity, KeywordIndexField<TEntity>>
 {
 	private readonly Func<TEntity, IEnumerable<string>> _values;
 	private readonly bool _isMultiValued;
 	private bool _lowercase;
 	private int? _ignoreAbove;
-	private bool _sortable;
 	private TextIndexField<TEntity>? _prefix;
 	private TextIndexField<TEntity>? _contains;
 
@@ -28,6 +27,8 @@ public sealed class KeywordIndexField<TEntity> : IndexField<TEntity>
 
 	public TextIndexField<TEntity> Contains => _contains ?? throw NotConfigured("a contains subfield");
 
+	private protected override bool CanBeSortable => !_isMultiValued;
+
 	public KeywordIndexField<TEntity> Lowercase()
 	{
 		_lowercase = true;
@@ -38,14 +39,6 @@ public sealed class KeywordIndexField<TEntity> : IndexField<TEntity>
 	{
 		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(length);
 		_ignoreAbove = length;
-		return this;
-	}
-
-	public KeywordIndexField<TEntity> Sortable()
-	{
-		if (_isMultiValued)
-			throw new InvalidOperationException($"Multi-valued index field '{Name}' cannot be sortable.");
-		_sortable = true;
 		return this;
 	}
 
@@ -77,24 +70,27 @@ public sealed class KeywordIndexField<TEntity> : IndexField<TEntity>
 
 	public SortField Sort(bool descending = false)
 	{
-		if (!_sortable) throw NotConfigured("sorting");
+		EnsureSortable();
 		return new SortField(Name, SortFieldType.STRING, descending);
 	}
 
-	internal override void Write(Document document, TEntity entity)
+	private protected override bool WriteValues(Document document, TEntity entity)
 	{
+		var written = false;
 		foreach (var value in _values(entity))
 		{
 			if (value is null) continue;
 			var normalized = Normalize(value);
 			if (_ignoreAbove is { } limit && normalized.Length > limit) continue;
 			document.Add(new StringField(Name, normalized, Field.Store.NO));
-			if (_sortable)
+			if (IsSortable)
 				document.Add(new SortedDocValuesField(Name, new BytesRef(normalized)));
+			written = true;
 		}
 
 		_prefix?.Write(document, entity);
 		_contains?.Write(document, entity);
+		return written;
 	}
 
 	internal override void CollectAnalyzers(IDictionary<string, Analyzer> analyzers)

@@ -31,10 +31,11 @@ public sealed class IdIndexField<TEntity, TKey> : IndexField<TEntity> where TKey
 
 	internal Term TermOf(TEntity entity) => Term(_getter(entity));
 
-	internal override void Write(Document document, TEntity entity)
+	private protected override bool WriteValues(Document document, TEntity entity)
 	{
 		var key = _getter(entity);
 		document.Add(new StringField(Name, _format(key), Field.Store.NO));
 		document.Add(_docValue(key));
+		return true;
 	}
 }
