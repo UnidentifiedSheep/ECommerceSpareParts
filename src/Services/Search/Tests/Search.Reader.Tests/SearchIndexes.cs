@@ -1,0 +1,136 @@
+using Lucene.Net.Replicator;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Search.Abstractions.Options;
+using Search.Entities;
+using Search.Index;
+using Search.Index.Schemas;
+using Search.Reader.Application.Configs;
+using Search.Reader.Application.Projections;
+using Search.Reader.Application.Queries.Search.Catalogue;
+using Search.Reader.Persistence.Indexing;
+using Search.Reader.Persistence.Interfaces;
+using Search.Reader.Persistence.Repositories;
+using Search.Writer.Persistence.Indexing;
+using Search.Writer.Persistence.Writers;
+
+namespace Search.Reader.Tests;
+
+public sealed class SearchIndexes : IAsyncLifetime
+{
+	private static readonly Lazy<bool> SortConfiguration = new(() =>
+	{
+		SortByConfig.Configure();
+		return true;
+	});
+
+	private readonly string _root = Path.Combine(Path.GetTempPath(), $"search-reader-tests-{Guid.NewGuid():N}");
+	private readonly List<Func<Task>> _cleanup = [];
+	private readonly List<Action> _sync = [];
+
+	public ProductIndexSchema ProductSchema { get; } = new();
+
+	public CatalogueCandidateIndexSchema CandidateSchema { get; } = new();
+
+	public ProducerIndexSchema ProducerSchema { get; } = new();
+
+	internal ProductIndexWriter ProductWriter { get; private set; } = null!;
+
+	internal CatalogueCandidateIndexWriter CandidateWriter { get; private set; } = null!;
+
+	internal ProducerIndexWriter ProducerWriter { get; private set; } = null!;
+
+	internal ProductSearchRepository Products { get; private set; } = null!;
+
+	internal CatalogueCandidateSearchRepository Candidates { get; private set; } = null!;
+
+	internal ProducerSearchRepository Producers { get; private set; } = null!;
+
+	internal ReplicaIndex<Product> ProductReplica { get; private set; } = null!;
+
+	public SearchInCatalogueHandler CatalogueHandler
+		=> new(
+			Products,
+			Candidates,
+			new ProductDtoProjectionProvider(
+				new ProductDimensionsDtoProjectionProvider(),
+				new ProductWeightDtoProjectionProvider()),
+			new CatalogueCandidateDtoProjectionProvider());
+
+	public async ValueTask InitializeAsync()
+	{
+		_ = SortConfiguration.Value;
+		var (productHost, productReplica) = await Start<Product>(ProductSchema);
+		var (candidateHost, candidateReplica) = await Start<CatalogueCandidate>(CandidateSchema);
+		var (producerHost, producerReplica) = await Start<Producer>(ProducerSchema);
+		ProductWriter = new ProductIndexWriter(productHost, ProductSchema);
+		CandidateWriter = new CatalogueCandidateIndexWriter(candidateHost, CandidateSchema);
+		ProducerWriter = new ProducerIndexWriter(producerHost, ProducerSchema);
+		ProductReplica = productReplica;
+		Products = new ProductSearchRepository(productReplica, ProductSchema);
+		Candidates = new CatalogueCandidateSearchRepository(candidateReplica, CandidateSchema);
+		Producers = new ProducerSearchRepository(producerReplica, ProducerSchema);
+		Sync();
+	}
+
+	public void Sync()
+	{
+		foreach (var sync in _sync)
+			sync();
+	}
+
+	internal ReplicaIndex<TEntity> OpenReplica<TEntity>(IndexSchema<TEntity> schema, IReplicator replicator)
+		where TEntity : class
+		=> new(
+			schema,
+			new FixedReplicatorFactory(replicator),
+			Options.Create(new SearchReaderOptions
+			{
+				IndexPath = Path.Combine(_root, "reader"),
+				WriterUrl = "http://unused",
+				PollInterval = TimeSpan.FromHours(1)
+			}),
+			NullLogger<ReplicaIndex<TEntity>>.Instance);
+
+	public async ValueTask DisposeAsync()
+	{
+		for (var i = _cleanup.Count - 1; i >= 0; i--)
+			await _cleanup[i]();
+		Directory.Delete(_root, recursive: true);
+	}
+
+	private async Task<(IndexHost<TEntity> Host, ReplicaIndex<TEntity> Replica)> Start<TEntity>(
+		IndexSchema<TEntity> schema) where TEntity : class
+	{
+		var host = new IndexHost<TEntity>(
+			schema,
+			Options.Create(new SearchWriterOptions
+			{
+				IndexPath = Path.Combine(_root, "writer"),
+				PublishInterval = TimeSpan.Zero
+			}),
+			TimeProvider.System,
+			NullLogger<IndexHost<TEntity>>.Instance);
+		await host.StartAsync(CancellationToken.None);
+		_cleanup.Add(async () =>
+		{
+			await host.StopAsync(CancellationToken.None);
+			host.Dispose();
+		});
+
+		var replica = OpenReplica(schema, host.Replicator);
+		await replica.StartAsync(CancellationToken.None);
+		_cleanup.Add(async () =>
+		{
+			await replica.StopAsync(CancellationToken.None);
+			replica.Dispose();
+		});
+		_sync.Add(replica.UpdateNow);
+		return (host, replica);
+	}
+
+	private sealed class FixedReplicatorFactory(IReplicator replicator) : IWriterReplicatorFactory
+	{
+		public IReplicator Create(string indexName) => replicator;
+	}
+}

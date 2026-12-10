@@ -1,14 +1,10 @@
 {
-  "OpenSearch": {
-    "Uri": "https://opensearch:9200",
-    "Username": "admin",
-    "Password": "N9v#Qp7!Lm2@Rz5$",
-    "AllowInvalidCertificate": true,
-    "IndexOptions": {
-      "Products": "products-v4",
-      "Producers": "producers-v1",
-      "CatalogueCandidates": "catalogue-candidates-v2"
-    }
+  "SearchWriter": {
+    "IndexPath": "/app/data/indexes"
+  },
+  "SearchReader": {
+    "IndexPath": "/app/data/indexes",
+    "WriterUrl": "http://search-writer:8080"
   },
   "InternalServiceCredentials": {
     "Service": "Search",

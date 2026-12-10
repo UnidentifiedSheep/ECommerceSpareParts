@@ -64,7 +64,7 @@ public static class SortByExtensions
 		return builder;
 	}
 
-	private static IReadOnlyList<KeySelectorSortDefinition<TEntity>> ParseSorts<TEntity>(
+	public static IReadOnlyList<KeySelectorSortDefinition<TEntity>> ParseSorts<TEntity>(
 		IReadOnlyCollection<SortExpression>? sortParams)
 	{
 		try

@@ -21,10 +21,12 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
 from release import DIGEST, Registries, ReleaseError, require, save, validate
 
-RUNTIME = {"main-api": (10, "api_main-api"), "search-api": (20, "api_search-api"),
+RUNTIME = {"main-api": (10, "api_main-api"),
+           "search-writer-host": (15, "search_search-writer-host"),
+           "search-reader-api": (20, "search_search-reader-api"),
            "main-worker": (40, "workers_main-worker"),
            "gateway": (50, "gateway_gateway")}
-STACKS = {"api", "workers", "gateway", "migrators"}
+STACKS = {"api", "search", "workers", "gateway", "migrators"}
 LABEL = "io.ecommerce.cd"
 
 

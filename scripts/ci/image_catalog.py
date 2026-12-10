@@ -8,7 +8,7 @@ def catalog(root=None):
     images = []
     for dockerfile in sorted(root.glob("src/Services/**/Dockerfile")):
         project = dockerfile.parent.name
-        if project != "Gateway" and not project.endswith((".Api", ".Worker", ".Migrator")):
+        if project != "Gateway" and not project.endswith((".Api", ".Host", ".Worker", ".Migrator")):
             continue
         if (dockerfile.parent / f"{project}.csproj").is_file():
             name = project.replace(".", "-").lower()

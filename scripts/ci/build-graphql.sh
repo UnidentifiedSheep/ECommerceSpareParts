@@ -14,7 +14,7 @@ dotnet tool restore
 
 source_schemas=(
   "Main:src/Services/Main/Main.Api/Main.Api.csproj"
-  "Search:src/Services/Search/Search.Api/Search.Api.csproj"
+  "Search:src/Services/Search/Reader/Search.Reader.Api/Search.Reader.Api.csproj"
 )
 
 for source_schema in "${source_schemas[@]}"; do

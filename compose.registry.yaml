@@ -1,4 +1,4 @@
-services:
+﻿services:
   main-api:
     image: ${ARTIFACT_REGISTRY_HOST}/main-api:${IMAGE_TAG}
     build:
@@ -9,15 +9,25 @@ services:
       cache_to:
         - type=registry,ref=${ARTIFACT_REGISTRY_HOST}/main-api:buildcache,mode=max
 
-  search-api:
-    image: ${ARTIFACT_REGISTRY_HOST}/search-api:${IMAGE_TAG}
+  search-writer:
+    image: ${ARTIFACT_REGISTRY_HOST}/search-writer-host:${IMAGE_TAG}
     build:
       tags:
-        - ${ARTIFACT_REGISTRY_HOST}/search-api:${IMAGE_TAG}
+        - ${ARTIFACT_REGISTRY_HOST}/search-writer-host:${IMAGE_TAG}
       cache_from:
-        - type=registry,ref=${ARTIFACT_REGISTRY_HOST}/search-api:buildcache
+        - type=registry,ref=${ARTIFACT_REGISTRY_HOST}/search-writer-host:buildcache
       cache_to:
-        - type=registry,ref=${ARTIFACT_REGISTRY_HOST}/search-api:buildcache,mode=max
+        - type=registry,ref=${ARTIFACT_REGISTRY_HOST}/search-writer-host:buildcache,mode=max
+
+  search-api:
+    image: ${ARTIFACT_REGISTRY_HOST}/search-reader-api:${IMAGE_TAG}
+    build:
+      tags:
+        - ${ARTIFACT_REGISTRY_HOST}/search-reader-api:${IMAGE_TAG}
+      cache_from:
+        - type=registry,ref=${ARTIFACT_REGISTRY_HOST}/search-reader-api:buildcache
+      cache_to:
+        - type=registry,ref=${ARTIFACT_REGISTRY_HOST}/search-reader-api:buildcache,mode=max
 
   gateway:
     image: ${ARTIFACT_REGISTRY_HOST}/gateway:${IMAGE_TAG}
