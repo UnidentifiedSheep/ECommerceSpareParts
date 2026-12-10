@@ -11,6 +11,7 @@ namespace Api.Common.Extensions;
 internal static class TelemetryExtensions
 {
 	private const string MassTransitInstrumentation = "MassTransit";
+	private const int WorkerMetricsPort = 9464;
 
 	private static readonly string[] DefaultUntracedPaths = ["/health", "/metrics"];
 
@@ -19,13 +20,16 @@ internal static class TelemetryExtensions
 		IServiceDefinition serviceDefinition,
 		string serviceNameSuffix,
 		IReadOnlyCollection<string>? untracedPaths,
-		bool includeAspNetCoreInstrumentation = false,
-		bool includePrometheusMetrics = false)
+		bool isWebApi)
 	{
 		var ignoredPaths = DefaultUntracedPaths.Concat(untracedPaths ?? []).ToArray();
-		var openTelemetry = collection
+		collection
 			.AddOpenTelemetry()
-			.ConfigureResource(x => x.AddService($"{serviceDefinition.ServiceName}.{serviceNameSuffix}"))
+			.ConfigureResource(resource => resource
+				.AddService(
+					$"{serviceDefinition.ServiceName}.{serviceNameSuffix}",
+					serviceInstanceId: Environment.MachineName)
+				.AddAttributes([new KeyValuePair<string, object>("deployment.environment", GetEnvironmentName())]))
 			.WithTracing(tracing =>
 			{
 				tracing
@@ -36,24 +40,38 @@ internal static class TelemetryExtensions
 						=> !IsIgnoredPath(request.RequestUri?.AbsolutePath, ignoredPaths))
 					.AddOtlpExporter();
 
-				if (includeAspNetCoreInstrumentation)
+				if (isWebApi)
 					tracing.AddAspNetCoreInstrumentation(options => options.Filter = context
 						=> !IsIgnoredPath(context.Request.Path.Value, ignoredPaths));
-			});
-
-		if (includePrometheusMetrics)
-			openTelemetry.WithMetrics(metrics =>
+			})
+			.WithMetrics(metrics =>
 			{
 				metrics
-					.AddAspNetCoreInstrumentation()
 					.AddProcessInstrumentation()
 					.AddRuntimeInstrumentation()
-					.AddPrometheusExporter();
-				metrics.AddMeter(CqrsMetrics.MeterName, MassTransitInstrumentation);
+					.AddHttpClientInstrumentation()
+					.AddMeter(CqrsMetrics.MeterName, MassTransitInstrumentation);
+
+				if (isWebApi)
+					metrics.AddAspNetCoreInstrumentation().AddPrometheusExporter();
+				else
+					metrics.AddPrometheusHttpListener(options =>
+					{
+						options.Port = WorkerMetricsPort;
+						options.ConfigureHttpListener = (_, listener) =>
+						{
+							listener.Prefixes.Clear();
+							listener.Prefixes.Add($"http://*:{WorkerMetricsPort}/");
+						};
+					});
 			});
 
 		return collection;
 	}
+
+	private static string GetEnvironmentName()
+		=> Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ??
+			Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production";
 
 	private static bool IsIgnoredPath(string? path, IReadOnlyCollection<string> ignoredPaths)
 		=> path is not null &&

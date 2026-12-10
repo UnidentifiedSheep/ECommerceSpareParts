@@ -31,8 +31,7 @@ public static class CommonInfrastructureExtensions
 			serviceDefinition,
 			serviceNameSuffix,
 			untracedPaths,
-			true,
-			true);
+			isWebApi: true);
 
 		services.AddTransient<HeaderSecretMiddleware>();
 
@@ -56,7 +55,7 @@ public static class CommonInfrastructureExtensions
 		CultureInfo.CurrentUICulture = defaultCulture;
 
 		services.AddProjectJsonSerialization();
-		services.AddCommonTelemetry(serviceDefinition, serviceNameSuffix, untracedPaths);
+		services.AddCommonTelemetry(serviceDefinition, serviceNameSuffix, untracedPaths, isWebApi: false);
 
 		services.AddLocanAspNetCore(options =>
 		{

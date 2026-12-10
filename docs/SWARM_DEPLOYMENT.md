@@ -334,6 +334,14 @@ manager -> cleanup only unused old versioned configs
 
 The deploy script uses `set -euo pipefail`, checks real task states rather than relying on a fixed sleep, validates service readiness, and removes temporary migrator services on exit.
 
+## Observability
+
+- Traces go to Tempo over OTLP (`OTEL_EXPORTER_OTLP_ENDPOINT`). `service.name` matches the Loki `service` label (`main.api`, `main.worker`, `search.reader`, `search.writer`, `gateway`), so Grafana links logs and traces both ways. Every log line written inside a trace ends with `TraceId=<id> SpanId=<id>`, and API error responses return the same W3C trace id in `traceId`.
+- `/health`, `/metrics` and the Search replication endpoint are not traced. MassTransit publish/consume spans are, so a trace follows a message from Main through RabbitMQ to its consumer.
+- APIs expose Prometheus metrics at `:8080/metrics`; workers (`main-worker`, `search-writer-host`) expose them at `:9464/metrics`. Both include process, runtime, HTTP client, CQRS and MassTransit metrics.
+- Tempo's metrics-generator writes service-graph and span metrics to Prometheus through remote write (`--web.enable-remote-write-receiver`), which powers the Tempo service map in Grafana.
+- Trace sampling defaults to 100%. To keep only a share of traces without rebuilding images, set the standard OpenTelemetry variables on a service: `OTEL_TRACES_SAMPLER=parentbased_traceidratio` and `OTEL_TRACES_SAMPLER_ARG=0.2`. Downstream services follow the decision of the first one, so traces stay complete; Prometheus metrics are not affected, but Tempo span metrics and the service graph count only sampled traces.
+
 ## Operational caveats
 
 - The automatic directory initializer temporarily mounts the host root read-write. Its command is restricted to creating the validated `CONFIGS_PATH`, and the service is removed immediately after all tasks complete.
