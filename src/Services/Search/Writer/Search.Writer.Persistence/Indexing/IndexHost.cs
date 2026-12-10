@@ -67,6 +67,8 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 
 	public IReplicator Replicator => _replicator;
 
+	public bool IsRunning => _loop is { IsCompleted: false };
+
 	public async Task<long> Enqueue(IndexOperation<TEntity> operation, CancellationToken cancellationToken)
 	{
 		await _operations.Writer.WriteAsync(operation, cancellationToken);

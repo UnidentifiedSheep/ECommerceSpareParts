@@ -1,4 +1,7 @@
 {
+  "SearchWriter": {
+    "IndexPath": "/app/data/indexes"
+  },
   "OpenSearch": {
     "Uri": "https://opensearch:9200",
     "Username": "admin",

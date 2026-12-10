@@ -7,4 +7,6 @@ public interface IReplicatedIndex
 	string Name { get; }
 
 	IReplicator Replicator { get; }
+
+	bool IsRunning { get; }
 }
