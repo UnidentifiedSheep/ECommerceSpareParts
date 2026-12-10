@@ -7,9 +7,6 @@ public static partial class NormalizationExtensions
 {
 
 	private static readonly SlugHelper Helper = new SlugHelperForNonAsciiLanguages();
-	[GeneratedRegex("[^a-zA-Z0-9а-яА-Я]+")]
-	public static partial Regex OnlyCharacter();
-
 	[GeneratedRegex(@"\D")]
 	public static partial Regex OnlyDigitsRegex();
 
@@ -27,11 +24,34 @@ public static partial class NormalizationExtensions
 
 	public static string ToNormalized(this string source) => source.Trim().ToUpperInvariant();
 
-	public static string OnlyCharacterToUpper(this string source)
-		=> OnlyCharacter().Replace(source, "").ToUpperInvariant();
+	public static bool IsNormalizedCharacter(char character)
+		=> character is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or >= 'а' and <= 'я' or
+			>= 'А' and <= 'Я';
 
-	public static string OnlyCharacterToLower(this string source)
-		=> OnlyCharacter().Replace(source, "").ToLowerInvariant();
+	public static string OnlyCharacterToUpper(this string source) => OnlyCharacter(source, upper: true);
+
+	public static string OnlyCharacterToLower(this string source) => OnlyCharacter(source, upper: false);
 
 	public static string ToSlug(this string value) => Helper.GenerateSlug(value);
+
+	private static string OnlyCharacter(string source, bool upper)
+	{
+		var length = 0;
+		foreach (var character in source)
+			if (IsNormalizedCharacter(character))
+				length++;
+
+		return string.Create(
+			length,
+			(source, upper),
+			static (buffer, state) =>
+			{
+				var position = 0;
+				foreach (var character in state.source)
+					if (IsNormalizedCharacter(character))
+						buffer[position++] = state.upper
+							? char.ToUpperInvariant(character)
+							: char.ToLowerInvariant(character);
+			});
+	}
 }

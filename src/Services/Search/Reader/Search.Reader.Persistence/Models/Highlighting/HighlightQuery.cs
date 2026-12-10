@@ -1,3 +1,4 @@
+using Extensions;
 using Search.Enums;
 using Search.Index.Fields;
 
@@ -38,25 +39,9 @@ internal sealed class HighlightQuery
 		var text = query.Trim();
 		return new HighlightQuery(
 			text,
-			NormalizeSku(text),
+			text.OnlyCharacterToLower(),
 			text.Length == 0 ? [] : textField.Analyze(text),
 			skuModes,
 			textModes);
 	}
-
-	public static bool IsSkuCharacter(char character)
-		=> character is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or >= 'а' and <= 'я' or
-			>= 'А' and <= 'Я';
-
-	private static string NormalizeSku(string text)
-		=> string.Create(
-			text.Count(IsSkuCharacter),
-			text,
-			static (buffer, source) =>
-			{
-				var length = 0;
-				foreach (var character in source)
-					if (IsSkuCharacter(character))
-						buffer[length++] = char.ToLowerInvariant(character);
-			});
 }

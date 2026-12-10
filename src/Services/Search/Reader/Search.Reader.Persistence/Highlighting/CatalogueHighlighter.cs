@@ -1,4 +1,5 @@
 using System.Buffers;
+using Extensions;
 using Lucene.Net.Analysis.TokenAttributes;
 using Search.Enums;
 using Search.Index.Fields;
@@ -35,7 +36,7 @@ internal static class CatalogueHighlighter
 			var length = 0;
 			for (var i = 0; i < sku.Length; i++)
 			{
-				if (!HighlightQuery.IsSkuCharacter(sku[i])) continue;
+				if (!NormalizationExtensions.IsNormalizedCharacter(sku[i])) continue;
 				normalized[length] = char.ToLowerInvariant(sku[i]);
 				positions[length++] = i;
 			}

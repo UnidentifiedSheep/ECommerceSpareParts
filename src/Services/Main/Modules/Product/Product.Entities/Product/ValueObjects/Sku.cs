@@ -1,11 +1,11 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using System.Text.RegularExpressions;
 using Domain.Validation;
 using Exceptions;
+using Extensions;
 
 namespace Main.Entities.Product.Product.ValueObjects;
 
-public partial record Sku
+public record Sku
 {
 	private Sku()
 	{
@@ -26,11 +26,7 @@ public partial record Sku
 
 	public string NormalizedValue { get; } = null!;
 
-	[GeneratedRegex("[^a-zA-Z0-9а-яА-Я]+")]
-	private static partial Regex OnlyCharacter();
-
-	public static string ToNormalized(string source)
-		=> OnlyCharacter().Replace(source, "").ToUpperInvariant();
+	public static string ToNormalized(string source) => source.OnlyCharacterToUpper();
 
 	public static bool IsValid(string? sku, [NotNullWhen(false)] out Exception? exception)
 	{
