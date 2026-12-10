@@ -18,6 +18,7 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="Search.Writer.Tests"/>
+        <InternalsVisibleTo Include="Search.Reader.Tests"/>
     </ItemGroup>
 
     <ItemGroup>

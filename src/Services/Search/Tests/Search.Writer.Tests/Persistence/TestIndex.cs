@@ -61,7 +61,7 @@ internal sealed class TestIndex<TEntity> : IAsyncDisposable where TEntity : clas
 		System.IO.Directory.Delete(_root, recursive: true);
 	}
 
-	private string IndexDirectory => Path.Combine(_root, $"{_schema.IndexName}-v{_schema.Version}");
+	private string IndexDirectory => Path.Combine(_root, _schema.VersionedName);
 
 	private async Task Stop()
 	{

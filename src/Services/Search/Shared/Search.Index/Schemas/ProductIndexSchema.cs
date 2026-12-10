@@ -20,7 +20,7 @@ public sealed class ProductIndexSchema : IndexSchema<Product>
 		ProductUpdatedAt = MapDate(product => product.ProductUpdatedAt);
 		Stock = MapInt64(product => product.Stock).Sortable();
 		Stocks = MapKeyed(product => product.Stocks, stock => stock.Key)
-			.WithNumber(stock => stock.Value, sortable: true);
+			.WithNumber(stock => stock.Value, sortable: true, sortMissing: 0);
 		Characteristics = MapKeyed(product => product.Characteristics, characteristic => characteristic.CharacteristicId)
 			.WithKeyword(characteristic => characteristic.Value)
 			.WithNumber(characteristic => (double?)characteristic.NumericValue);

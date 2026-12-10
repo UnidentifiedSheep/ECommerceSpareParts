@@ -46,7 +46,7 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 		_operations = Channel.CreateBounded<IndexOperation<TEntity>>(
 			new BoundedChannelOptions(_options.QueueCapacity) { SingleReader = true });
 		_directory = FSDirectory.Open(new DirectoryInfo(
-			Path.Combine(_options.IndexPath, $"{schema.IndexName}-v{schema.Version}")));
+			Path.Combine(_options.IndexPath, schema.VersionedName)));
 		_writer = new IndexWriter(
 			_directory,
 			new IndexWriterConfig(CatalogueAnalyzers.Version, schema.Analyzer)
@@ -63,7 +63,7 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 		Publish();
 	}
 
-	public string Name => _schema.IndexName;
+	public string Name => _schema.VersionedName;
 
 	public IReplicator Replicator => _replicator;
 
@@ -110,7 +110,6 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 			{
 				ProcessBatch(batch);
 				batch.Clear();
-				PublishIfDue();
 				continue;
 			}
 
@@ -166,6 +165,7 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 				_writer.Commit();
 				_searchers.MaybeRefreshBlocking();
 				_hasUnpublishedCommit = true;
+				PublishIfDue();
 			}
 			catch (Exception exception)
 			{

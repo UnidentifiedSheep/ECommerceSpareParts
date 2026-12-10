@@ -2,6 +2,7 @@ using Lucene.Net.Analysis;
 using Lucene.Net.Analysis.TokenAttributes;
 using Lucene.Net.Documents;
 using Lucene.Net.Index;
+using Search.Index.Models;
 
 namespace Search.Index.Fields;
 
@@ -40,14 +41,17 @@ public sealed class TextIndexField<TEntity> : IndexField<TEntity, TextIndexField
 		return this;
 	}
 
-	public IReadOnlyList<string> Analyze(string text)
+	public IReadOnlyList<string> Analyze(string text) => Tokenize(text).Select(token => token.Term).ToArray();
+
+	public IReadOnlyList<AnalyzedToken> Tokenize(string text)
 	{
-		var tokens = new List<string>();
+		var tokens = new List<AnalyzedToken>();
 		using var stream = SearchAnalyzer.GetTokenStream(Name, text);
 		var term = stream.AddAttribute<ICharTermAttribute>();
+		var offset = stream.AddAttribute<IOffsetAttribute>();
 		stream.Reset();
 		while (stream.IncrementToken())
-			tokens.Add(term.ToString());
+			tokens.Add(new AnalyzedToken(term.ToString(), offset.StartOffset, offset.EndOffset));
 		stream.End();
 		return tokens;
 	}

@@ -8,6 +8,7 @@ using Lucene.Net.Search;
 using Lucene.Net.Util;
 using Search.Index.Analysis;
 using Search.Index.Fields;
+using Search.Index.Interfaces;
 using Search.Index.Selectors;
 
 namespace Search.Index;
@@ -16,8 +17,10 @@ public abstract class IndexSchema<TEntity> where TEntity : class
 {
 	private readonly List<IndexField<TEntity>> _fields = [];
 	private readonly HashSet<string> _names = [];
+	private readonly Dictionary<string, IndexField<TEntity>> _fieldsBySource = [];
 	private readonly Lazy<Analyzer> _analyzer;
 	private Func<TEntity, Term>? _idTerm;
+	private ISortableIndexField? _id;
 
 	protected IndexSchema() => _analyzer = new Lazy<Analyzer>(BuildAnalyzer);
 
@@ -25,11 +28,36 @@ public abstract class IndexSchema<TEntity> where TEntity : class
 
 	public abstract int Version { get; }
 
+	public string VersionedName => $"{IndexName}-v{Version}";
+
 	public Analyzer Analyzer => _analyzer.Value;
 
 	public IReadOnlyList<IndexField<TEntity>> Fields => _fields;
 
 	public Term IdTerm(TEntity entity) => (_idTerm ?? throw MissingId())(entity);
+
+	public SortField SortById(bool descending = false) => (_id ?? throw MissingId()).Sort(descending);
+
+	public SortField Sort(LambdaExpression keySelector, bool descending)
+	{
+		var parameter = keySelector.Parameters[0];
+		var body = SelectorPath.StripConversions(keySelector.Body);
+		if (body is MethodCallExpression
+			{
+				Method.Name: "get_Item",
+				Object: { } owner,
+				Arguments: [ConstantExpression { Value: { } key }]
+			} &&
+			SelectorPath.TryGetPath(owner, parameter) is { } keyedPath)
+			return FindBySource(keyedPath, keySelector) is IKeyedSortableIndexField keyed
+				? keyed.Sort(key, descending)
+				: throw NotSortable(keySelector);
+
+		return SelectorPath.TryGetPath(body, parameter) is { } path &&
+			FindBySource(path, keySelector) is ISortableIndexField sortable
+				? sortable.Sort(descending)
+				: throw NotSortable(keySelector);
+	}
 
 	public Document ToDocument(TEntity entity)
 	{
@@ -50,14 +78,14 @@ public abstract class IndexSchema<TEntity> where TEntity : class
 	}
 
 	protected IdIndexField<TEntity, int> MapId(Expression<Func<TEntity, int>> selector)
-		=> RegisterId(new IdIndexField<TEntity, int>(
+		=> RegisterId(selector, new IdIndexField<TEntity, int>(
 			selector.Compile(),
 			key => key.ToString(CultureInfo.InvariantCulture),
 			key => new NumericDocValuesField(IndexFieldNames.Id, key),
 			SortFieldType.INT32));
 
 	protected IdIndexField<TEntity, Guid> MapId(Expression<Func<TEntity, Guid>> selector)
-		=> RegisterId(new IdIndexField<TEntity, Guid>(
+		=> RegisterId(selector, new IdIndexField<TEntity, Guid>(
 			selector.Compile(),
 			key => key.ToString("D"),
 			key => new SortedDocValuesField(IndexFieldNames.Id, new BytesRef(key.ToString("D"))),
@@ -66,7 +94,7 @@ public abstract class IndexSchema<TEntity> where TEntity : class
 	protected KeywordIndexField<TEntity> MapKeyword(
 		Expression<Func<TEntity, string?>> selector,
 		string? name = null)
-		=> Register(new KeywordIndexField<TEntity>(
+		=> Register(selector, new KeywordIndexField<TEntity>(
 			name ?? SelectorPath.GetName(selector),
 			Single(SelectorCompiler.Compile<TEntity, string>(selector)),
 			isMultiValued: false));
@@ -74,7 +102,7 @@ public abstract class IndexSchema<TEntity> where TEntity : class
 	protected KeywordIndexField<TEntity> MapKeywords(
 		Expression<Func<TEntity, IEnumerable<string>>> selector,
 		string? name = null)
-		=> Register(new KeywordIndexField<TEntity>(
+		=> Register(selector, new KeywordIndexField<TEntity>(
 			name ?? SelectorPath.GetName(selector),
 			Many(selector),
 			isMultiValued: true));
@@ -84,7 +112,7 @@ public abstract class IndexSchema<TEntity> where TEntity : class
 		Analyzer? indexAnalyzer = null,
 		Analyzer? searchAnalyzer = null,
 		string? name = null)
-		=> Register(new TextIndexField<TEntity>(
+		=> Register(selector, new TextIndexField<TEntity>(
 			name ?? SelectorPath.GetName(selector),
 			Single(SelectorCompiler.Compile<TEntity, string>(selector)),
 			isMultiValued: false,
@@ -96,7 +124,7 @@ public abstract class IndexSchema<TEntity> where TEntity : class
 		Analyzer? indexAnalyzer = null,
 		Analyzer? searchAnalyzer = null,
 		string? name = null)
-		=> Register(new TextIndexField<TEntity>(
+		=> Register(selector, new TextIndexField<TEntity>(
 			name ?? SelectorPath.GetName(selector),
 			Many(selector),
 			isMultiValued: true,
@@ -141,48 +169,58 @@ public abstract class IndexSchema<TEntity> where TEntity : class
 		string? name = null) where TKey : notnull
 	{
 		var getter = items.Compile();
-		return Register(new KeyedIndexField<TEntity, TItem, TKey>(
+		return Register(items, new KeyedIndexField<TEntity, TItem, TKey>(
 			name ?? SelectorPath.GetName(items),
 			entity => getter(entity) ?? [],
 			key));
 	}
 
 	private Int32IndexField<TEntity> MapInt32Core(LambdaExpression selector, string? name)
-		=> Register(new Int32IndexField<TEntity>(
+		=> Register(selector, new Int32IndexField<TEntity>(
 			name ?? SelectorPath.GetName(selector),
 			SelectorCompiler.Compile<TEntity, int>(selector)));
 
 	private Int64IndexField<TEntity> MapInt64Core(LambdaExpression selector, string? name)
-		=> Register(new Int64IndexField<TEntity>(
+		=> Register(selector, new Int64IndexField<TEntity>(
 			name ?? SelectorPath.GetName(selector),
 			SelectorCompiler.Compile<TEntity, long>(selector)));
 
 	private DoubleIndexField<TEntity> MapDoubleCore(LambdaExpression selector, string? name)
-		=> Register(new DoubleIndexField<TEntity>(
+		=> Register(selector, new DoubleIndexField<TEntity>(
 			name ?? SelectorPath.GetName(selector),
 			SelectorCompiler.Compile<TEntity, double>(selector)));
 
 	private DateIndexField<TEntity> MapDateCore(LambdaExpression selector, string? name)
-		=> Register(new DateIndexField<TEntity>(
+		=> Register(selector, new DateIndexField<TEntity>(
 			name ?? SelectorPath.GetName(selector),
 			SelectorCompiler.Compile<TEntity, DateTime>(selector)));
 
-	private IdIndexField<TEntity, TKey> RegisterId<TKey>(IdIndexField<TEntity, TKey> field) where TKey : notnull
+	private IdIndexField<TEntity, TKey> RegisterId<TKey>(LambdaExpression selector, IdIndexField<TEntity, TKey> field)
+		where TKey : notnull
 	{
 		if (_idTerm is not null)
 			throw new InvalidOperationException($"Index schema '{GetType().Name}' already has an id field.");
 		_idTerm = field.TermOf;
-		return Register(field);
+		_id = field;
+		return Register(selector, field);
 	}
 
-	private TField Register<TField>(TField field) where TField : IndexField<TEntity>
+	private TField Register<TField>(LambdaExpression selector, TField field) where TField : IndexField<TEntity>
 	{
 		if (!_names.Add(field.Name))
 			throw new InvalidOperationException(
 				$"Index schema '{GetType().Name}' already has a field named '{field.Name}'.");
 		_fields.Add(field);
+		if (SelectorPath.TryGetName(selector) is { } source)
+			_fieldsBySource[source] = field;
 		return field;
 	}
+
+	private IndexField<TEntity>? FindBySource(string path, LambdaExpression keySelector)
+		=> _fieldsBySource.GetValueOrDefault(path) ?? throw NotSortable(keySelector);
+
+	private ArgumentException NotSortable(LambdaExpression keySelector)
+		=> new($"Sort selector '{keySelector}' does not match a sortable field of index '{IndexName}'.");
 
 	private Analyzer BuildAnalyzer()
 	{

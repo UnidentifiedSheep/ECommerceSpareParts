@@ -1,10 +1,11 @@
 using Lucene.Net.Documents;
 using Lucene.Net.Index;
 using Lucene.Net.Search;
+using Search.Index.Interfaces;
 
 namespace Search.Index.Fields;
 
-public sealed class IdIndexField<TEntity, TKey> : IndexField<TEntity> where TKey : notnull
+public sealed class IdIndexField<TEntity, TKey> : IndexField<TEntity>, ISortableIndexField where TKey : notnull
 {
 	private readonly Func<TEntity, TKey> _getter;
 	private readonly Func<TKey, string> _format;

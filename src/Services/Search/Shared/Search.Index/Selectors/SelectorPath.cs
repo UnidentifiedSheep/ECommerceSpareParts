@@ -5,24 +5,27 @@ namespace Search.Index.Selectors;
 internal static class SelectorPath
 {
 	public static string GetName(LambdaExpression selector)
+		=> TryGetName(selector) ?? throw new ArgumentException(
+			$"Selector '{selector}' is not a member chain, specify the field name explicitly.",
+			nameof(selector));
+
+	public static string? TryGetName(LambdaExpression selector)
+		=> TryGetPath(selector.Body, selector.Parameters[0]);
+
+	public static string? TryGetPath(Expression expression, ParameterExpression parameter)
 	{
 		var parts = new Stack<string>();
-		var current = StripConversions(selector.Body);
+		Expression? current = StripConversions(expression);
 		while (current is MemberExpression member)
 		{
 			parts.Push(ToCamelCase(member.Member.Name));
 			current = member.Expression is null ? null : StripConversions(member.Expression);
 		}
 
-		if (current != selector.Parameters[0] || parts.Count == 0)
-			throw new ArgumentException(
-				$"Selector '{selector}' is not a member chain, specify the field name explicitly.",
-				nameof(selector));
-
-		return string.Join('.', parts);
+		return current == parameter && parts.Count > 0 ? string.Join('.', parts) : null;
 	}
 
-	private static Expression StripConversions(Expression expression)
+	public static Expression StripConversions(Expression expression)
 	{
 		while (expression is UnaryExpression
 			{

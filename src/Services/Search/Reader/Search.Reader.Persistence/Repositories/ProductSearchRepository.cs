@@ -1,0 +1,42 @@
+using Lucene.Net.Search;
+using Search.Entities;
+using Search.Index.Schemas;
+using Search.Reader.Application.Interfaces;
+using Search.Reader.Application.Models.CatalogueSearch;
+using Search.Reader.Persistence.Highlighting;
+using Search.Reader.Persistence.Indexing;
+using Search.Reader.Persistence.Querying;
+
+namespace Search.Reader.Persistence.Repositories;
+
+internal sealed class ProductSearchRepository(ReplicaIndex<Product> index, ProductIndexSchema schema)
+	: IProductSearchRepository
+{
+	public Task<SearchResult<Product>> Search(CatalogueSearchCriteria criteria, CancellationToken cancellationToken = default)
+	{
+		var query = QueryParts.ApplyFilter(
+			CatalogueTextQuery.Build(criteria, schema.NormalizedSku, schema.Name),
+			ProductFilters.Build(schema, criteria));
+		return Task.FromResult(SearchPages.Execute(
+			index,
+			query,
+			schema.ToSort(criteria.SortBy),
+			criteria.Pagination,
+			Highlighter(criteria)));
+	}
+
+	private Func<Product, IReadOnlyDictionary<string, IReadOnlyCollection<string>>>? Highlighter(
+		CatalogueSearchCriteria criteria)
+	{
+		if (!criteria.IncludeHighlights || string.IsNullOrWhiteSpace(criteria.Query)) return null;
+		return product =>
+		{
+			var highlights = new Dictionary<string, IReadOnlyCollection<string>>();
+			if (CatalogueHighlighter.Sku(product.Sku, criteria.Query, criteria.SkuModes) is { } sku)
+				highlights["sku"] = [sku];
+			if (CatalogueHighlighter.Text(schema.Name, product.Name, criteria.Query, criteria.NameModes) is { } name)
+				highlights["name"] = [name];
+			return highlights;
+		};
+	}
+}

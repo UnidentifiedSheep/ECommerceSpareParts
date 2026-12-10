@@ -2,6 +2,10 @@
   "SearchWriter": {
     "IndexPath": "/app/data/indexes"
   },
+  "SearchReader": {
+    "IndexPath": "/app/data/indexes",
+    "WriterUrl": "http://search-writer:8080"
+  },
   "OpenSearch": {
     "Uri": "https://opensearch:9200",
     "Username": "admin",

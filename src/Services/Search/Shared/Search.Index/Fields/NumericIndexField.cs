@@ -1,10 +1,11 @@
 using Lucene.Net.Documents;
 using Lucene.Net.Search;
+using Search.Index.Interfaces;
 using Search.Index.Selectors;
 
 namespace Search.Index.Fields;
 
-public abstract class NumericIndexField<TEntity, TValue, TSelf> : IndexField<TEntity, TSelf>
+public abstract class NumericIndexField<TEntity, TValue, TSelf> : IndexField<TEntity, TSelf>, ISortableIndexField
 	where TValue : struct
 	where TSelf : NumericIndexField<TEntity, TValue, TSelf>
 {
@@ -34,6 +35,8 @@ public abstract class NumericIndexField<TEntity, TValue, TSelf> : IndexField<TEn
 		SetMissingValue(sort, missing ?? (descending ? MinValue : MaxValue));
 		return sort;
 	}
+
+	SortField ISortableIndexField.Sort(bool descending) => Sort(descending);
 
 	private protected abstract void SetMissingValue(SortField sort, TValue value);
 

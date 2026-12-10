@@ -4,10 +4,11 @@ using Lucene.Net.Index;
 using Lucene.Net.Search;
 using Lucene.Net.Util;
 using Search.Index.Analysis;
+using Search.Index.Interfaces;
 
 namespace Search.Index.Fields;
 
-public sealed class KeywordIndexField<TEntity> : IndexField<TEntity, KeywordIndexField<TEntity>>
+public sealed class KeywordIndexField<TEntity> : IndexField<TEntity, KeywordIndexField<TEntity>>, ISortableIndexField
 {
 	private readonly Func<TEntity, IEnumerable<string>> _values;
 	private readonly bool _isMultiValued;
