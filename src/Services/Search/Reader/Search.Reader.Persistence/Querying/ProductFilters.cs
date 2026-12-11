@@ -12,9 +12,7 @@ internal static class ProductFilters
 	public static BooleanQuery Build(ProductIndexSchema schema, CatalogueSearchCriteria criteria)
 	{
 		var filter = QueryParts.NewFilter();
-		filter.Add(
-			schema.ReadinessStatus.Range((int)ProductReadinessStatus.Partial, (int)ProductReadinessStatus.Deleted),
-			Occur.MUST_NOT);
+		filter.Add(NotReady(schema), Occur.MUST_NOT);
 		if (criteria.ProducerIds.Count > 0)
 			filter.Add(QueryParts.Any(criteria.ProducerIds.Select(schema.ProducerId.Equal)), Occur.MUST);
 		if (criteria.ProductGroupIds.Count > 0)
@@ -23,6 +21,14 @@ internal static class ProductFilters
 			AddProductCriteria(filter, schema, product);
 		return filter;
 	}
+
+	public static Query NotReady(ProductIndexSchema schema)
+		=> schema.ReadinessStatus.Range((int)ProductReadinessStatus.Partial, (int)ProductReadinessStatus.Deleted);
+
+	public static bool HasCriteria(CatalogueSearchCriteria criteria)
+		=> criteria.ProducerIds.Count > 0 ||
+			criteria.ProductGroupIds.Count > 0 ||
+			criteria.ProductCriteria is not null;
 
 	private static void AddProductCriteria(BooleanQuery filter, ProductIndexSchema schema, ProductSearchCriteria criteria)
 	{

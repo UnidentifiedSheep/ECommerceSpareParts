@@ -18,6 +18,13 @@ internal sealed class ProductSearchRepository(ReplicaIndex<Product> index, Produ
 		var query = QueryParts.ApplyFilter(
 			CatalogueTextQuery.Build(criteria, schema.NormalizedSku, schema.Name),
 			ProductFilters.Build(schema, criteria));
+		if (string.IsNullOrWhiteSpace(criteria.Query) && criteria.SortBy.Count == 0)
+			return Task.FromResult(SearchPages.ExecuteInIndexOrder(
+				index,
+				query,
+				criteria.Pagination,
+				searcher => Count(searcher, query, criteria)));
+
 		return Task.FromResult(SearchPages.Execute(
 			index,
 			query,
@@ -25,6 +32,11 @@ internal sealed class ProductSearchRepository(ReplicaIndex<Product> index, Produ
 			criteria.Pagination,
 			Highlighter(criteria)));
 	}
+
+	private long Count(IndexSearcher searcher, Query query, CatalogueSearchCriteria criteria)
+		=> ProductFilters.HasCriteria(criteria)
+			? SearchPages.Count(searcher, query)
+			: searcher.IndexReader.NumDocs - SearchPages.Count(searcher, ProductFilters.NotReady(schema));
 
 	private Func<Product, IReadOnlyDictionary<string, IReadOnlyCollection<string>>>? Highlighter(
 		CatalogueSearchCriteria criteria)

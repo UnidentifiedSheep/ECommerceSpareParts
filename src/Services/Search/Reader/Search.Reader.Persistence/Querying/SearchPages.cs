@@ -45,4 +45,38 @@ internal static class SearchPages
 		activity?.SetTag("search.total_hits", result.Total);
 		return result;
 	}
+
+	public static SearchResult<TEntity> ExecuteInIndexOrder<TEntity>(
+		ReplicaIndex<TEntity> index,
+		Query query,
+		Pagination pagination,
+		Func<IndexSearcher, long> count)
+		where TEntity : class
+	{
+		using var activity = index.Telemetry.ActivitySource.StartActivity("search.query");
+		activity?.SetTag("search.index", index.Schema.IndexName);
+		activity?.SetTag("search.index_order", true);
+		var result = index.Search(searcher =>
+		{
+			var total = count(searcher);
+			if (pagination.Size <= 0) return new SearchResult<TEntity>([], total);
+
+			var collector = new IndexOrderCollector(pagination.Page * pagination.Size, pagination.Size);
+			searcher.Search(query, collector);
+			var hits = collector.Docs
+				.Select(doc => new SearchHit<TEntity>(index.Load(searcher, doc), NoHighlights))
+				.ToArray();
+			return new SearchResult<TEntity>(hits, total);
+		});
+
+		activity?.SetTag("search.total_hits", result.Total);
+		return result;
+	}
+
+	public static long Count(IndexSearcher searcher, Query query)
+	{
+		var counter = new TotalHitCountCollector();
+		searcher.Search(query, counter);
+		return counter.TotalHits;
+	}
 }
