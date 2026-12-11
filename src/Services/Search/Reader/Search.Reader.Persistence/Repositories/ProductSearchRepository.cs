@@ -18,15 +18,16 @@ internal sealed class ProductSearchRepository(
 {
 	public Task<SearchResult<Product>> Search(CatalogueSearchCriteria criteria, CancellationToken cancellationToken = default)
 	{
+		var (filter, hasCriteria) = ProductFilters.Build(schema, criteria);
 		var query = QueryParts.ApplyFilter(
 			CatalogueTextQuery.Build(criteria, schema.NormalizedSku, schema.Name),
-			ProductFilters.Build(schema, criteria));
+			filter);
 		if (string.IsNullOrWhiteSpace(criteria.Query) && criteria.SortBy.Count == 0)
 			return Task.FromResult(SearchPages.ExecuteInIndexOrder(
 				index,
 				query,
 				criteria.Pagination,
-				searcher => Count(searcher, query, criteria)));
+				searcher => Count(searcher, query, hasCriteria)));
 
 		return Task.FromResult(SearchPages.Execute(
 			index,
@@ -38,8 +39,8 @@ internal sealed class ProductSearchRepository(
 			highlighter));
 	}
 
-	private long Count(IndexSearcher searcher, Query query, CatalogueSearchCriteria criteria)
-		=> ProductFilters.HasCriteria(criteria)
+	private long Count(IndexSearcher searcher, Query query, bool hasCriteria)
+		=> hasCriteria
 			? SearchPages.Count(searcher, query)
 			: searcher.IndexReader.NumDocs - SearchPages.Count(searcher, ProductFilters.NotReady(schema));
 }

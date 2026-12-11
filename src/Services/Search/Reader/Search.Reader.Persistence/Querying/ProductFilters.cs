@@ -9,26 +9,24 @@ namespace Search.Reader.Persistence.Querying;
 
 internal static class ProductFilters
 {
-	public static BooleanQuery Build(ProductIndexSchema schema, CatalogueSearchCriteria criteria)
+	public static (BooleanQuery Filter, bool HasCriteria) Build(
+		ProductIndexSchema schema,
+		CatalogueSearchCriteria criteria)
 	{
 		var filter = QueryParts.NewFilter();
 		filter.Add(NotReady(schema), Occur.MUST_NOT);
+		var baseClauses = filter.Clauses.Count;
 		if (criteria.ProducerIds.Count > 0)
 			filter.Add(QueryParts.Any(criteria.ProducerIds.Select(schema.ProducerId.Equal)), Occur.MUST);
 		if (criteria.ProductGroupIds.Count > 0)
 			filter.Add(QueryParts.Any(criteria.ProductGroupIds.Select(schema.ProductGroupId.Equal)), Occur.MUST);
 		if (criteria.ProductCriteria is { } product)
 			AddProductCriteria(filter, schema, product);
-		return filter;
+		return (filter, filter.Clauses.Count > baseClauses);
 	}
 
 	public static Query NotReady(ProductIndexSchema schema)
 		=> schema.ReadinessStatus.Range((int)ProductReadinessStatus.Partial, (int)ProductReadinessStatus.Deleted);
-
-	public static bool HasCriteria(CatalogueSearchCriteria criteria)
-		=> criteria.ProducerIds.Count > 0 ||
-			criteria.ProductGroupIds.Count > 0 ||
-			criteria.ProductCriteria is not null;
 
 	private static void AddProductCriteria(BooleanQuery filter, ProductIndexSchema schema, ProductSearchCriteria criteria)
 	{
