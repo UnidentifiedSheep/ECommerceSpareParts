@@ -3,6 +3,7 @@ using Application.Common.Extensions;
 using Application.Common.Validators;
 using FluentValidation;
 using Search.Abstractions;
+using Search.Reader.Application.Models.CatalogueSearch;
 using Search.Reader.Application.Validators.CatalogueSearch;
 using Search.Enums;
 
@@ -39,7 +40,7 @@ public sealed class SearchInCatalogueValidation : AbstractValidator<SearchInCata
 
 		RuleFor(x => x)
 			.Must(HasApplicableMode)
-			.WithLocalizableError(new CatalogueSearchFuzzyQueryMinLengthMessage().WithCount(4));
+			.WithLocalizableError(new CatalogueSearchFuzzyQueryMinLengthMessage().WithCount(SearchMatchRules.MinLength(SearchMatchType.Fuzzy)));
 
 		RuleFor(x => x.ProducerIds)
 			.Must(ids => ids.Count <= 100)
@@ -62,7 +63,7 @@ public sealed class SearchInCatalogueValidation : AbstractValidator<SearchInCata
 	private static bool HasApplicableMode(SearchInCatalogueQuery query)
 	{
 		var length = query.Query?.Trim().Length ?? 0;
-		if (length is 0 or >= 4)
+		if (length == 0 || length >= SearchMatchRules.MinLength(SearchMatchType.Fuzzy))
 			return true;
 
 		return query.SkuModes.Any(mode => mode != SearchMatchType.Fuzzy) ||

@@ -1,17 +1,11 @@
 using Lucene.Net.Search;
+using Search.Reader.Application.Models.CatalogueSearch;
 using Search.Index.Fields;
 
 namespace Search.Reader.Persistence.Querying;
 
 internal static class QueryParts
 {
-	public static int AutoFuzziness(int length) => length switch
-	{
-		<= 2 => 0,
-		<= 5 => 1,
-		_ => 2
-	};
-
 	public static TQuery Boost<TQuery>(this TQuery query, float boost) where TQuery : Query
 	{
 		query.Boost = boost;
@@ -35,7 +29,10 @@ internal static class QueryParts
 		if (tokens.Count == 0) return null;
 		var query = new BooleanQuery();
 		foreach (var token in tokens)
-			query.Add(new FuzzyQuery(field.Term(token), AutoFuzziness(token.Length), 1), Occur.MUST);
+			query.Add(new FuzzyQuery(
+					field.Term(token),
+					SearchMatchRules.MaxEdits(token.Length),
+					SearchMatchRules.FuzzyPrefixLength), Occur.MUST);
 		return query;
 	}
 

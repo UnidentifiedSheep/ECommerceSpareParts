@@ -114,6 +114,50 @@ public sealed class CatalogueTextSearchTests : IAsyncLifetime
 	}
 
 	[Theory]
+	[InlineData("w71275", new[] { SearchMatchType.Exact }, new SearchMatchType[0])]
+	[InlineData("W 712", new[] { SearchMatchType.StartsWith }, new SearchMatchType[0])]
+	[InlineData("1275", new[] { SearchMatchType.Contains }, new SearchMatchType[0])]
+	[InlineData("w71276", new[] { SearchMatchType.Fuzzy }, new SearchMatchType[0])]
+	[InlineData("air filter element", new SearchMatchType[0], new[] { SearchMatchType.Exact })]
+	[InlineData("air filter", new SearchMatchType[0], new[] { SearchMatchType.StartsWith })]
+	[InlineData("гофра 121", new SearchMatchType[0], new[] { SearchMatchType.Contains })]
+	[InlineData("лушит", new SearchMatchType[0], new[] { SearchMatchType.Contains })]
+	[InlineData("EKO*01?213", new SearchMatchType[0], new[] { SearchMatchType.Contains })]
+	[InlineData("air fiter", new SearchMatchType[0], new[] { SearchMatchType.Fuzzy })]
+	[InlineData("bosch", new[] { SearchMatchType.Exact, SearchMatchType.StartsWith, SearchMatchType.Contains }, new[] { SearchMatchType.Exact, SearchMatchType.StartsWith, SearchMatchType.Fuzzy })]
+	[InlineData("ab12", new[] { SearchMatchType.Exact, SearchMatchType.StartsWith, SearchMatchType.Contains }, new[] { SearchMatchType.Exact, SearchMatchType.StartsWith, SearchMatchType.Fuzzy })]
+	public async Task EveryFoundProduct_IsHighlighted(
+		string query,
+		SearchMatchType[] skuModes,
+		SearchMatchType[] nameModes)
+	{
+		var result = await _indexes.Products.Search(
+			Criteria(query, skuModes, nameModes) with { IncludeHighlights = true },
+			Token);
+
+		result.Hits.Should().NotBeEmpty();
+		result.Hits.Should().AllSatisfy(hit => hit.Highlights.Should().NotBeEmpty());
+	}
+
+	[Theory]
+	[InlineData("гофра 121", new SearchMatchType[0], new[] { SearchMatchType.Contains })]
+	[InlineData("exh", new[] { SearchMatchType.Exact }, new SearchMatchType[0])]
+	[InlineData("компенсатор", new SearchMatchType[0], new[] { SearchMatchType.StartsWith })]
+	[InlineData("глушитля", new SearchMatchType[0], new[] { SearchMatchType.Fuzzy })]
+	public async Task EveryFoundCandidate_IsHighlighted(
+		string query,
+		SearchMatchType[] skuModes,
+		SearchMatchType[] nameModes)
+	{
+		var result = await _indexes.Candidates.Search(
+			Criteria(query, skuModes, nameModes) with { IncludeHighlights = true },
+			Token);
+
+		result.Hits.Should().NotBeEmpty();
+		result.Hits.Should().AllSatisfy(hit => hit.Highlights.Should().NotBeEmpty());
+	}
+
+	[Theory]
 	[InlineData("гофра 121", true)]
 	[InlineData("гофра 122", false)]
 	public async Task CandidateNameContains_RequiresAllTermsInOneName(string query, bool matches)

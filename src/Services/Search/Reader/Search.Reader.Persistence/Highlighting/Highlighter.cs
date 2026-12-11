@@ -3,6 +3,7 @@ using Extensions;
 using Lucene.Net.Analysis;
 using Lucene.Net.Analysis.TokenAttributes;
 using Search.Enums;
+using Search.Reader.Application.Models.CatalogueSearch;
 using Search.Reader.Persistence.Interfaces;
 using Search.Reader.Persistence.Models.Highlighting;
 
@@ -40,13 +41,13 @@ internal sealed class Highlighter : IHighlighter
 			if (length == 0) return null;
 			var key = normalized[..length];
 			var modes = query.KeywordModes;
-			if (modes.Contains(SearchMatchType.Exact) && key.SequenceEqual(text))
+			if (modes.Allows(SearchMatchType.Exact, text.Length) && key.SequenceEqual(text))
 				ranges.Add(0, length);
-			else if (text.Length >= 2 && modes.Contains(SearchMatchType.StartsWith) && key.StartsWith(text))
+			else if (modes.Allows(SearchMatchType.StartsWith, text.Length) && key.StartsWith(text))
 				ranges.Add(0, text.Length);
-			else if (text.Length >= 2 && modes.Contains(SearchMatchType.Contains))
+			else if (modes.Allows(SearchMatchType.Contains, text.Length))
 				AddOccurrences(ref ranges, key, text, StringComparison.Ordinal);
-			else if (text.Length >= 4 && modes.Contains(SearchMatchType.Fuzzy) && FuzzyMatcher.IsMatch(key, text))
+			else if (modes.Allows(SearchMatchType.Fuzzy, text.Length) && FuzzyMatcher.IsMatch(key, text))
 				ranges.Add(0, length);
 
 			if (ranges.Count == 0) return null;
@@ -80,17 +81,17 @@ internal sealed class Highlighter : IHighlighter
 		try
 		{
 			var span = value.AsSpan();
-			if (modes.Contains(SearchMatchType.Exact) && span.Equals(text, StringComparison.OrdinalIgnoreCase))
+			if (modes.Allows(SearchMatchType.Exact, text.Length) && span.Equals(text, StringComparison.OrdinalIgnoreCase))
 				ranges.Add(0, value.Length);
-			else if (text.Length >= 2 && modes.Contains(SearchMatchType.StartsWith) &&
+			else if (modes.Allows(SearchMatchType.StartsWith, text.Length) &&
 				span.StartsWith(text, StringComparison.OrdinalIgnoreCase))
 				ranges.Add(0, text.Length);
 
-			var contains = text.Length >= 2 && modes.Contains(SearchMatchType.Contains);
+			var contains = modes.Allows(SearchMatchType.Contains, text.Length);
 			if (contains)
 				AddOccurrences(ref ranges, span, text, StringComparison.OrdinalIgnoreCase);
 
-			var fuzzy = text.Length >= 4 && modes.Contains(SearchMatchType.Fuzzy);
+			var fuzzy = modes.Allows(SearchMatchType.Fuzzy, text.Length);
 			if ((contains || fuzzy) && query.Tokens.Count > 0)
 				AddTokenMatches(ref ranges, query.Analyzer, value, query.Tokens, contains, fuzzy);
 

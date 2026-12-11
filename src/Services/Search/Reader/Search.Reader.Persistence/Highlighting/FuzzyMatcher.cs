@@ -1,5 +1,5 @@
 using System.Buffers;
-using Search.Reader.Persistence.Querying;
+using Search.Reader.Application.Models.CatalogueSearch;
 
 namespace Search.Reader.Persistence.Highlighting;
 
@@ -9,8 +9,10 @@ internal static class FuzzyMatcher
 
 	public static bool IsMatch(ReadOnlySpan<char> value, ReadOnlySpan<char> term)
 	{
-		if (value.IsEmpty || term.IsEmpty || value[0] != term[0]) return false;
-		var maxEdits = QueryParts.AutoFuzziness(term.Length);
+		var prefix = SearchMatchRules.FuzzyPrefixLength;
+		if (value.IsEmpty || term.IsEmpty || value.Length < prefix || term.Length < prefix) return false;
+		if (!value[..prefix].SequenceEqual(term[..prefix])) return false;
+		var maxEdits = SearchMatchRules.MaxEdits(term.Length);
 		if (Math.Abs(value.Length - term.Length) > maxEdits) return false;
 		return maxEdits == 0 ? value.SequenceEqual(term) : IsWithinDistance(value, term, maxEdits);
 	}
