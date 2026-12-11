@@ -12,7 +12,9 @@ internal static class ProductFilters
 	public static BooleanQuery Build(ProductIndexSchema schema, CatalogueSearchCriteria criteria)
 	{
 		var filter = QueryParts.NewFilter();
-		filter.Add(schema.ReadinessStatus.Equal((int)ProductReadinessStatus.Ready), Occur.MUST);
+		filter.Add(
+			schema.ReadinessStatus.Range((int)ProductReadinessStatus.Partial, (int)ProductReadinessStatus.Deleted),
+			Occur.MUST_NOT);
 		if (criteria.ProducerIds.Count > 0)
 			filter.Add(QueryParts.Any(criteria.ProducerIds.Select(schema.ProducerId.Equal)), Occur.MUST);
 		if (criteria.ProductGroupIds.Count > 0)
