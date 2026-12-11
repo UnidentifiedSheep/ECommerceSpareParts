@@ -6,14 +6,16 @@ using Search.Reader.Application.Interfaces;
 using Search.Reader.Application.Models.CatalogueSearch;
 using Search.Reader.Persistence.Highlighting;
 using Search.Reader.Persistence.Indexing;
-using Search.Reader.Persistence.Models.Highlighting;
+using Search.Reader.Persistence.Interfaces;
+using Search.Reader.Persistence.Models.Searching;
 using Search.Reader.Persistence.Querying;
 
 namespace Search.Reader.Persistence.Repositories;
 
 internal sealed class CatalogueCandidateSearchRepository(
 	ReplicaIndex<CatalogueCandidate> index,
-	CatalogueCandidateIndexSchema schema) : ICatalogueCandidateSearchRepository
+	CatalogueCandidateIndexSchema schema,
+	IEntityHighlighter<CatalogueCandidate> highlighter) : ICatalogueCandidateSearchRepository
 {
 	public Task<SearchResult<CatalogueCandidate>> Search(
 		CatalogueSearchCriteria criteria,
@@ -32,29 +34,11 @@ internal sealed class CatalogueCandidateSearchRepository(
 			filter);
 		return Task.FromResult(SearchPages.Execute(
 			index,
-			query,
-			schema.ToSort(criteria.SortBy),
-			criteria.Pagination,
-			Highlighter(criteria)));
-	}
-
-	private Func<CatalogueCandidate, IReadOnlyDictionary<string, IReadOnlyCollection<string>>>? Highlighter(
-		CatalogueSearchCriteria criteria)
-	{
-		if (!criteria.IncludeHighlights || string.IsNullOrWhiteSpace(criteria.Query)) return null;
-		var query = HighlightQuery.Create(criteria.Query, criteria.SkuModes, criteria.NameModes, schema.Names);
-		return candidate =>
-		{
-			var highlights = new Dictionary<string, IReadOnlyCollection<string>>();
-			if (CatalogueHighlighter.Sku(candidate.Sku, query) is { } sku)
-				highlights["sku"] = [sku];
-			var names = candidate.Names
-				.Select(name => CatalogueHighlighter.Text(schema.Names, name, query))
-				.OfType<string>()
-				.ToArray();
-			if (names.Length > 0)
-				highlights["names"] = names;
-			return highlights;
-		};
+			new SearchRequest(
+				query,
+				schema.ToSort(criteria.SortBy),
+				criteria.Pagination,
+				CatalogueHighlightQuery.From(criteria)),
+			highlighter));
 	}
 }

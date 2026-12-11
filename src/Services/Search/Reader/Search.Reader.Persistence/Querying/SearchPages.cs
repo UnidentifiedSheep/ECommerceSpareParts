@@ -2,6 +2,8 @@ using Application.Common.Models;
 using Lucene.Net.Search;
 using Search.Reader.Application.Models.CatalogueSearch;
 using Search.Reader.Persistence.Indexing;
+using Search.Reader.Persistence.Interfaces;
+using Search.Reader.Persistence.Models.Searching;
 
 namespace Search.Reader.Persistence.Querying;
 
@@ -12,12 +14,11 @@ internal static class SearchPages
 
 	public static SearchResult<TEntity> Execute<TEntity>(
 		ReplicaIndex<TEntity> index,
-		Query query,
-		Sort sort,
-		Pagination pagination,
-		Func<TEntity, IReadOnlyDictionary<string, IReadOnlyCollection<string>>>? highlight)
+		SearchRequest request,
+		IEntityHighlighter<TEntity>? highlighter = null)
 		where TEntity : class
 	{
+		var (query, sort, pagination, highlight) = request;
 		using var activity = index.Telemetry.ActivitySource.StartActivity("search.query");
 		activity?.SetTag("search.index", index.Schema.IndexName);
 		var result = index.Search(searcher =>
@@ -36,7 +37,11 @@ internal static class SearchPages
 				.Select(hit =>
 				{
 					var entity = index.Load(searcher, hit.Doc);
-					return new SearchHit<TEntity>(entity, highlight?.Invoke(entity) ?? NoHighlights);
+					return new SearchHit<TEntity>(
+						entity,
+						highlight is not null && highlighter is not null
+							? highlighter.Highlight(entity, highlight)
+							: NoHighlights);
 				})
 				.ToArray();
 			return new SearchResult<TEntity>(hits, docs.TotalHits);

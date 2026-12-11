@@ -4,6 +4,7 @@ using Search.Entities;
 using Search.Index.Schemas;
 using Search.Reader.Application.Interfaces;
 using Search.Reader.Persistence.Indexing;
+using Search.Reader.Persistence.Models.Searching;
 using Search.Reader.Persistence.Querying;
 
 namespace Search.Reader.Persistence.Repositories;
@@ -27,10 +28,7 @@ internal sealed class ProducerSearchRepository(ReplicaIndex<Producer> index, Pro
 
 		var result = SearchPages.Execute(
 			index,
-			search,
-			new Sort(SortField.FIELD_SCORE, schema.SortById()),
-			pagination,
-			null);
+			new SearchRequest(search, new Sort(SortField.FIELD_SCORE, schema.SortById()), pagination));
 		return Task.FromResult<IReadOnlyCollection<Producer>>(result.Hits.Select(hit => hit.Document).ToArray());
 	}
 }
