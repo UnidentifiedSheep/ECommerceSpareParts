@@ -1,7 +1,7 @@
 using Lucene.Net.Index;
 using Lucene.Net.Search;
 
-namespace Search.Reader.Persistence.Querying;
+namespace Search.Reader.Persistence.Execution;
 
 internal sealed class IndexOrderCollector(int skip, int take) : ICollector
 {

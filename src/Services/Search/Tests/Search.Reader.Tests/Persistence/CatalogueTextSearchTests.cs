@@ -47,8 +47,8 @@ public sealed class CatalogueTextSearchTests : IAsyncLifetime
 	[InlineData("ab12")]
 	[InlineData("AB-12345")]
 	[InlineData("12345")]
-	public async Task DefaultModes_FindProductBySkuOrNameAndHideDeleted(string query)
-		=> (await Find(query, CatalogueSearchDefaults.SkuModes, CatalogueSearchDefaults.NameModes))
+	public void DefaultModes_FindProductBySkuOrNameAndHideDeleted(string query)
+		=> (Find(query, CatalogueSearchDefaults.SkuModes, CatalogueSearchDefaults.NameModes))
 			.Should()
 			.Equal(126);
 
@@ -60,47 +60,47 @@ public sealed class CatalogueTextSearchTests : IAsyncLifetime
 	[InlineData("глушителя D:121")]
 	[InlineData("81152100033 / Dinex 94120")]
 	[InlineData("лушит")]
-	public async Task NameContains_FindsSeparatedTermsAndContiguousSubstrings(string query)
-		=> (await Find(query, [], [SearchMatchType.Contains])).Should().Equal(123);
+	public void NameContains_FindsSeparatedTermsAndContiguousSubstrings(string query)
+		=> (Find(query, [], [SearchMatchType.Contains])).Should().Equal(123);
 
 	[Theory]
 	[InlineData("гофра 122")]
 	[InlineData("шланг 121")]
-	public async Task NameContains_RequiresEveryTerm(string query)
-		=> (await Find(query, [], [SearchMatchType.Contains])).Should().BeEmpty();
+	public void NameContains_RequiresEveryTerm(string query)
+		=> (Find(query, [], [SearchMatchType.Contains])).Should().BeEmpty();
 
 	[Fact]
-	public async Task NameStartsWith_UsesTheWholeValuePrefix()
+	public void NameStartsWith_UsesTheWholeValuePrefix()
 	{
-		(await Find("air filter", [], [SearchMatchType.StartsWith])).Should().Equal(127);
-		(await Find("filter", [], [SearchMatchType.StartsWith])).Should().BeEmpty();
+		(Find("air filter", [], [SearchMatchType.StartsWith])).Should().Equal(127);
+		(Find("filter", [], [SearchMatchType.StartsWith])).Should().BeEmpty();
 	}
 
 	[Fact]
-	public async Task NameContains_TreatsWildcardCharactersLiterally()
-		=> (await Find("EKO*01?213", [], [SearchMatchType.Contains])).Should().Equal(128);
+	public void NameContains_TreatsWildcardCharactersLiterally()
+		=> (Find("EKO*01?213", [], [SearchMatchType.Contains])).Should().Equal(128);
 
 	[Fact]
-	public async Task NameFuzzy_ToleratesTyposButRequiresEveryToken()
+	public void NameFuzzy_ToleratesTyposButRequiresEveryToken()
 	{
-		(await Find("air fiter", [], [SearchMatchType.Fuzzy])).Should().Equal(127);
-		(await Find("air fiter zzzzzz", [], [SearchMatchType.Fuzzy])).Should().BeEmpty();
+		(Find("air fiter", [], [SearchMatchType.Fuzzy])).Should().Equal(127);
+		(Find("air fiter zzzzzz", [], [SearchMatchType.Fuzzy])).Should().BeEmpty();
 	}
 
 	[Fact]
-	public async Task SkuModes_MatchExactPrefixContainsAndFuzzy()
+	public void SkuModes_MatchExactPrefixContainsAndFuzzy()
 	{
-		(await Find("w71275", [SearchMatchType.Exact], [])).Should().Equal(127);
-		(await Find("w712", [SearchMatchType.Exact], [])).Should().BeEmpty();
-		(await Find("W 712", [SearchMatchType.StartsWith], [])).Should().Equal(127);
-		(await Find("1275", [SearchMatchType.StartsWith], [])).Should().BeEmpty();
-		(await Find("1275", [SearchMatchType.Contains], [])).Should().Equal(127);
-		(await Find("w71276", [SearchMatchType.Fuzzy], [])).Should().Equal(127);
+		(Find("w71275", [SearchMatchType.Exact], [])).Should().Equal(127);
+		(Find("w712", [SearchMatchType.Exact], [])).Should().BeEmpty();
+		(Find("W 712", [SearchMatchType.StartsWith], [])).Should().Equal(127);
+		(Find("1275", [SearchMatchType.StartsWith], [])).Should().BeEmpty();
+		(Find("1275", [SearchMatchType.Contains], [])).Should().Equal(127);
+		(Find("w71276", [SearchMatchType.Fuzzy], [])).Should().Equal(127);
 	}
 
 	[Fact]
-	public async Task ShortQueryWithOnlyFuzzyModes_MatchesNothing()
-		=> (await Find("ab1", [SearchMatchType.Fuzzy], [SearchMatchType.Fuzzy])).Should().BeEmpty();
+	public void ShortQueryWithOnlyFuzzyModes_MatchesNothing()
+		=> (Find("ab1", [SearchMatchType.Fuzzy], [SearchMatchType.Fuzzy])).Should().BeEmpty();
 
 	[Fact]
 	public async Task ExactSkuMatch_RanksAboveNameMatches()
@@ -108,7 +108,7 @@ public sealed class CatalogueTextSearchTests : IAsyncLifetime
 		await _indexes.ProductWriter.ApplyUpdates([Core(130, "BOSCH", "Clamp")], Token);
 		_indexes.Sync();
 
-		(await Find("bosch", CatalogueSearchDefaults.SkuModes, CatalogueSearchDefaults.NameModes, sorted: false))
+		(Find("bosch", CatalogueSearchDefaults.SkuModes, CatalogueSearchDefaults.NameModes, sorted: false))
 			.Should()
 			.Equal(130, 126);
 	}
@@ -126,17 +126,15 @@ public sealed class CatalogueTextSearchTests : IAsyncLifetime
 	[InlineData("air fiter", new SearchMatchType[0], new[] { SearchMatchType.Fuzzy })]
 	[InlineData("bosch", new[] { SearchMatchType.Exact, SearchMatchType.StartsWith, SearchMatchType.Contains }, new[] { SearchMatchType.Exact, SearchMatchType.StartsWith, SearchMatchType.Fuzzy })]
 	[InlineData("ab12", new[] { SearchMatchType.Exact, SearchMatchType.StartsWith, SearchMatchType.Contains }, new[] { SearchMatchType.Exact, SearchMatchType.StartsWith, SearchMatchType.Fuzzy })]
-	public async Task EveryFoundProduct_IsHighlighted(
+	public void EveryFoundProduct_IsHighlighted(
 		string query,
 		SearchMatchType[] skuModes,
 		SearchMatchType[] nameModes)
 	{
-		var result = await _indexes.Products.Search(
-			Criteria(query, skuModes, nameModes) with { IncludeHighlights = true },
-			Token);
+		var result = _indexes.Products.Search(ProductCriteria(query, skuModes, nameModes, includeHighlights: true));
 
 		result.Hits.Should().NotBeEmpty();
-		result.Hits.Should().AllSatisfy(hit => hit.Highlights.Should().NotBeEmpty());
+		result.Hits.Should().AllSatisfy(hit => hit.Highlights.Should().NotBeNullOrEmpty());
 	}
 
 	[Theory]
@@ -144,25 +142,23 @@ public sealed class CatalogueTextSearchTests : IAsyncLifetime
 	[InlineData("exh", new[] { SearchMatchType.Exact }, new SearchMatchType[0])]
 	[InlineData("компенсатор", new SearchMatchType[0], new[] { SearchMatchType.StartsWith })]
 	[InlineData("глушитля", new SearchMatchType[0], new[] { SearchMatchType.Fuzzy })]
-	public async Task EveryFoundCandidate_IsHighlighted(
+	public void EveryFoundCandidate_IsHighlighted(
 		string query,
 		SearchMatchType[] skuModes,
 		SearchMatchType[] nameModes)
 	{
-		var result = await _indexes.Candidates.Search(
-			Criteria(query, skuModes, nameModes) with { IncludeHighlights = true },
-			Token);
+		var result = _indexes.Candidates.Search(CandidateCriteria(query, skuModes, nameModes, includeHighlights: true));
 
 		result.Hits.Should().NotBeEmpty();
-		result.Hits.Should().AllSatisfy(hit => hit.Highlights.Should().NotBeEmpty());
+		result.Hits.Should().AllSatisfy(hit => hit.Highlights.Should().NotBeNullOrEmpty());
 	}
 
 	[Theory]
 	[InlineData("гофра 121", true)]
 	[InlineData("гофра 122", false)]
-	public async Task CandidateNameContains_RequiresAllTermsInOneName(string query, bool matches)
+	public void CandidateNameContains_RequiresAllTermsInOneName(string query, bool matches)
 	{
-		var result = await _indexes.Candidates.Search(Criteria(query, [], [SearchMatchType.Contains]), Token);
+		var result = _indexes.Candidates.Search(CandidateCriteria(query, [], [SearchMatchType.Contains]));
 
 		if (matches)
 			result.Hits.Should().ContainSingle().Which.Document.Id.Should().Be(Guid.Parse("00000000-0000-0000-0000-000000000001"));
@@ -170,28 +166,47 @@ public sealed class CatalogueTextSearchTests : IAsyncLifetime
 			result.Hits.Should().BeEmpty();
 	}
 
-	private async Task<int[]> Find(
+	private int[] Find(
 		string query,
 		IEnumerable<SearchMatchType> skuModes,
 		IEnumerable<SearchMatchType> nameModes,
 		bool sorted = true)
 	{
-		var result = await _indexes.Products.Search(Criteria(query, skuModes, nameModes), Token);
+		var result = _indexes.Products.Search(ProductCriteria(query, skuModes, nameModes));
 		var ids = result.Hits.Select(hit => hit.Document.Id);
 		return (sorted ? ids.Order() : ids).ToArray();
 	}
 
-	private static CatalogueSearchCriteria Criteria(
+	private static ProductSearchCriteria ProductCriteria(
 		string query,
 		IEnumerable<SearchMatchType> skuModes,
-		IEnumerable<SearchMatchType> nameModes)
+		IEnumerable<SearchMatchType> nameModes,
+		bool includeHighlights = false)
+		=> new() { Text = Text(query, skuModes, nameModes, includeHighlights), Pagination = new Pagination(0, 20) };
+
+	private static CatalogueCandidateSearchCriteria CandidateCriteria(
+		string query,
+		IEnumerable<SearchMatchType> skuModes,
+		IEnumerable<SearchMatchType> nameModes,
+		bool includeHighlights = false)
+		=> new()
+		{
+			Text = Text(query, skuModes, nameModes, includeHighlights),
+			MappingStatus = CandidateMappingStatus.All,
+			Pagination = new Pagination(0, 20)
+		};
+
+	private static CatalogueTextCriteria Text(
+		string query,
+		IEnumerable<SearchMatchType> skuModes,
+		IEnumerable<SearchMatchType> nameModes,
+		bool includeHighlights)
 		=> new()
 		{
 			Query = query,
 			SkuModes = skuModes.ToHashSet(),
 			NameModes = nameModes.ToHashSet(),
-			CandidateMappingStatus = CandidateMappingStatus.All,
-			Pagination = new Pagination(0, 20)
+			IncludeHighlights = includeHighlights
 		};
 
 	private static ProductCoreUpdate Core(int id, string sku, string name)

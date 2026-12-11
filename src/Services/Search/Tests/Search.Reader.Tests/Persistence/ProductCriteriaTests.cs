@@ -65,7 +65,7 @@ public sealed class ProductCriteriaTests : IAsyncLifetime
 
 	[Fact]
 	public async Task Characteristics_UseAndAcrossIdsAndOrWithinValuesWithoutMatchingAnotherCharacteristic()
-		=> (await Find(new ProductSearchCriteria
+		=> (await Find(new ProductAttributeCriteria
 			{
 				Characteristics =
 				[
@@ -149,7 +149,7 @@ public sealed class ProductCriteriaTests : IAsyncLifetime
 	[Fact]
 	public async Task MeasurementRanges_NormalizeUnitsAndPreserveExactBoundaries()
 	{
-		(await Find(new ProductSearchCriteria
+		(await Find(new ProductAttributeCriteria
 			{
 				Weight = new WeightSearchCriteria
 				{
@@ -167,7 +167,7 @@ public sealed class ProductCriteriaTests : IAsyncLifetime
 			}))
 			.Should()
 			.Equal(101);
-		(await Find(new ProductSearchCriteria
+		(await Find(new ProductAttributeCriteria
 			{
 				Weight = new WeightSearchCriteria
 				{
@@ -187,13 +187,13 @@ public sealed class ProductCriteriaTests : IAsyncLifetime
 	[Fact]
 	public async Task MissingMeasurements_DoNotMatchARange()
 	{
-		(await Find(new ProductSearchCriteria
+		(await Find(new ProductAttributeCriteria
 			{
 				Weight = new WeightSearchCriteria { Range = new RangeCriteria<decimal> { Gte = 0 } }
 			}))
 			.Should()
 			.Equal(101, 102);
-		(await Find(new ProductSearchCriteria
+		(await Find(new ProductAttributeCriteria
 			{
 				Dimensions = new DimensionsSearchCriteria { Length = new RangeCriteria<decimal> { Gt = 0 } }
 			}))
@@ -213,7 +213,7 @@ public sealed class ProductCriteriaTests : IAsyncLifetime
 
 	[Fact]
 	public async Task VeryLargeMeasurementBound_DoesNotOverflowDuringNormalization()
-		=> (await Find(new ProductSearchCriteria
+		=> (await Find(new ProductAttributeCriteria
 			{
 				Weight = new WeightSearchCriteria
 				{
@@ -255,7 +255,7 @@ public sealed class ProductCriteriaTests : IAsyncLifetime
 		var result = await _indexes.CatalogueHandler.Handle(
 			Query(
 				null,
-				new ProductSearchCriteria
+				new ProductAttributeCriteria
 				{
 					Weight = new WeightSearchCriteria { Range = new RangeCriteria<decimal> { Gt = 1000 } }
 				}) with
@@ -268,13 +268,13 @@ public sealed class ProductCriteriaTests : IAsyncLifetime
 		result.SearchInCatalogueCandidates.Total.Should().Be(1);
 	}
 
-	private async Task<int[]> Find(ProductSearchCriteria criteria, string? query = null)
+	private async Task<int[]> Find(ProductAttributeCriteria criteria, string? query = null)
 	{
 		var result = await _indexes.CatalogueHandler.Handle(Query(query, criteria), Token);
 		return result.Products.Items.Select(product => product.Id).Order().ToArray();
 	}
 
-	private static SearchInCatalogueQuery Query(string? query, ProductSearchCriteria? criteria)
+	private static SearchInCatalogueQuery Query(string? query, ProductAttributeCriteria? criteria)
 		=> new(
 			query,
 			new HashSet<SearchTarget> { SearchTarget.Products },
@@ -288,6 +288,6 @@ public sealed class ProductCriteriaTests : IAsyncLifetime
 			[],
 			ProductCriteria: criteria);
 
-	private static ProductSearchCriteria Characteristic(CharacteristicSearchCriteria criteria)
+	private static ProductAttributeCriteria Characteristic(CharacteristicSearchCriteria criteria)
 		=> new() { Characteristics = [criteria] };
 }

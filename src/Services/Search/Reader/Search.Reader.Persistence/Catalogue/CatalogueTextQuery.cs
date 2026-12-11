@@ -4,15 +4,16 @@ using Lucene.Net.Search;
 using Search.Enums;
 using Search.Index.Fields;
 using Search.Reader.Application.Models.CatalogueSearch;
+using Search.Reader.Persistence.Querying;
 
-namespace Search.Reader.Persistence.Querying;
+namespace Search.Reader.Persistence.Catalogue;
 
 internal static class CatalogueTextQuery
 {
 	private const float TieBreaker = 0.1f;
 
 	public static Query Build<TEntity>(
-		CatalogueSearchCriteria criteria,
+		CatalogueTextCriteria criteria,
 		KeywordIndexField<TEntity> sku,
 		TextIndexField<TEntity> name)
 	{
@@ -37,9 +38,9 @@ internal static class CatalogueTextQuery
 		if (modes.Allows(SearchMatchType.Exact, text.Length))
 			queries.Add(new TermQuery(field.Term(text)).Boost(100));
 		if (modes.Allows(SearchMatchType.StartsWith, text.Length))
-			queries.Add(QueryParts.Match(field.Prefix, text, Occur.SHOULD)?.Boost(50));
+			queries.Add(TextMatch.Any(field.Prefix, text)?.Boost(50));
 		if (modes.Allows(SearchMatchType.Contains, text.Length))
-			queries.Add(QueryParts.Match(field.Contains, text, Occur.SHOULD)?.Boost(20));
+			queries.Add(TextMatch.Any(field.Contains, text)?.Boost(20));
 		if (modes.Allows(SearchMatchType.Fuzzy, text.Length))
 			queries.Add(new FuzzyQuery(
 					field.Term(text),
@@ -63,11 +64,11 @@ internal static class CatalogueTextQuery
 		if (modes.Allows(SearchMatchType.Contains, text.Length))
 		{
 			queries.Add(new WildcardQuery(new Term(keyword.Name, $"*{EscapeWildcard(keyword.Normalize(text))}*")).Boost(8));
-			queries.Add(QueryParts.Match(field, text, Occur.MUST)?.Boost(6));
+			queries.Add(TextMatch.All(field, text)?.Boost(6));
 		}
 
 		if (modes.Allows(SearchMatchType.Fuzzy, text.Length))
-			queries.Add(QueryParts.FuzzyMatch(field, text)?.Boost(2));
+			queries.Add(TextMatch.Fuzzy(field, text)?.Boost(2));
 		return DisMax(queries);
 	}
 

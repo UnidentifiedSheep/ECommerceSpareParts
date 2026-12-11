@@ -50,7 +50,7 @@ public sealed class SearchInCatalogueValidation : AbstractValidator<SearchInCata
 			.WithLocalizableError(new CatalogueSearchProductGroupCountMaxMessage().WithCount(100));
 
 		RuleFor(x => x.ProductCriteria!)
-			.SetValidator(new ProductSearchCriteriaValidator())
+			.SetValidator(new ProductAttributeCriteriaValidator())
 			.When(x => x.ProductCriteria is not null);
 
 		RuleFor(x => x)

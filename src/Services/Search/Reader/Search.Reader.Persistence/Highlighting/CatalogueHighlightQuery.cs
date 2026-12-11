@@ -6,7 +6,7 @@ namespace Search.Reader.Persistence.Highlighting;
 
 internal static class CatalogueHighlightQuery
 {
-	public static HighlightQuery? From(CatalogueSearchCriteria criteria)
+	public static HighlightQuery? From(CatalogueTextCriteria criteria)
 		=> criteria.IncludeHighlights && !string.IsNullOrWhiteSpace(criteria.Query)
 			? HighlightQuery.Create(criteria.Query, criteria.SkuModes, criteria.NameModes, CatalogueAnalyzers.Search)
 			: null;

@@ -33,81 +33,78 @@ public sealed class SortingAndHighlightTests : IAsyncLifetime
 	public ValueTask DisposeAsync() => _indexes.DisposeAsync();
 
 	[Fact]
-	public async Task Stock_SortsByTotalWithMissingValuesLast()
-		=> (await Ids([new SortExpression("stock", true)])).Should().Equal(3, 1, 2);
+	public void Stock_SortsByTotalWithMissingValuesLast()
+		=> (Ids([new SortExpression("stock", true)])).Should().Equal(3, 1, 2);
 
 	[Fact]
-	public async Task StockByStorage_TreatsMissingStorageAsZero()
-		=> (await Ids([new SortExpression("stock", false, "SPB")])).Should().Equal(1, 2, 3);
+	public void StockByStorage_TreatsMissingStorageAsZero()
+		=> (Ids([new SortExpression("stock", false, "SPB")])).Should().Equal(1, 2, 3);
 
 	[Fact]
-	public async Task Sku_SortsByNormalizedSku()
-		=> (await Ids([new SortExpression("sku")])).Should().Equal(3, 2, 1);
+	public void Sku_SortsByNormalizedSku()
+		=> (Ids([new SortExpression("sku")])).Should().Equal(3, 2, 1);
 
 	[Theory]
 	[InlineData("unknown", null)]
 	[InlineData("stock", " ")]
-	public async Task InvalidSort_IsRejected(string field, string? argument)
-		=> await FluentActions.Awaiting(() => Ids([new SortExpression(field, false, argument)]))
+	public void InvalidSort_IsRejected(string field, string? argument)
+		=> FluentActions.Invoking(() => Ids([new SortExpression(field, false, argument)]))
 			.Should()
-			.ThrowAsync<InvalidInputException>();
+			.Throw<InvalidInputException>();
 
 	[Fact]
-	public async Task Pagination_ReturnsRequestedPageAndTotal()
+	public void Pagination_ReturnsRequestedPageAndTotal()
 	{
-		var result = await _indexes.Products.Search(
-			Criteria(string.Empty, [new SortExpression("id")]) with { Pagination = new Pagination(1, 2) },
-			Token);
+		var result = _indexes.Products.Search(
+			Criteria(string.Empty, [new SortExpression("id")]) with { Pagination = new Pagination(1, 2) });
 
 		result.Total.Should().Be(3);
 		result.Hits.Select(hit => hit.Document.Id).Should().Equal(3);
 	}
 
 	[Fact]
-	public async Task Highlights_MarkSkuInOriginalFormAndMatchedNameTokens()
+	public void Highlights_MarkSkuInOriginalFormAndMatchedNameTokens()
 	{
-		var result = await _indexes.Products.Search(
-			Criteria("w712", []) with
-			{
-				SkuModes = new HashSet<SearchMatchType> { SearchMatchType.StartsWith },
-				IncludeHighlights = true
-			},
-			Token);
+		var result = _indexes.Products.Search(
+			Criteria("w712", [], skuModes: [SearchMatchType.StartsWith], includeHighlights: true));
 
-		result.Hits.Should().ContainSingle().Which.Highlights["sku"].Should().Equal("[[[W 712]]]/75");
+		result.Hits.Should().ContainSingle().Which.Highlights!["sku"].Should().Equal("[[[W 712]]]/75");
 
-		var byName = await _indexes.Products.Search(
-			Criteria("oil", []) with
-			{
-				NameModes = new HashSet<SearchMatchType> { SearchMatchType.Contains },
-				IncludeHighlights = true
-			},
-			Token);
+		var byName = _indexes.Products.Search(
+			Criteria("oil", [], nameModes: [SearchMatchType.Contains], includeHighlights: true));
 
-		byName.Hits.Should().ContainSingle().Which.Highlights["name"].Should().Equal("[[[Oil]]] filter");
+		byName.Hits.Should().ContainSingle().Which.Highlights!["name"].Should().Equal("[[[Oil]]] filter");
 	}
 
 	[Fact]
-	public async Task Highlights_AreEmptyWhenNotRequested()
+	public void Highlights_AreEmptyWhenNotRequested()
 	{
-		var result = await _indexes.Products.Search(
-			Criteria("oil", []) with { NameModes = new HashSet<SearchMatchType> { SearchMatchType.Contains } },
-			Token);
+		var result = _indexes.Products.Search(
+			Criteria("oil", [], nameModes: [SearchMatchType.Contains]));
 
-		result.Hits.Should().ContainSingle().Which.Highlights.Should().BeEmpty();
+		result.Hits.Should().ContainSingle().Which.Highlights.Should().BeNull();
 	}
 
-	private async Task<int[]> Ids(IReadOnlyCollection<SortExpression> sortBy)
-		=> (await _indexes.Products.Search(Criteria(string.Empty, sortBy), Token))
+	private int[] Ids(IReadOnlyCollection<SortExpression> sortBy)
+		=> _indexes.Products.Search(Criteria(string.Empty, sortBy))
 			.Hits.Select(hit => hit.Document.Id)
 			.ToArray();
 
-	private static CatalogueSearchCriteria Criteria(string query, IReadOnlyCollection<SortExpression> sortBy)
+	private static ProductSearchCriteria Criteria(
+		string query,
+		IReadOnlyCollection<SortExpression> sortBy,
+		SearchMatchType[]? skuModes = null,
+		SearchMatchType[]? nameModes = null,
+		bool includeHighlights = false)
 		=> new()
 		{
-			Query = query,
-			SkuModes = new HashSet<SearchMatchType>(),
-			NameModes = new HashSet<SearchMatchType>(),
+			Text = new CatalogueTextCriteria
+			{
+				Query = query,
+				SkuModes = (skuModes ?? []).ToHashSet(),
+				NameModes = (nameModes ?? []).ToHashSet(),
+				IncludeHighlights = includeHighlights
+			},
 			Pagination = new Pagination(0, 20),
 			SortBy = sortBy
 		};

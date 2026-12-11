@@ -5,9 +5,9 @@ using Search.Reader.Application.Models.CatalogueSearch.Criteria;
 
 namespace Search.Reader.Application.Validators.CatalogueSearch;
 
-public sealed class ProductSearchCriteriaValidator : AbstractValidator<ProductSearchCriteria>
+public sealed class ProductAttributeCriteriaValidator : AbstractValidator<ProductAttributeCriteria>
 {
-	public ProductSearchCriteriaValidator()
+	public ProductAttributeCriteriaValidator()
 	{
 		RuleFor(criteria => criteria.Weight!)
 			.SetValidator(new WeightSearchCriteriaValidator())

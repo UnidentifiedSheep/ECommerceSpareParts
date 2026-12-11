@@ -56,12 +56,12 @@ public sealed class EmptyQueryTests : IAsyncLifetime
 	public ValueTask DisposeAsync() => _indexes.DisposeAsync();
 
 	[Fact]
-	public async Task Pages_CoverAllReadyProductsOnceWithExactTotal()
+	public void Pages_CoverAllReadyProductsOnceWithExactTotal()
 	{
 		var pages = new List<int>();
 		for (var page = 0; page < 3; page++)
 		{
-			var result = await Search(Criteria() with { Pagination = new Pagination(page, 2) });
+			var result = Search(Criteria() with { Pagination = new Pagination(page, 2) });
 			result.Total.Should().Be(5);
 			pages.AddRange(result.Hits.Select(hit => hit.Document.Id));
 		}
@@ -70,9 +70,9 @@ public sealed class EmptyQueryTests : IAsyncLifetime
 	}
 
 	[Fact]
-	public async Task PageBeyondEnd_ReturnsNoHitsWithTotal()
+	public void PageBeyondEnd_ReturnsNoHitsWithTotal()
 	{
-		var result = await Search(Criteria() with { Pagination = new Pagination(5, 2) });
+		var result = Search(Criteria() with { Pagination = new Pagination(5, 2) });
 
 		result.Total.Should().Be(5);
 		result.Hits.Should().BeEmpty();
@@ -85,9 +85,9 @@ public sealed class EmptyQueryTests : IAsyncLifetime
 	[InlineData("weight", new[] { 2 })]
 	[InlineData("withoutCharacteristic", new[] { 2, 4, 5 })]
 	[InlineData("emptyProductCriteria", new[] { 1, 2, 3, 4, 5 })]
-	public async Task Filters_CountOnlyMatchingReadyProducts(string filter, int[] expected)
+	public void Filters_CountOnlyMatchingReadyProducts(string filter, int[] expected)
 	{
-		var result = await Search(Filtered(filter));
+		var result = Search(Filtered(filter));
 
 		result.Total.Should().Be(expected.Length);
 		result.Hits.Select(hit => hit.Document.Id).Should().BeEquivalentTo(expected);
@@ -100,12 +100,12 @@ public sealed class EmptyQueryTests : IAsyncLifetime
 	[InlineData("weight")]
 	[InlineData("withoutCharacteristic")]
 	[InlineData("emptyProductCriteria")]
-	public async Task IndexOrderTotal_MatchesSortedSearchTotal(string filter)
+	public void IndexOrderTotal_MatchesSortedSearchTotal(string filter)
 	{
 		var criteria = Filtered(filter);
 
-		var indexOrder = await Search(criteria);
-		var sorted = await Search(criteria with { SortBy = [new SortExpression("id")] });
+		var indexOrder = Search(criteria);
+		var sorted = Search(criteria with { SortBy = [new SortExpression("id")] });
 
 		indexOrder.Total.Should().Be(sorted.Total);
 		indexOrder.Hits.Select(hit => hit.Document.Id)
@@ -113,38 +113,41 @@ public sealed class EmptyQueryTests : IAsyncLifetime
 			.BeEquivalentTo(sorted.Hits.Select(hit => hit.Document.Id));
 	}
 
-	private Task<SearchResult<Search.Entities.Product>> Search(CatalogueSearchCriteria criteria)
-		=> _indexes.Products.Search(criteria, Token);
+	private SearchResult<Search.Entities.Product> Search(ProductSearchCriteria criteria)
+		=> _indexes.Products.Search(criteria);
 
-	private static CatalogueSearchCriteria Filtered(string filter) => filter switch
+	private static ProductSearchCriteria Filtered(string filter) => filter switch
 	{
 		"none" => Criteria(),
 		"producer" => Criteria() with { ProducerIds = [20] },
 		"group" => Criteria() with { ProductGroupIds = [100] },
 		"weight" => Criteria() with
 		{
-			ProductCriteria = new ProductSearchCriteria
+			Attributes = new ProductAttributeCriteria
 			{
 				Weight = new WeightSearchCriteria { Range = new RangeCriteria<decimal> { Gte = 3 } }
 			}
 		},
 		"withoutCharacteristic" => Criteria() with
 		{
-			ProductCriteria = new ProductSearchCriteria
+			Attributes = new ProductAttributeCriteria
 			{
 				Characteristics = [new CharacteristicSearchCriteria { CharacteristicId = 1, Exists = false }]
 			}
 		},
-		"emptyProductCriteria" => Criteria() with { ProductCriteria = new ProductSearchCriteria() },
+		"emptyProductCriteria" => Criteria() with { Attributes = new ProductAttributeCriteria() },
 		_ => throw new ArgumentOutOfRangeException(nameof(filter), filter, null)
 	};
 
-	private static CatalogueSearchCriteria Criteria()
+	private static ProductSearchCriteria Criteria()
 		=> new()
 		{
-			Query = string.Empty,
-			SkuModes = new HashSet<SearchMatchType>(),
-			NameModes = new HashSet<SearchMatchType>(),
+			Text = new CatalogueTextCriteria
+			{
+				Query = string.Empty,
+				SkuModes = new HashSet<SearchMatchType>(),
+				NameModes = new HashSet<SearchMatchType>()
+			},
 			Pagination = new Pagination(0, 20),
 			SortBy = []
 		};

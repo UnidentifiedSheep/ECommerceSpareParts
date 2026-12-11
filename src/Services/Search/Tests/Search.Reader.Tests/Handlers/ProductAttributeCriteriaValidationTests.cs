@@ -31,7 +31,7 @@ public sealed class ProductSearchCriteriaValidationTests
 			_ => throw new ArgumentOutOfRangeException(nameof(scenario))
 		};
 		var result = await _validator.ValidateAsync(
-			Query(new ProductSearchCriteria { Weight = new WeightSearchCriteria { Range = range } }),
+			Query(new ProductAttributeCriteria { Weight = new WeightSearchCriteria { Range = range } }),
 			TestContext.Current.CancellationToken);
 		result.IsValid.Should().BeFalse();
 		result.Errors
@@ -44,7 +44,7 @@ public sealed class ProductSearchCriteriaValidationTests
 	[Fact]
 	public async Task PointAndOneSidedRanges_WorkWithoutATextQuery()
 	{
-		var criteria = new ProductSearchCriteria
+		var criteria = new ProductAttributeCriteria
 		{
 			Weight = new WeightSearchCriteria { Range = new RangeCriteria<decimal> { Gt = 0 } },
 			Characteristics =
@@ -89,7 +89,7 @@ public sealed class ProductSearchCriteriaValidationTests
 			_ => throw new ArgumentOutOfRangeException(nameof(scenario))
 		};
 		(await _validator.ValidateAsync(
-				Query(new ProductSearchCriteria { Characteristics = [criterion] }),
+				Query(new ProductAttributeCriteria { Characteristics = [criterion] }),
 				TestContext.Current.CancellationToken)).IsValid
 			.Should()
 			.BeFalse();
@@ -98,7 +98,7 @@ public sealed class ProductSearchCriteriaValidationTests
 	[Fact]
 	public async Task RepeatedCharacteristicIds_AreRejected()
 	{
-		var criteria = new ProductSearchCriteria
+		var criteria = new ProductAttributeCriteria
 		{
 			Characteristics =
 			[
@@ -114,7 +114,7 @@ public sealed class ProductSearchCriteriaValidationTests
 	[Fact]
 	public async Task ExcessiveCriterionAndValueCounts_AreRejected()
 	{
-		var criteria = new ProductSearchCriteria
+		var criteria = new ProductAttributeCriteria
 		{
 			Characteristics = Enumerable.Range(1, 101)
 				.Select(id => new CharacteristicSearchCriteria { CharacteristicId = id, Exists = true })
@@ -123,7 +123,7 @@ public sealed class ProductSearchCriteriaValidationTests
 		(await _validator.ValidateAsync(Query(criteria), TestContext.Current.CancellationToken)).IsValid
 			.Should()
 			.BeFalse();
-		criteria = new ProductSearchCriteria
+		criteria = new ProductAttributeCriteria
 		{
 			Characteristics =
 			[
@@ -142,7 +142,7 @@ public sealed class ProductSearchCriteriaValidationTests
 	[Fact]
 	public async Task EmptyDimensionsAndInvalidUnits_AreRejected()
 	{
-		foreach (var criteria in new ProductSearchCriteria[]
+		foreach (var criteria in new ProductAttributeCriteria[]
 				{
 					new() { Dimensions = new DimensionsSearchCriteria() },
 					new()
@@ -166,7 +166,7 @@ public sealed class ProductSearchCriteriaValidationTests
 	{
 		var request =
 			Query(
-					new ProductSearchCriteria
+					new ProductAttributeCriteria
 					{
 						Weight = new WeightSearchCriteria { Range = new RangeCriteria<decimal> { Gt = 0 } }
 					})
@@ -179,7 +179,7 @@ public sealed class ProductSearchCriteriaValidationTests
 			.BeFalse();
 	}
 
-	private static SearchInCatalogueQuery Query(ProductSearchCriteria criteria)
+	private static SearchInCatalogueQuery Query(ProductAttributeCriteria criteria)
 		=> new(
 			null,
 			new HashSet<SearchTarget> { SearchTarget.Products },

@@ -1,34 +1,40 @@
 using Extensions;
 using Lucene.Net.Search;
-using Search.Enums;
 using Search.Index.Schemas;
 using Search.Reader.Application.Models.CatalogueSearch;
 using Search.Reader.Application.Models.CatalogueSearch.Criteria;
+using Search.Reader.Persistence.Highlighting;
+using Search.Reader.Persistence.Models.Searching;
+using Search.Reader.Persistence.Querying;
 
-namespace Search.Reader.Persistence.Querying;
+namespace Search.Reader.Persistence.Catalogue;
 
-internal static class ProductFilters
+internal sealed class ProductSearchRequestBuilder(ProductIndexSchema schema)
 {
-	public static (BooleanQuery Filter, bool HasCriteria) Build(
-		ProductIndexSchema schema,
-		CatalogueSearchCriteria criteria)
+	public SearchRequest Build(ProductSearchCriteria criteria)
+	{
+		var query = QueryParts.ApplyFilter(
+			CatalogueTextQuery.Build(criteria.Text, schema.NormalizedSku, schema.Name),
+			Filter(criteria));
+		var sort = string.IsNullOrWhiteSpace(criteria.Text.Query) && criteria.SortBy.Count == 0
+			? Sort.INDEXORDER
+			: schema.ToSort(criteria.SortBy);
+		return new SearchRequest(query, sort, criteria.Pagination, CatalogueHighlightQuery.From(criteria.Text));
+	}
+
+	private BooleanQuery? Filter(ProductSearchCriteria criteria)
 	{
 		var filter = QueryParts.NewFilter();
-		filter.Add(NotReady(schema), Occur.MUST_NOT);
-		var baseClauses = filter.Clauses.Count;
 		if (criteria.ProducerIds.Count > 0)
 			filter.Add(QueryParts.Any(criteria.ProducerIds.Select(schema.ProducerId.Equal)), Occur.MUST);
 		if (criteria.ProductGroupIds.Count > 0)
 			filter.Add(QueryParts.Any(criteria.ProductGroupIds.Select(schema.ProductGroupId.Equal)), Occur.MUST);
-		if (criteria.ProductCriteria is { } product)
-			AddProductCriteria(filter, schema, product);
-		return (filter, filter.Clauses.Count > baseClauses);
+		if (criteria.Attributes is { } attributes)
+			AddAttributes(filter, attributes);
+		return QueryParts.NonEmpty(filter);
 	}
 
-	public static Query NotReady(ProductIndexSchema schema)
-		=> schema.ReadinessStatus.Range((int)ProductReadinessStatus.Partial, (int)ProductReadinessStatus.Deleted);
-
-	private static void AddProductCriteria(BooleanQuery filter, ProductIndexSchema schema, ProductSearchCriteria criteria)
+	private void AddAttributes(BooleanQuery filter, ProductAttributeCriteria criteria)
 	{
 		if (criteria.Weight is { } weight)
 			RangeQuery.AddTo(filter, schema.Weight.Range, weight.Range, 1m.ToKg(weight.Unit));

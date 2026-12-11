@@ -4,5 +4,5 @@ namespace Search.Reader.Persistence.Interfaces;
 
 internal interface IEntityHighlighter<in TEntity>
 {
-	IReadOnlyDictionary<string, IReadOnlyCollection<string>> Highlight(TEntity entity, HighlightQuery query);
+	IReadOnlyDictionary<string, IReadOnlyCollection<string>>? Highlight(TEntity entity, HighlightQuery query);
 }

@@ -1,6 +1,6 @@
 namespace Search.Reader.Application.Models.CatalogueSearch.Criteria;
 
-public sealed record ProductSearchCriteria
+public sealed record ProductAttributeCriteria
 {
 	public WeightSearchCriteria? Weight { get; init; }
 	public DimensionsSearchCriteria? Dimensions { get; init; }

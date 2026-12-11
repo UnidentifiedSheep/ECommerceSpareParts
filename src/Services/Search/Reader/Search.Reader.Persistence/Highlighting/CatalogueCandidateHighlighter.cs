@@ -6,7 +6,7 @@ namespace Search.Reader.Persistence.Highlighting;
 
 internal sealed class CatalogueCandidateHighlighter(IHighlighter highlighter) : IEntityHighlighter<CatalogueCandidate>
 {
-	public IReadOnlyDictionary<string, IReadOnlyCollection<string>> Highlight(
+	public IReadOnlyDictionary<string, IReadOnlyCollection<string>>? Highlight(
 		CatalogueCandidate entity,
 		HighlightQuery query)
 	{
@@ -19,6 +19,6 @@ internal sealed class CatalogueCandidateHighlighter(IHighlighter highlighter) : 
 			.ToArray();
 		if (names.Length > 0)
 			highlights["names"] = names;
-		return highlights;
+		return highlights.Count == 0 ? null : highlights;
 	}
 }

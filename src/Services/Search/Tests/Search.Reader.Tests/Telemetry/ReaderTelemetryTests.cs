@@ -52,7 +52,7 @@ public sealed class ReaderTelemetryTests
 		};
 		ActivitySource.AddActivityListener(listener);
 
-		await indexes.Products.Search(Criteria("product"), Token);
+		indexes.Products.Search(Criteria("product"));
 
 		Activity[] activities;
 		lock (stopped) activities = [.. stopped];
@@ -61,12 +61,15 @@ public sealed class ReaderTelemetryTests
 		query.GetTagItem("search.total_hits").Should().Be(2L);
 	}
 
-	private static CatalogueSearchCriteria Criteria(string query)
+	private static ProductSearchCriteria Criteria(string query)
 		=> new()
 		{
-			Query = query,
-			SkuModes = new HashSet<SearchMatchType>(),
-			NameModes = new HashSet<SearchMatchType> { SearchMatchType.Contains },
+			Text = new CatalogueTextCriteria
+			{
+				Query = query,
+				SkuModes = new HashSet<SearchMatchType>(),
+				NameModes = new HashSet<SearchMatchType> { SearchMatchType.Contains }
+			},
 			Pagination = new Pagination(0, 20)
 		};
 

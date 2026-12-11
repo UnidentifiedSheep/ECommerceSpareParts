@@ -6,6 +6,7 @@ using Search.Entities;
 using Search.Index;
 using Search.Index.Schemas;
 using Search.Reader.Application.Interfaces;
+using Search.Reader.Persistence.Catalogue;
 using Search.Reader.Persistence.Highlighting;
 using Search.Reader.Persistence.Indexing;
 using Search.Reader.Persistence.Interfaces;
@@ -34,6 +35,10 @@ public static class ServiceProvider
 		services.AddSingleton<IHighlighter, Highlighter>();
 		services.AddSingleton<IEntityHighlighter<Product>, ProductHighlighter>();
 		services.AddSingleton<IEntityHighlighter<CatalogueCandidate>, CatalogueCandidateHighlighter>();
+
+		services.AddSingleton<ProductSearchRequestBuilder>();
+		services.AddSingleton<CatalogueCandidateSearchRequestBuilder>();
+		services.AddSingleton<ProducerSearchRequestBuilder>();
 
 		services.AddSingleton<IProductSearchRepository, ProductSearchRepository>();
 		services.AddSingleton<ICatalogueCandidateSearchRepository, CatalogueCandidateSearchRepository>();

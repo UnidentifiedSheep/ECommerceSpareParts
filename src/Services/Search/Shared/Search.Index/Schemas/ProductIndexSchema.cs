@@ -1,4 +1,6 @@
+using Lucene.Net.Search;
 using Search.Entities;
+using Search.Enums;
 using Search.Index.Fields;
 
 namespace Search.Index.Schemas;
@@ -34,6 +36,9 @@ public sealed class ProductIndexSchema : IndexSchema<Product>
 	public override string IndexName => "products";
 
 	public override int Version => 1;
+
+	public override Query Hidden
+		=> ReadinessStatus.Range((int)ProductReadinessStatus.Partial, (int)ProductReadinessStatus.Deleted);
 
 	public IdIndexField<Product, int> Id { get; }
 

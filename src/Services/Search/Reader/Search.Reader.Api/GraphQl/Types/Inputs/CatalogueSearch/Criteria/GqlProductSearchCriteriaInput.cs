@@ -15,7 +15,7 @@ public sealed record GqlProductSearchCriteriaInput
 	[GraphQLName("characteristics")]
 	public IReadOnlyList<GqlCharacteristicSearchCriteriaInput>? Characteristics { get; init; }
 
-	public ProductSearchCriteria ToCriteria()
+	public ProductAttributeCriteria ToCriteria()
 		=> new()
 		{
 			Weight = Weight?.ToCriteria(),

@@ -32,6 +32,8 @@ public abstract class IndexSchema<TEntity> where TEntity : class
 
 	public Analyzer Analyzer => _analyzer.Value;
 
+	public virtual Query? Hidden => null;
+
 	public IReadOnlyList<IndexField<TEntity>> Fields => _fields;
 
 	public Term IdTerm(TEntity entity) => (_idTerm ?? throw MissingId())(entity);
@@ -171,6 +173,7 @@ public abstract class IndexSchema<TEntity> where TEntity : class
 		var getter = items.Compile();
 		return Register(items, new KeyedIndexField<TEntity, TItem, TKey>(
 			name ?? SelectorPath.GetName(items),
+			// ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
 			entity => getter(entity) ?? [],
 			key));
 	}
@@ -216,7 +219,7 @@ public abstract class IndexSchema<TEntity> where TEntity : class
 		return field;
 	}
 
-	private IndexField<TEntity>? FindBySource(string path, LambdaExpression keySelector)
+	private IndexField<TEntity> FindBySource(string path, LambdaExpression keySelector)
 		=> _fieldsBySource.GetValueOrDefault(path) ?? throw NotSortable(keySelector);
 
 	private ArgumentException NotSortable(LambdaExpression keySelector)
@@ -239,6 +242,7 @@ public abstract class IndexSchema<TEntity> where TEntity : class
 	private static Func<TEntity, IEnumerable<string>> Many(Expression<Func<TEntity, IEnumerable<string>>> selector)
 	{
 		var getter = selector.Compile();
+		// ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
 		return entity => getter(entity) ?? [];
 	}
 }
