@@ -91,6 +91,8 @@ public class ProductMergeLrt(
 		CancellationToken cancellationToken)
 	{
 		var (source, target) = await LockAsync(context, inputState, cancellationToken);
+		var sourceSnapshot = CreateSnapshot(source);
+		var targetSnapshot = CreateSnapshot(target);
 
 		var mergedRows = await MergeParticipantsAsync(context, source.Id, target.Id, cancellationToken);
 
@@ -114,9 +116,8 @@ public class ProductMergeLrt(
 		await SaveStateAsync(
 			State with
 			{
-				SourceSku = source.Sku.Value,
-				SourceName = source.Name.Value,
-				SourceProducerId = source.ProducerId,
+				Source = sourceSnapshot,
+				Target = targetSnapshot,
 				MergedRows = mergedRows
 			});
 
@@ -133,6 +134,7 @@ public class ProductMergeLrt(
 			.ListAsync(
 				Criteria<ProductEntity>.New()
 					.Where(product => ids.Contains(product.Id))
+					.Include(product => product.Producer)
 					.OrderByAsc(product => product.Id)
 					.Track()
 					.ForUpdate()
@@ -149,6 +151,14 @@ public class ProductMergeLrt(
 
 		return (source!, target!);
 	}
+
+	private static ProductMergeSnapshot CreateSnapshot(ProductEntity product)
+		=> new()
+		{
+			Sku = product.Sku.Value,
+			Name = product.Name.Value,
+			Producer = product.Producer.Name
+		};
 
 	private static async Task<Dictionary<string, int>> MergeParticipantsAsync(
 		IApplicationTransactionContext context,

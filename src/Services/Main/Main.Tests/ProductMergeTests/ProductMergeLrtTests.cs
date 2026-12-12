@@ -4,6 +4,7 @@ using Domain.CommonEnums;
 using FluentAssertions;
 using Main.Entities.Product;
 using Main.Entities.Product.Exceptions;
+using Main.Entities.Product.Producer;
 using Main.Entities.Product.Product;
 using Main.Entities.Product.Stock;
 using Main.Entities.Sale.Sale;
@@ -67,9 +68,23 @@ public sealed class ProductMergeLrtTests
 		(await LoadAsync<ProductStock>()).Should().NotContain(x => x.ProductId == source.Id);
 
 		var state = execution.State;
-		state.SourceSku.Should().Be(source.Sku.Value);
-		state.SourceName.Should().Be(source.Name.Value);
-		state.SourceProducerId.Should().Be(source.ProducerId);
+		var producers = (await LoadAsync<Producer>()).ToDictionary(x => x.Id, x => x.Name);
+		state.Source.Should()
+			.BeEquivalentTo(
+				new ProductMergeSnapshot
+				{
+					Sku = source.Sku.Value,
+					Name = source.Name.Value,
+					Producer = producers[source.ProducerId]
+				});
+		state.Target.Should()
+			.BeEquivalentTo(
+				new ProductMergeSnapshot
+				{
+					Sku = target.Sku.Value,
+					Name = target.Name.Value,
+					Producer = producers[target.ProducerId]
+				});
 		state.MergedRows.Keys.Should().BeEquivalentTo(
 			Scope.ServiceProvider.GetRequiredService<INamedObjectRegistry<IProductMergeParticipant>>()
 				.All
