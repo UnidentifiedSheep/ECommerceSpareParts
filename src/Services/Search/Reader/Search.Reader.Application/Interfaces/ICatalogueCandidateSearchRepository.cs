@@ -5,7 +5,5 @@ namespace Search.Reader.Application.Interfaces;
 
 public interface ICatalogueCandidateSearchRepository
 {
-	Task<SearchResult<CatalogueCandidate>> Search(
-		CatalogueSearchCriteria criteria,
-		CancellationToken cancellationToken = default);
+	SearchResult<CatalogueCandidate> Search(CatalogueCandidateSearchCriteria criteria);
 }

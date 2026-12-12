@@ -1,14 +1,14 @@
 using FluentAssertions;
 using Search.Enums;
-using Search.Index.Schemas;
+using Search.Index.Analysis;
 using Search.Reader.Persistence.Highlighting;
 using Search.Reader.Persistence.Models.Highlighting;
 
 namespace Search.Reader.Tests.Highlighting;
 
-public sealed class CatalogueHighlighterTests
+public sealed class HighlighterTests
 {
-	private static readonly ProductIndexSchema Schema = new();
+	private static readonly Highlighter Highlighter = new();
 
 	[Theory]
 	[InlineData("OC-90", "oc90", SearchMatchType.Exact, "[[[OC-90]]]")]
@@ -52,11 +52,11 @@ public sealed class CatalogueHighlighterTests
 	}
 
 	private static string? Sku(string sku, string query, params SearchMatchType[] modes)
-		=> CatalogueHighlighter.Sku(sku, Query(query, modes));
+		=> Highlighter.Keyword(sku, Query(query, modes));
 
 	private static string? Text(string value, string query, params SearchMatchType[] modes)
-		=> CatalogueHighlighter.Text(Schema.Name, value, Query(query, modes));
+		=> Highlighter.Text(value, Query(query, modes));
 
 	private static HighlightQuery Query(string query, SearchMatchType[] modes)
-		=> HighlightQuery.Create(query, modes.ToHashSet(), modes.ToHashSet(), Schema.Name);
+		=> HighlightQuery.Create(query, modes.ToHashSet(), modes.ToHashSet(), CatalogueAnalyzers.Search);
 }

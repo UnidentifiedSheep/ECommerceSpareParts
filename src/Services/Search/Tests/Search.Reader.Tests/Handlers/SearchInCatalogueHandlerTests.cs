@@ -23,34 +23,18 @@ public sealed class SearchInCatalogueHandlerTests
 	{
 		var product = CreateProduct();
 		var candidate = CreateCandidate();
-		CatalogueSearchCriteria? receivedCriteria = null;
-		CatalogueSearchCriteria? receivedCandidateCriteria = null;
+		ProductSearchCriteria? receivedCriteria = null;
+		CatalogueCandidateSearchCriteria? receivedCandidateCriteria = null;
 		_productRepository
-			.Setup(x => x.Search(It.IsAny<CatalogueSearchCriteria>(), It.IsAny<CancellationToken>()))
-			.Callback<CatalogueSearchCriteria,
-				CancellationToken>((criteria, _) => receivedCriteria = criteria)
-			.ReturnsAsync(
-				new SearchResult<ProductDocument>(
-					[
-						new SearchHit<ProductDocument>(
-							product,
-							new Dictionary<string, IReadOnlyCollection<string>>())
-					],
-					11));
+			.Setup(x => x.Search(It.IsAny<ProductSearchCriteria>()))
+			.Callback<ProductSearchCriteria>(criteria => receivedCriteria = criteria)
+			.Returns(new SearchResult<ProductDocument>([new SearchHit<ProductDocument>(product)], 11));
 		_candidateRepository
-			.Setup(x => x.Search(It.IsAny<CatalogueSearchCriteria>(), It.IsAny<CancellationToken>()))
-			.Callback<CatalogueSearchCriteria,
-				CancellationToken>((criteria, _) => receivedCandidateCriteria = criteria)
-			.ReturnsAsync(
-				new SearchResult<CatalogueCandidateDocument>(
-					[
-						new SearchHit<CatalogueCandidateDocument>(
-							candidate,
-							new Dictionary<string, IReadOnlyCollection<string>>())
-					],
-					7));
+			.Setup(x => x.Search(It.IsAny<CatalogueCandidateSearchCriteria>()))
+			.Callback<CatalogueCandidateSearchCriteria>(criteria => receivedCandidateCriteria = criteria)
+			.Returns(new SearchResult<CatalogueCandidateDocument>([new SearchHit<CatalogueCandidateDocument>(candidate)], 7));
 		var handler = CreateHandler();
-		var productCriteria = new ProductSearchCriteria
+		var productCriteria = new ProductAttributeCriteria
 			{ Weight = new WeightSearchCriteria { Range = new RangeCriteria<decimal> { Gt = 0 } } };
 
 		var result = await handler.Handle(
@@ -76,13 +60,14 @@ public sealed class SearchInCatalogueHandlerTests
 			.Should()
 			.Be(candidate.MappedProductId);
 		receivedCriteria.Should().NotBeNull();
-		receivedCriteria!.Query.Should().Be("bosch 123");
+		receivedCriteria!.Text.Query.Should().Be("bosch 123");
 		receivedCriteria.ProducerIds.Should().Equal(42);
 		receivedCriteria.ProductGroupIds.Should().Equal(7, 8);
+		receivedCriteria.Attributes.Should().BeSameAs(productCriteria);
 		receivedCandidateCriteria.Should().NotBeNull();
-		receivedCandidateCriteria!.CandidateMappingStatus.Should().Be(CandidateMappingStatus.Unmapped);
-		receivedCriteria!.ProductCriteria.Should().BeSameAs(productCriteria);
-		receivedCandidateCriteria.ProductCriteria.Should().BeNull();
+		receivedCandidateCriteria!.Text.Should().BeSameAs(receivedCriteria.Text);
+		receivedCandidateCriteria.ProducerIds.Should().Equal(42);
+		receivedCandidateCriteria.MappingStatus.Should().Be(CandidateMappingStatus.Unmapped);
 	}
 
 	[Fact]
@@ -94,9 +79,8 @@ public sealed class SearchInCatalogueHandlerTests
 			["name"] = ["Product [[[name]]]"]
 		};
 		_productRepository
-			.Setup(x => x.Search(It.IsAny<CatalogueSearchCriteria>(), It.IsAny<CancellationToken>()))
-			.ReturnsAsync(
-				new SearchResult<ProductDocument>([new SearchHit<ProductDocument>(product, highlights)], 1));
+			.Setup(x => x.Search(It.IsAny<ProductSearchCriteria>()))
+			.Returns(new SearchResult<ProductDocument>([new SearchHit<ProductDocument>(product, highlights)], 1));
 		var handler = CreateHandler();
 
 		var result = await handler.Handle(
@@ -115,8 +99,8 @@ public sealed class SearchInCatalogueHandlerTests
 	public async Task Handle_WhenOnlyCandidatesRequested_ShouldNotSearchProducts()
 	{
 		_candidateRepository
-			.Setup(x => x.Search(It.IsAny<CatalogueSearchCriteria>(), It.IsAny<CancellationToken>()))
-			.ReturnsAsync(new SearchResult<CatalogueCandidateDocument>([], 0));
+			.Setup(x => x.Search(It.IsAny<CatalogueCandidateSearchCriteria>()))
+			.Returns(new SearchResult<CatalogueCandidateDocument>([], 0));
 		var handler = CreateHandler();
 
 		var result = await handler.Handle(
@@ -130,10 +114,10 @@ public sealed class SearchInCatalogueHandlerTests
 		result.Products.Items.Should().BeEmpty();
 		result.Products.Total.Should().Be(0);
 		_productRepository.Verify(
-			x => x.Search(It.IsAny<CatalogueSearchCriteria>(), It.IsAny<CancellationToken>()),
+			x => x.Search(It.IsAny<ProductSearchCriteria>()),
 			Times.Never);
 		_candidateRepository.Verify(
-			x => x.Search(It.IsAny<CatalogueSearchCriteria>(), It.IsAny<CancellationToken>()),
+			x => x.Search(It.IsAny<CatalogueCandidateSearchCriteria>()),
 			Times.Once);
 	}
 

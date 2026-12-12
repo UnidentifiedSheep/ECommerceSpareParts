@@ -25,7 +25,7 @@ public sealed record SearchInCatalogueQuery(
 	CandidateMappingStatus CandidateMappingStatus = CandidateMappingStatus.Unmapped,
 	bool IncludeHighlights = false,
 	IReadOnlyCollection<int>? ProductGroupIds = null,
-	ProductSearchCriteria? ProductCriteria = null) : IQuery<SearchInCatalogueResult>;
+	ProductAttributeCriteria? ProductCriteria = null) : IQuery<SearchInCatalogueResult>;
 
 public sealed record SearchInCatalogueSection<T>(IReadOnlyCollection<T> Items, long Total);
 
@@ -40,52 +40,48 @@ public sealed class SearchInCatalogueHandler(
 	IProjectionProvider<CatalogueCandidateDocument, CatalogueCandidateDto> candidateProjection)
 	: IQueryHandler<SearchInCatalogueQuery, SearchInCatalogueResult>
 {
-	public async Task<SearchInCatalogueResult> Handle(
+	public Task<SearchInCatalogueResult> Handle(
 		SearchInCatalogueQuery request,
 		CancellationToken cancellationToken)
 	{
-		var commonCriteria = new CatalogueSearchCriteria
+		var text = new CatalogueTextCriteria
 		{
 			Query = request.Query?.Trim() ?? string.Empty,
 			SkuModes = request.SkuModes,
 			NameModes = request.NameModes,
-			ProducerIds = request.ProducerIds.Distinct().ToArray(),
-			ProductGroupIds = request.ProductGroupIds?.Distinct().ToArray() ?? [],
-			CandidateMappingStatus = request.CandidateMappingStatus,
-			Pagination = request.Pagination,
-			SortBy = [],
 			IncludeHighlights = request.IncludeHighlights
 		};
+		var producerIds = request.ProducerIds.Distinct().ToArray();
 
-		var productTask = request.Targets.Contains(SearchTarget.Products)
-			? productRepository.Search(
-				commonCriteria with
-				{
-					SortBy = request.ProductSortBy,
-					ProductCriteria = request.ProductCriteria
-				},
-				cancellationToken)
-			: Task.FromResult(new SearchResult<ProductDocument>([], 0));
-		var candidateTask = request.Targets.Contains(SearchTarget.CatalogueCandidates)
-			? candidateRepository.Search(
-				commonCriteria with
-				{
-					SortBy = request.CatalogueCandidateSortBy
-				},
-				cancellationToken)
-			: Task.FromResult(new SearchResult<CatalogueCandidateDocument>([], 0));
+		var products = request.Targets.Contains(SearchTarget.Products)
+			? productRepository.Search(new ProductSearchCriteria
+			{
+				Text = text,
+				ProducerIds = producerIds,
+				ProductGroupIds = request.ProductGroupIds?.Distinct().ToArray() ?? [],
+				Attributes = request.ProductCriteria,
+				Pagination = request.Pagination,
+				SortBy = request.ProductSortBy
+			})
+			: new SearchResult<ProductDocument>([], 0);
+		var candidates = request.Targets.Contains(SearchTarget.CatalogueCandidates)
+			? candidateRepository.Search(new CatalogueCandidateSearchCriteria
+			{
+				Text = text,
+				ProducerIds = producerIds,
+				MappingStatus = request.CandidateMappingStatus,
+				Pagination = request.Pagination,
+				SortBy = request.CatalogueCandidateSortBy
+			})
+			: new SearchResult<CatalogueCandidateDocument>([], 0);
 
-		await Task.WhenAll(productTask, candidateTask);
-		var products = await productTask;
-		var candidates = await candidateTask;
-
-		return new SearchInCatalogueResult(
+		return Task.FromResult(new SearchInCatalogueResult(
 			new SearchInCatalogueSection<ProductDto>(
 				products
 					.Hits
 					.Select(hit => productProjection.ProjectionFunc(hit.Document) with
 					{
-						Highlights = ToHighlights(hit.Highlights)
+						Highlights = hit.Highlights
 					})
 					.ToArray(),
 				products.Total),
@@ -94,13 +90,9 @@ public sealed class SearchInCatalogueHandler(
 					.Hits
 					.Select(hit => candidateProjection.ProjectionFunc(hit.Document) with
 					{
-						Highlights = ToHighlights(hit.Highlights)
+						Highlights = hit.Highlights
 					})
 					.ToArray(),
-				candidates.Total));
+				candidates.Total)));
 	}
-
-	private static IReadOnlyDictionary<string, IReadOnlyCollection<string>>? ToHighlights(
-		IReadOnlyDictionary<string, IReadOnlyCollection<string>> highlights)
-		=> highlights.Count == 0 ? null : highlights;
 }

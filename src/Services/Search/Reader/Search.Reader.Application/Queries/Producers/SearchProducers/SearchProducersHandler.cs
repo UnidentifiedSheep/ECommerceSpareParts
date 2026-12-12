@@ -16,15 +16,11 @@ public class SearchProducersHandler(
 	IProjectionProvider<Producer, ProducerSearchDto> projection)
 	: IQueryHandler<SearchProducersQuery, SearchProducersResult>
 {
-	public async Task<SearchProducersResult> Handle(
+	public Task<SearchProducersResult> Handle(
 		SearchProducersQuery request,
 		CancellationToken cancellationToken)
 	{
-		var producers = await producerRepository.Search(
-			request.Query,
-			request.Pagination,
-			cancellationToken);
-
-		return new SearchProducersResult(producers.Select(projection.ProjectionFunc).ToArray());
+		var producers = producerRepository.Search(request.Query, request.Pagination);
+		return Task.FromResult(new SearchProducersResult(producers.Select(projection.ProjectionFunc).ToArray()));
 	}
 }

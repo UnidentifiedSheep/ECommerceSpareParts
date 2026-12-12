@@ -30,4 +30,8 @@
         <ProjectReference Include="..\..\Writer\Search.Writer.Persistence\Search.Writer.Persistence.csproj"/>
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Models\" />
+    </ItemGroup>
+
 </Project>

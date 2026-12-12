@@ -1,6 +1,7 @@
 using Extensions;
+using Lucene.Net.Analysis;
 using Search.Enums;
-using Search.Index.Fields;
+using Search.Index.Analysis;
 
 namespace Search.Reader.Persistence.Models.Highlighting;
 
@@ -8,40 +9,45 @@ internal sealed class HighlightQuery
 {
 	private HighlightQuery(
 		string text,
-		string sku,
+		string keyword,
 		IReadOnlyList<string> tokens,
-		IReadOnlySet<SearchMatchType> skuModes,
-		IReadOnlySet<SearchMatchType> textModes)
+		IReadOnlySet<SearchMatchType> keywordModes,
+		IReadOnlySet<SearchMatchType> textModes,
+		Analyzer analyzer)
 	{
 		Text = text;
-		Sku = sku;
+		Keyword = keyword;
 		Tokens = tokens;
-		SkuModes = skuModes;
+		KeywordModes = keywordModes;
 		TextModes = textModes;
+		Analyzer = analyzer;
 	}
 
 	public string Text { get; }
 
-	public string Sku { get; }
+	public string Keyword { get; }
 
 	public IReadOnlyList<string> Tokens { get; }
 
-	public IReadOnlySet<SearchMatchType> SkuModes { get; }
+	public IReadOnlySet<SearchMatchType> KeywordModes { get; }
 
 	public IReadOnlySet<SearchMatchType> TextModes { get; }
 
-	public static HighlightQuery Create<TEntity>(
+	public Analyzer Analyzer { get; }
+
+	public static HighlightQuery Create(
 		string query,
-		IReadOnlySet<SearchMatchType> skuModes,
+		IReadOnlySet<SearchMatchType> keywordModes,
 		IReadOnlySet<SearchMatchType> textModes,
-		TextIndexField<TEntity> textField)
+		Analyzer analyzer)
 	{
 		var text = query.Trim();
 		return new HighlightQuery(
 			text,
 			text.OnlyCharacterToLower(),
-			text.Length == 0 ? [] : textField.Analyze(text),
-			skuModes,
-			textModes);
+			text.Length == 0 ? [] : analyzer.Analyze(text),
+			keywordModes,
+			textModes,
+			analyzer);
 	}
 }

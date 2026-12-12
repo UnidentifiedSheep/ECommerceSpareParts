@@ -28,13 +28,13 @@ public sealed class ProducerSearchTests : IAsyncLifetime
 	[InlineData("filt", 1)]
 	[InlineData("АНН", 1)]
 	[InlineData("osch", 2)]
-	public async Task Search_MatchesNameAndAliasSubstrings(string query, int expected)
-		=> (await _indexes.Producers.Search(query, new Pagination(0, 20), Token))
+	public void Search_MatchesNameAndAliasSubstrings(string query, int expected)
+		=> (_indexes.Producers.Search(query, new Pagination(0, 20)))
 			.Select(producer => producer.Id)
 			.Should()
 			.Equal(expected);
 
 	[Fact]
-	public async Task Search_WithEmptyQuery_ReturnsNothing()
-		=> (await _indexes.Producers.Search(" ", new Pagination(0, 20), Token)).Should().BeEmpty();
+	public void Search_WithEmptyQuery_ReturnsNothing()
+		=> (_indexes.Producers.Search(" ", new Pagination(0, 20))).Should().BeEmpty();
 }

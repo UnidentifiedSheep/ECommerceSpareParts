@@ -10,6 +10,8 @@ using Search.Index.Schemas;
 using Search.Reader.Application.Configs;
 using Search.Reader.Application.Projections;
 using Search.Reader.Application.Queries.Search.Catalogue;
+using Search.Reader.Persistence.Catalogue;
+using Search.Reader.Persistence.Highlighting;
 using Search.Reader.Persistence.Indexing;
 using Search.Reader.Persistence.Interfaces;
 using Search.Reader.Persistence.Repositories;
@@ -80,9 +82,16 @@ public sealed class SearchIndexes : IAsyncLifetime
 		CandidateWriter = new CatalogueCandidateIndexWriter(candidateHost, CandidateSchema);
 		ProducerWriter = new ProducerIndexWriter(producerHost, ProducerSchema);
 		ProductReplica = productReplica;
-		Products = new ProductSearchRepository(productReplica, ProductSchema);
-		Candidates = new CatalogueCandidateSearchRepository(candidateReplica, CandidateSchema);
-		Producers = new ProducerSearchRepository(producerReplica, ProducerSchema);
+		var highlighter = new Highlighter();
+		Products = new ProductSearchRepository(
+			productReplica,
+			new ProductSearchRequestBuilder(ProductSchema),
+			new ProductHighlighter(highlighter));
+		Candidates = new CatalogueCandidateSearchRepository(
+			candidateReplica,
+			new CatalogueCandidateSearchRequestBuilder(CandidateSchema),
+			new CatalogueCandidateHighlighter(highlighter));
+		Producers = new ProducerSearchRepository(producerReplica, new ProducerSearchRequestBuilder(ProducerSchema));
 		Sync();
 	}
 

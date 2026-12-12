@@ -4,15 +4,16 @@ using Lucene.Net.Search;
 using Search.Enums;
 using Search.Index.Fields;
 using Search.Reader.Application.Models.CatalogueSearch;
+using Search.Reader.Persistence.Querying;
 
-namespace Search.Reader.Persistence.Querying;
+namespace Search.Reader.Persistence.Catalogue;
 
 internal static class CatalogueTextQuery
 {
 	private const float TieBreaker = 0.1f;
 
 	public static Query Build<TEntity>(
-		CatalogueSearchCriteria criteria,
+		CatalogueTextCriteria criteria,
 		KeywordIndexField<TEntity> sku,
 		TextIndexField<TEntity> name)
 	{
@@ -34,14 +35,18 @@ internal static class CatalogueTextQuery
 	{
 		if (text.Length == 0) return null;
 		var queries = new List<Query?>();
-		if (modes.Contains(SearchMatchType.Exact))
+		if (modes.Allows(SearchMatchType.Exact, text.Length))
 			queries.Add(new TermQuery(field.Term(text)).Boost(100));
-		if (text.Length >= 2 && modes.Contains(SearchMatchType.StartsWith))
-			queries.Add(QueryParts.Match(field.Prefix, text, Occur.SHOULD)?.Boost(50));
-		if (text.Length >= 2 && modes.Contains(SearchMatchType.Contains))
-			queries.Add(QueryParts.Match(field.Contains, text, Occur.SHOULD)?.Boost(20));
-		if (text.Length >= 4 && modes.Contains(SearchMatchType.Fuzzy))
-			queries.Add(new FuzzyQuery(field.Term(text), QueryParts.AutoFuzziness(text.Length), 1).Boost(5));
+		if (modes.Allows(SearchMatchType.StartsWith, text.Length))
+			queries.Add(TextMatch.Any(field.Prefix, text)?.Boost(50));
+		if (modes.Allows(SearchMatchType.Contains, text.Length))
+			queries.Add(TextMatch.Any(field.Contains, text)?.Boost(20));
+		if (modes.Allows(SearchMatchType.Fuzzy, text.Length))
+			queries.Add(new FuzzyQuery(
+					field.Term(text),
+					SearchMatchRules.MaxEdits(text.Length),
+					SearchMatchRules.FuzzyPrefixLength)
+				.Boost(5));
 		return DisMax(queries);
 	}
 
@@ -52,18 +57,18 @@ internal static class CatalogueTextQuery
 	{
 		var keyword = field.Keyword;
 		var queries = new List<Query?>();
-		if (modes.Contains(SearchMatchType.Exact))
+		if (modes.Allows(SearchMatchType.Exact, text.Length))
 			queries.Add(new TermQuery(keyword.Term(text)).Boost(30));
-		if (text.Length >= 2 && modes.Contains(SearchMatchType.StartsWith))
+		if (modes.Allows(SearchMatchType.StartsWith, text.Length))
 			queries.Add(new PrefixQuery(keyword.Term(text)).Boost(15));
-		if (text.Length >= 2 && modes.Contains(SearchMatchType.Contains))
+		if (modes.Allows(SearchMatchType.Contains, text.Length))
 		{
 			queries.Add(new WildcardQuery(new Term(keyword.Name, $"*{EscapeWildcard(keyword.Normalize(text))}*")).Boost(8));
-			queries.Add(QueryParts.Match(field, text, Occur.MUST)?.Boost(6));
+			queries.Add(TextMatch.All(field, text)?.Boost(6));
 		}
 
-		if (text.Length >= 4 && modes.Contains(SearchMatchType.Fuzzy))
-			queries.Add(QueryParts.FuzzyMatch(field, text)?.Boost(2));
+		if (modes.Allows(SearchMatchType.Fuzzy, text.Length))
+			queries.Add(TextMatch.Fuzzy(field, text)?.Boost(2));
 		return DisMax(queries);
 	}
 
