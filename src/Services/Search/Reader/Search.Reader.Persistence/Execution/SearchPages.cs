@@ -3,6 +3,7 @@ using Search.Reader.Application.Models.CatalogueSearch;
 using Search.Reader.Persistence.Indexing;
 using Search.Reader.Persistence.Interfaces;
 using Search.Reader.Persistence.Models.Searching;
+using Search.Reader.Persistence.Querying;
 
 namespace Search.Reader.Persistence.Execution;
 
@@ -33,7 +34,7 @@ internal static class SearchPages
 		IEntityHighlighter<TEntity>? highlighter)
 		where TEntity : class
 	{
-		var query = Visible(request.Query, index.Schema.Hidden);
+		var query = QueryParts.ExcludeHidden(request.Query, index.Schema.Hidden);
 		var pagination = request.Pagination;
 		if (pagination.Size <= 0) return new SearchResult<TEntity>([], Count(searcher, query));
 
@@ -54,7 +55,7 @@ internal static class SearchPages
 		where TEntity : class
 	{
 		var hidden = index.Schema.Hidden;
-		var query = Visible(request.Query, hidden);
+		var query = QueryParts.ExcludeHidden(request.Query, hidden);
 		var total = request.Query is MatchAllDocsQuery
 			? searcher.IndexReader.NumDocs - (hidden is null ? 0 : Count(searcher, hidden))
 			: Count(searcher, query);
@@ -84,9 +85,6 @@ internal static class SearchPages
 				? highlighter.Highlight(entity, highlight)
 				: null);
 	}
-
-	private static Query Visible(Query query, Query? hidden)
-		=> hidden is null ? query : new BooleanQuery { { query, Occur.MUST }, { hidden, Occur.MUST_NOT } };
 
 	private static long Count(IndexSearcher searcher, Query query)
 	{

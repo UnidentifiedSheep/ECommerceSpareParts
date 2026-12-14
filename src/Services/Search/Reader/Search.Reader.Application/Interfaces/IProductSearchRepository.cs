@@ -6,4 +6,6 @@ namespace Search.Reader.Application.Interfaces;
 public interface IProductSearchRepository
 {
 	SearchResult<Product> Search(ProductSearchCriteria criteria);
+
+	IReadOnlyList<CharacteristicFacet> GetCharacteristicFacets(ProductSearchCriteria criteria);
 }

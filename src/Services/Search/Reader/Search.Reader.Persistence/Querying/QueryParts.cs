@@ -24,4 +24,7 @@ internal static class QueryParts
 
 	public static Query ApplyFilter(Query query, BooleanQuery? filter)
 		=> filter is null ? query : new FilteredQuery(query, new QueryWrapperFilter(filter));
+
+	public static Query ExcludeHidden(Query query, Query? hidden)
+		=> hidden is null ? query : new BooleanQuery { { query, Occur.MUST }, { hidden, Occur.MUST_NOT } };
 }

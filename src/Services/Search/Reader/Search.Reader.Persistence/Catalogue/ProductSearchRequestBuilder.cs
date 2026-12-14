@@ -13,14 +13,17 @@ internal sealed class ProductSearchRequestBuilder(ProductIndexSchema schema)
 {
 	public SearchRequest Build(ProductSearchCriteria criteria)
 	{
-		var query = QueryParts.ApplyFilter(
-			CatalogueTextQuery.Build(criteria.Text, schema.NormalizedSku, schema.Name),
-			Filter(criteria));
+		var query = BuildQuery(criteria);
 		var sort = string.IsNullOrWhiteSpace(criteria.Text.Query) && criteria.SortBy.Count == 0
 			? Sort.INDEXORDER
 			: schema.ToSort(criteria.SortBy);
 		return new SearchRequest(query, sort, criteria.Pagination, CatalogueHighlightQuery.From(criteria.Text));
 	}
+
+	public Query BuildQuery(ProductSearchCriteria criteria)
+		=> QueryParts.ApplyFilter(
+			CatalogueTextQuery.Build(criteria.Text, schema.NormalizedSku, schema.Name),
+			Filter(criteria));
 
 	private BooleanQuery? Filter(ProductSearchCriteria criteria)
 	{

@@ -86,7 +86,8 @@ public sealed class SearchIndexes : IAsyncLifetime
 		Products = new ProductSearchRepository(
 			productReplica,
 			new ProductSearchRequestBuilder(ProductSchema),
-			new ProductHighlighter(highlighter));
+			new ProductHighlighter(highlighter),
+			ProductSchema);
 		Candidates = new CatalogueCandidateSearchRepository(
 			candidateReplica,
 			new CatalogueCandidateSearchRequestBuilder(CandidateSchema),
