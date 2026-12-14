@@ -4,7 +4,9 @@ using FluentAssertions;
 using Search.Enums;
 using Search.Reader.Application.Models.CatalogueSearch;
 using Search.Reader.Application.Models.CatalogueSearch.Criteria;
+using Search.Reader.Application.Services;
 using Search.Writer.Application.Models.ProductUpdates;
+using ZiggyCreatures.Caching.Fusion;
 
 namespace Search.Reader.Tests.Persistence;
 
@@ -130,6 +132,46 @@ public sealed class CharacteristicFacetsTests : IAsyncLifetime
 				new CharacteristicFacet(20, 3, null),
 				new CharacteristicFacet(3000, 2, null));
 	}
+
+	[Fact]
+	public async Task Provider_CountsSelectedCharacteristicWithoutOwnFilter()
+		=> (await Provider().GetAsync(
+				Criteria() with { Attributes = Attributes(new CharacteristicSearchCriteria
+				{
+					CharacteristicId = 10,
+					NumericRange = new RangeCriteria<decimal> { Gte = 50 }
+				}) },
+				Token))
+			.Should()
+			.Equal(
+				new CharacteristicFacet(10, 3, new CharacteristicNumericRange(12.5m, 100m)),
+				new CharacteristicFacet(20, 1, null),
+				new CharacteristicFacet(3000, 1, null));
+
+	[Fact]
+	public async Task Provider_CountsEachSelectedCharacteristicWithOtherFilters()
+		=> (await Provider().GetAsync(
+				Criteria() with
+				{
+					Attributes = Attributes(
+						new CharacteristicSearchCriteria
+						{
+							CharacteristicId = 10,
+							NumericRange = new RangeCriteria<decimal> { Gte = 50 }
+						},
+						new CharacteristicSearchCriteria { CharacteristicId = 20, Values = ["M10"] })
+				},
+				Token))
+			.Should()
+			.Equal(
+				new CharacteristicFacet(10, 1, new CharacteristicNumericRange(12.5m, 12.5m)),
+				new CharacteristicFacet(20, 1, null));
+
+	private CatalogueCharacteristicsProvider Provider()
+		=> new(_indexes.Products, new FusionCache(new FusionCacheOptions()));
+
+	private static ProductAttributeCriteria Attributes(params CharacteristicSearchCriteria[] characteristics)
+		=> new() { Characteristics = characteristics };
 
 	private IReadOnlyList<CharacteristicFacet> Facets(ProductSearchCriteria criteria)
 		=> _indexes.Products.GetCharacteristicFacets(criteria);

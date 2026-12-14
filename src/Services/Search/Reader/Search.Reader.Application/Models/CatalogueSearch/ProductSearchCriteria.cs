@@ -22,5 +22,5 @@ public sealed record ProductSearchCriteria
 		=> string.IsNullOrWhiteSpace(Text.Query) &&
 			ProducerIds.Count == 0 &&
 			ProductGroupIds.Count == 0 &&
-			Attributes is null;
+			(Attributes is null || Attributes.IsEmpty);
 }
