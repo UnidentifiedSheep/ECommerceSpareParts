@@ -71,6 +71,7 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 
 	public Task StartAsync(CancellationToken cancellationToken)
 	{
+		DeleteStaleDirectories();
 		_loop = Task.Run(RunAsync, CancellationToken.None);
 		return Task.CompletedTask;
 	}
@@ -89,6 +90,20 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 		_searchers.Dispose();
 		_writer.Dispose();
 		_directory.Dispose();
+	}
+
+	private void DeleteStaleDirectories()
+	{
+		foreach (var path in StaleIndexDirectories.Find(_options.IndexPath, _schema))
+			try
+			{
+				System.IO.Directory.Delete(path, recursive: true);
+				_logger.LogInformation("Stale index directory {Path} deleted.", path);
+			}
+			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+			{
+				_logger.LogWarning(exception, "Failed to delete stale index directory {Path}.", path);
+			}
 	}
 
 	private async Task RunAsync()

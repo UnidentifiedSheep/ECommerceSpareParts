@@ -5,7 +5,6 @@ using Search.Enums;
 using Search.Index;
 using Search.Index.Schemas;
 using Search.Writer.Application.Models.ProductUpdates;
-using Search.Writer.Persistence.Indexing;
 using Search.Writer.Persistence.Writers;
 
 namespace Search.Writer.Tests.Persistence;
@@ -131,14 +130,32 @@ public sealed class ProductIndexWriterTests : IAsyncLifetime
 		var replicator = _index.Host.Replicator;
 		var initial = replicator.CheckForUpdate(null);
 		initial.Should().NotBeNull();
-		replicator.Release(initial!.Id);
+		replicator.Release(initial.Id);
 
 		await Writer.ApplyUpdates([Core(1, Now)], Token);
 
 		var update = replicator.CheckForUpdate(initial.Version);
 		update.Should().NotBeNull();
-		update!.Version.Should().NotBe(initial.Version);
+		update.Version.Should().NotBe(initial.Version);
 		replicator.Release(update.Id);
+	}
+
+	[Fact]
+	public async Task Start_DeletesOlderVersionsOfSameIndexOnly()
+	{
+		var stale = $"{Schema.IndexName}-v{Schema.Version - 1}";
+		var other = $"producers-v{Schema.Version - 1}";
+		await using var index = await TestIndex<Product>.Start(
+			Schema,
+			root =>
+			{
+				Directory.CreateDirectory(Path.Combine(root, stale));
+				Directory.CreateDirectory(Path.Combine(root, other));
+			});
+
+		Directory.Exists(Path.Combine(index.Root, stale)).Should().BeFalse();
+		Directory.Exists(Path.Combine(index.Root, other)).Should().BeTrue();
+		Directory.Exists(Path.Combine(index.Root, Schema.VersionedName)).Should().BeTrue();
 	}
 
 	private static ProductCoreUpdate Core(int id, DateTime updatedAt)

@@ -22,9 +22,12 @@ internal sealed class TestIndex<TEntity> : IAsyncDisposable where TEntity : clas
 
 	public IndexHost<TEntity> Host { get; private set; }
 
-	public static async Task<TestIndex<TEntity>> Start(IndexSchema<TEntity> schema)
+	public string Root => _root;
+
+	public static async Task<TestIndex<TEntity>> Start(IndexSchema<TEntity> schema, Action<string>? prepareRoot = null)
 	{
 		var root = Path.Combine(Path.GetTempPath(), $"search-writer-tests-{Guid.NewGuid():N}");
+		prepareRoot?.Invoke(root);
 		var host = Create(root, schema);
 		await host.StartAsync(CancellationToken.None);
 		return new TestIndex<TEntity>(root, schema, host);
