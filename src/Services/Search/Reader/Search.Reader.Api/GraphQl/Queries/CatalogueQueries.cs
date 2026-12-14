@@ -4,10 +4,13 @@ using GraphQL.Common.Extensions;
 using HotChocolate;
 using MediatR;
 using Search.Reader.Api.GraphQl.Types;
+using Search.Reader.Api.GraphQl.Types.Characteristics;
 using Search.Reader.Api.GraphQl.Types.Highlights;
 using Search.Reader.Api.GraphQl.Types.Inputs.CatalogueSearch;
 using Search.Reader.Application.Models.CatalogueSearch;
 using Search.Reader.Application.Queries.Search.Catalogue;
+using Search.Reader.Application.Queries.Search.CatalogueCharacteristics;
+using Search.Reader.Application.Queries.Search.CatalogueCharacteristicValues;
 using Search.Enums;
 
 namespace Search.Reader.Api.GraphQl.Queries;
@@ -63,6 +66,65 @@ public sealed class CatalogueQueries
 					})
 					.ToArray()
 			}
+		};
+	}
+
+	[GraphQLName("characteristics")]
+	[RequireAllPermissions(PermissionCodes.ARTICLES_GET_MAIN)]
+	[GraphQLNonNullType(false, false)]
+	public async Task<IReadOnlyCollection<GqlCharacteristicFacet>> GetCharacteristicsAsync(
+		ISender sender,
+		GqlCatalogueProductFilterInput filter,
+		CancellationToken ct)
+	{
+		var facets = await sender.Send(
+			new GetCatalogueCharacteristicsQuery(
+				filter.Query,
+				(filter.SkuModes ?? CatalogueSearchDefaults.SkuModes).ToHashSet(),
+				(filter.NameModes ?? CatalogueSearchDefaults.NameModes).ToHashSet(),
+				filter.ProducerIds ?? [],
+				filter.ProductGroupIds ?? [],
+				filter.ProductCriteria?.ToCriteria()),
+			ct);
+
+		return facets
+			.Select(facet => new GqlCharacteristicFacet
+			{
+				Characteristic = new GqlCharacteristic(facet.CharacteristicId),
+				ProductCount = facet.ProductCount,
+				Numeric = facet.Numeric is { } numeric
+					? new GqlCharacteristicNumericRange { Min = numeric.Min, Max = numeric.Max }
+					: null
+			})
+			.ToArray();
+	}
+
+	[GraphQLName("characteristicValues")]
+	[RequireAllPermissions(PermissionCodes.ARTICLES_GET_MAIN)]
+	public async Task<GqlCharacteristicValues> GetCharacteristicValuesAsync(
+		ISender sender,
+		int characteristicId,
+		GqlCatalogueProductFilterInput filter,
+		CancellationToken ct)
+	{
+		var result = await sender.Send(
+			new GetCatalogueCharacteristicValuesQuery(
+				characteristicId,
+				filter.Query,
+				(filter.SkuModes ?? CatalogueSearchDefaults.SkuModes).ToHashSet(),
+				(filter.NameModes ?? CatalogueSearchDefaults.NameModes).ToHashSet(),
+				filter.ProducerIds ?? [],
+				filter.ProductGroupIds ?? [],
+				filter.ProductCriteria?.ToCriteria()),
+			ct);
+
+		return new GqlCharacteristicValues
+		{
+			Characteristic = new GqlCharacteristic(result.CharacteristicId),
+			Total = result.Total,
+			Values = result.Values
+				.Select(value => new GqlCharacteristicValue { Value = value.Value, ProductCount = value.ProductCount })
+				.ToArray()
 		};
 	}
 }

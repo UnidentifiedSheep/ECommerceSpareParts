@@ -42,6 +42,27 @@ public sealed class ReplicationTests : IAsyncLifetime
 		reopened.Search(searcher => searcher.Search(new MatchAllDocsQuery(), 10).TotalHits).Should().Be(1);
 	}
 
+	[Fact]
+	public async Task Start_DeletesOlderVersionsAndTheirSessions()
+	{
+		var schema = _indexes.ProductSchema;
+		var stale = $"{schema.IndexName}-v{schema.Version - 1}";
+		var other = $"producers-v{schema.Version - 1}";
+		var sessions = Path.Combine(_indexes.ReaderPath, ".sessions");
+		Directory.CreateDirectory(Path.Combine(_indexes.ReaderPath, stale));
+		Directory.CreateDirectory(Path.Combine(_indexes.ReaderPath, other));
+		Directory.CreateDirectory(Path.Combine(sessions, stale));
+
+		using var replica = _indexes.OpenReplica(schema, new Lucene.Net.Replicator.LocalReplicator());
+		await replica.StartAsync(Token);
+		await replica.StopAsync(Token);
+
+		Directory.Exists(Path.Combine(_indexes.ReaderPath, stale)).Should().BeFalse();
+		Directory.Exists(Path.Combine(sessions, stale)).Should().BeFalse();
+		Directory.Exists(Path.Combine(_indexes.ReaderPath, other)).Should().BeTrue();
+		Directory.Exists(Path.Combine(_indexes.ReaderPath, schema.VersionedName)).Should().BeTrue();
+	}
+
 	private int Count() => _indexes.ProductReplica.Search(searcher => searcher.Search(new MatchAllDocsQuery(), 10).TotalHits);
 
 	private static ProductCoreUpdate Product(int id)

@@ -25,7 +25,7 @@ public sealed record SearchInCatalogueQuery(
 	CandidateMappingStatus CandidateMappingStatus = CandidateMappingStatus.Unmapped,
 	bool IncludeHighlights = false,
 	IReadOnlyCollection<int>? ProductGroupIds = null,
-	ProductAttributeCriteria? ProductCriteria = null) : IQuery<SearchInCatalogueResult>;
+	ProductAttributeCriteria? ProductCriteria = null) : IQuery<SearchInCatalogueResult>, ICatalogueProductFilter;
 
 public sealed record SearchInCatalogueSection<T>(IReadOnlyCollection<T> Items, long Total);
 

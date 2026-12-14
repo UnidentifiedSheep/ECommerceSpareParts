@@ -86,7 +86,8 @@ public sealed class SearchIndexes : IAsyncLifetime
 		Products = new ProductSearchRepository(
 			productReplica,
 			new ProductSearchRequestBuilder(ProductSchema),
-			new ProductHighlighter(highlighter));
+			new ProductHighlighter(highlighter),
+			ProductSchema);
 		Candidates = new CatalogueCandidateSearchRepository(
 			candidateReplica,
 			new CatalogueCandidateSearchRequestBuilder(CandidateSchema),
@@ -101,6 +102,8 @@ public sealed class SearchIndexes : IAsyncLifetime
 			sync();
 	}
 
+	internal string ReaderPath => Path.Combine(_root, "reader");
+
 	internal ReplicaIndex<TEntity> OpenReplica<TEntity>(IndexSchema<TEntity> schema, IReplicator replicator)
 		where TEntity : class
 		=> new(
@@ -108,7 +111,7 @@ public sealed class SearchIndexes : IAsyncLifetime
 			new FixedReplicatorFactory(replicator),
 			Options.Create(new SearchReaderOptions
 			{
-				IndexPath = Path.Combine(_root, "reader"),
+				IndexPath = ReaderPath,
 				WriterUrl = "http://unused",
 				PollInterval = TimeSpan.FromHours(1)
 			}),

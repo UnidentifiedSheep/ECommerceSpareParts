@@ -81,7 +81,10 @@ internal sealed class ReplicaIndex<TEntity> : IReplicaIndex, IHostedService, IDi
 
 	public Task StartAsync(CancellationToken cancellationToken)
 	{
-		var sessions = Path.Combine(_options.IndexPath, ".sessions", Name);
+		var sessionsRoot = Path.Combine(_options.IndexPath, ".sessions");
+		DeleteStaleDirectories(_options.IndexPath);
+		DeleteStaleDirectories(sessionsRoot);
+		var sessions = Path.Combine(sessionsRoot, Name);
 		_client = new LoggingReplicationClient(
 			new ObservedReplicator(_replicatorFactory.Create(Name), OnPolled),
 			new IndexReplicationHandler(_directory, OnRevisionReady),
@@ -107,6 +110,20 @@ internal sealed class ReplicaIndex<TEntity> : IReplicaIndex, IHostedService, IDi
 	}
 
 	internal void UpdateNow() => _client?.UpdateNow();
+
+	private void DeleteStaleDirectories(string root)
+	{
+		foreach (var path in StaleIndexDirectories.Find(root, _schema))
+			try
+			{
+				System.IO.Directory.Delete(path, recursive: true);
+				_logger.LogInformation("Stale index directory {Path} deleted.", path);
+			}
+			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+			{
+				_logger.LogWarning(exception, "Failed to delete stale index directory {Path}.", path);
+			}
+	}
 
 	private void OnRevisionReady()
 	{

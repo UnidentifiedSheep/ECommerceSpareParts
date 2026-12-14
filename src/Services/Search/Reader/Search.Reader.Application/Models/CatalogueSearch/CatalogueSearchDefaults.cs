@@ -4,6 +4,8 @@ namespace Search.Reader.Application.Models.CatalogueSearch;
 
 public static class CatalogueSearchDefaults
 {
+	public const int MaxCharacteristicValues = 2000;
+
 	public static readonly IReadOnlySet<SearchMatchType> SkuModes = new HashSet<SearchMatchType>
 	{
 		SearchMatchType.Exact,

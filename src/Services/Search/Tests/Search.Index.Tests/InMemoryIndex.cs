@@ -29,6 +29,12 @@ public sealed class InMemoryIndex<TEntity> : IDisposable where TEntity : class
 		return hits.ScoreDocs.Select(hit => _schema.FromDocument(searcher.Doc(hit.Doc))).ToArray();
 	}
 
+	public TResult Read<TResult>(Func<IndexReader, TResult> read)
+	{
+		using var reader = DirectoryReader.Open(_writer, applyAllDeletes: true);
+		return read(reader);
+	}
+
 	public void Dispose()
 	{
 		_writer.Dispose();

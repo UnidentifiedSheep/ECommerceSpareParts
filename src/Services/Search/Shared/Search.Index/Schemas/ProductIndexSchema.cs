@@ -1,3 +1,4 @@
+using Extensions;
 using Lucene.Net.Search;
 using Search.Entities;
 using Search.Enums;
@@ -24,8 +25,10 @@ public sealed class ProductIndexSchema : IndexSchema<Product>
 		Stocks = MapKeyed(product => product.Stocks, stock => stock.Key)
 			.WithNumber(stock => stock.Value, sortable: true, sortMissing: 0);
 		Characteristics = MapKeyed(product => product.Characteristics, characteristic => characteristic.CharacteristicId)
-			.WithKeyword(characteristic => characteristic.Value)
-			.WithNumber(characteristic => (double?)characteristic.NumericValue);
+			.WithKeyword(characteristic => characteristic.Value.ToNormalized())
+			.WithNumber(characteristic => (double?)characteristic.NumericValue)
+			.WithSummary()
+			.WithValues(characteristic => characteristic.Value.Trim());
 		Length = MapDouble(product => product.Dimensions!.LengthM).Sortable();
 		Width = MapDouble(product => product.Dimensions!.WidthM).Sortable();
 		Height = MapDouble(product => product.Dimensions!.HeightM).Sortable();
@@ -35,7 +38,7 @@ public sealed class ProductIndexSchema : IndexSchema<Product>
 
 	public override string IndexName => "products";
 
-	public override int Version => 1;
+	public override int Version => 2;
 
 	public override Query Hidden
 		=> ReadinessStatus.Range((int)ProductReadinessStatus.Partial, (int)ProductReadinessStatus.Deleted);

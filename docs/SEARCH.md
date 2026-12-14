@@ -101,7 +101,9 @@ so a resync can be repeated at any time.
 
 Bump `Version` of the schema in `Search.Index` when a field, analyzer or mapping changes. The writer then creates a new
 empty `{name}-v{N+1}` index and readers switch to it, so search results stay empty until the resync above finishes.
-Plan this as a maintenance step. Old `-v{N}` directories can be removed from the volumes afterwards.
+Plan this as a maintenance step. On start the writer and every reader delete older `{name}-v{M}` directories (M < N+1)
+of the same index from their volume, readers also delete the matching `.sessions` directories. Rolling back to a lower
+schema version therefore starts from an empty index and needs a resync.
 
 ### Deleted products
 
