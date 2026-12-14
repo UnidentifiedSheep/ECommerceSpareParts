@@ -31,6 +31,7 @@ public static class ServiceProvider
 		services.AddReplica<Product, ProductIndexSchema>();
 		services.AddReplica<Producer, ProducerIndexSchema>();
 		services.AddReplica<CatalogueCandidate, CatalogueCandidateIndexSchema>();
+		services.AddReplica<Characteristic, CharacteristicIndexSchema>();
 
 		services.AddSingleton<IHighlighter, Highlighter>();
 		services.AddSingleton<IEntityHighlighter<Product>, ProductHighlighter>();
@@ -43,6 +44,7 @@ public static class ServiceProvider
 		services.AddSingleton<IProductSearchRepository, ProductSearchRepository>();
 		services.AddSingleton<ICatalogueCandidateSearchRepository, CatalogueCandidateSearchRepository>();
 		services.AddSingleton<IProducerSearchRepository, ProducerSearchRepository>();
+		services.AddSingleton<ICharacteristicNameRepository, CharacteristicNameRepository>();
 		return services;
 	}
 

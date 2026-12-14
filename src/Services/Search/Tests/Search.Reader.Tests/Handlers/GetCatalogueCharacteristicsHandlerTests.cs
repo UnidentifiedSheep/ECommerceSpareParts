@@ -11,13 +11,21 @@ namespace Search.Reader.Tests.Handlers;
 public sealed class GetCatalogueCharacteristicsHandlerTests
 {
 	private readonly Mock<ICatalogueCharacteristicsProvider> _provider = new();
+	private readonly Mock<ICharacteristicNameRepository> _names = new();
+
+	public GetCatalogueCharacteristicsHandlerTests()
+		=> _names.Setup(x => x.GetNames()).Returns(new Dictionary<int, string> { [10] = "Thread" });
 
 	private static CancellationToken Token => TestContext.Current.CancellationToken;
 
 	[Fact]
 	public async Task Handle_BuildsCriteriaAndReturnsProviderResult()
 	{
-		IReadOnlyList<CharacteristicFacet> facets = [new CharacteristicFacet(10, 3, null)];
+		IReadOnlyList<CharacteristicFacet> facets =
+		[
+			new(10, 3, new CharacteristicNumericRange(1, 5)),
+			new(20, 1, null)
+		];
 		ProductSearchCriteria? received = null;
 		_provider
 			.Setup(x => x.GetAsync(It.IsAny<ProductSearchCriteria>(), Token))
@@ -30,11 +38,14 @@ public sealed class GetCatalogueCharacteristicsHandlerTests
 		var skuModes = new HashSet<SearchMatchType> { SearchMatchType.StartsWith };
 		var nameModes = new HashSet<SearchMatchType> { SearchMatchType.Exact };
 
-		var result = await new GetCatalogueCharacteristicsHandler(_provider.Object).Handle(
+		var result = await CreateHandler().Handle(
 			new GetCatalogueCharacteristicsQuery(" oil ", skuModes, nameModes, [42, 42, 7], [5, 5], attributes),
 			Token);
 
-		result.Should().BeSameAs(facets);
+		result.Characteristics.Should()
+			.Equal(
+				new CatalogueCharacteristic(10, "Thread", 3, new CharacteristicNumericRange(1, 5)),
+				new CatalogueCharacteristic(20, "#20", 1, null));
 		received.Should().NotBeNull();
 		received!.Text.Query.Should().Be("oil");
 		received.Text.SkuModes.Should().BeSameAs(skuModes);
@@ -53,10 +64,12 @@ public sealed class GetCatalogueCharacteristicsHandlerTests
 			.Callback<ProductSearchCriteria, CancellationToken>((criteria, _) => received = criteria)
 			.ReturnsAsync([]);
 
-		await new GetCatalogueCharacteristicsHandler(_provider.Object).Handle(
+		await CreateHandler().Handle(
 			new GetCatalogueCharacteristicsQuery(null, new HashSet<SearchMatchType>(), new HashSet<SearchMatchType>(), []),
 			Token);
 
 		received!.IsUnfiltered.Should().BeTrue();
 	}
+
+	private GetCatalogueCharacteristicsHandler CreateHandler() => new(_provider.Object, _names.Object);
 }

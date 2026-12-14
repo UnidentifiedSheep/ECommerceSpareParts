@@ -47,6 +47,8 @@
     "lrt.product.characteristics.import.missing.reference": "İçe aktarma durduruldu: başvurulan ürün veya özellik bulunamadı. Toplu işlem satırları: {StartRow|int}–{EndRow|int}. Kısıtlama: {ConstraintName|string}.",
     "lrt.producer.synchronization.name": "Üretici senkronizasyonu",
     "lrt.producer.synchronization.description": "Bağlı servislerdeki üretici verilerini günceller.",
+    "lrt.characteristic.synchronization.name": "Özellik senkronizasyonu",
+    "lrt.characteristic.synchronization.description": "Bağlı servislerdeki özellik adlarını günceller.",
     "lrt.product.synchronization.name": "Ürün senkronizasyonu",
     "lrt.product.synchronization.description": "Bağlı servislerdeki ürün verilerini günceller.",
     "lrt.product.synchronization.parts.name": "Ürün veri bölümleri",

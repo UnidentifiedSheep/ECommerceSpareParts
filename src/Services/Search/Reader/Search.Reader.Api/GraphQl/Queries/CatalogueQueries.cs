@@ -77,7 +77,7 @@ public sealed class CatalogueQueries
 		GqlCatalogueProductFilterInput filter,
 		CancellationToken ct)
 	{
-		var facets = await sender.Send(
+		var result = await sender.Send(
 			new GetCatalogueCharacteristicsQuery(
 				filter.Query,
 				(filter.SkuModes ?? CatalogueSearchDefaults.SkuModes).ToHashSet(),
@@ -87,10 +87,11 @@ public sealed class CatalogueQueries
 				filter.ProductCriteria?.ToCriteria()),
 			ct);
 
-		return facets
+		return result.Characteristics
 			.Select(facet => new GqlCharacteristicFacet
 			{
-				Characteristic = new GqlCharacteristic(facet.CharacteristicId),
+				CharacteristicId = facet.CharacteristicId,
+				Name = facet.Name,
 				ProductCount = facet.ProductCount,
 				Numeric = facet.Numeric is { } numeric
 					? new GqlCharacteristicNumericRange { Min = numeric.Min, Max = numeric.Max }
@@ -120,7 +121,8 @@ public sealed class CatalogueQueries
 
 		return new GqlCharacteristicValues
 		{
-			Characteristic = new GqlCharacteristic(result.CharacteristicId),
+			CharacteristicId = result.CharacteristicId,
+			Name = result.Name,
 			Total = result.Total,
 			Values = result.Values
 				.Select(value => new GqlCharacteristicValue { Value = value.Value, ProductCount = value.ProductCount })

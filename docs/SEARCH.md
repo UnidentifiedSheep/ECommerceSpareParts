@@ -64,6 +64,7 @@ flowchart LR
 | `products-v{N}` | `ProductIndexSchema` | Products, characteristics, dimensions, weight, stocks per storage. Only `Ready` products are searchable. |
 | `catalogue-candidates-v{N}` | `CatalogueCandidateIndexSchema` | Supplier catalogue candidates. |
 | `producers-v{N}` | `ProducerIndexSchema` | Producers with aliases (n-gram name search). |
+| `characteristics-v{N}` | `CharacteristicIndexSchema` | Characteristic names for catalogue facets (`characteristicId` → `name`), updated by `CharacteristicUpdatedEvent` and removed by `CharacteristicDeletedEvent`. |
 
 Field names, analyzers and Lucene field types live only in `Search.Index`; both writer and reader use the same schema
 classes. Each document also stores its full entity as JSON in `_source`.
@@ -95,7 +96,7 @@ classes. Each document also stores its full entity as JSON in `_source`.
 ### Full resynchronisation
 
 Search never triggers a resync on its own. To rebuild the indexes (first deployment, lost writer volume, schema version
-change) run the synchronisation LRTs in Main for products, producers and catalogue candidates. Updates are idempotent,
+change) run the synchronisation LRTs in Main for products, producers, characteristics and catalogue candidates. Updates are idempotent,
 so a resync can be repeated at any time.
 
 ### Changing an index schema

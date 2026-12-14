@@ -47,6 +47,8 @@
     "lrt.product.characteristics.import.missing.reference": "Import interrupted: a referenced product or characteristic is missing. Batch rows: {StartRow|int}–{EndRow|int}. Constraint: {ConstraintName|string}.",
     "lrt.producer.synchronization.name": "Producer synchronization",
     "lrt.producer.synchronization.description": "Updates producer data in connected services.",
+    "lrt.characteristic.synchronization.name": "Characteristic synchronization",
+    "lrt.characteristic.synchronization.description": "Updates characteristic names in connected services.",
     "lrt.product.synchronization.name": "Product synchronization",
     "lrt.product.synchronization.description": "Updates product data in connected services.",
     "lrt.product.synchronization.parts.name": "Product data sections",

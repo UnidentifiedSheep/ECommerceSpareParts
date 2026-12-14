@@ -12,6 +12,10 @@ public sealed class GetCatalogueCharacteristicValuesHandlerTests
 	private static CancellationToken Token => TestContext.Current.CancellationToken;
 
 	private readonly Mock<ICatalogueCharacteristicsProvider> _provider = new();
+	private readonly Mock<ICharacteristicNameRepository> _names = new();
+
+	public GetCatalogueCharacteristicValuesHandlerTests()
+		=> _names.Setup(x => x.GetNames()).Returns(new Dictionary<int, string> { [20] = "Thread" });
 
 	[Fact]
 	public async Task Handle_PassesCriteriaAndCharacteristic()
@@ -25,7 +29,7 @@ public sealed class GetCatalogueCharacteristicValuesHandlerTests
 
 		var result = await Handle(Query(" oil ") with { ProducerIds = [42, 42] });
 
-		result.Should().BeEquivalentTo(new CharacteristicValuesResult(20, 1, values));
+		result.Should().BeEquivalentTo(new GetCatalogueCharacteristicValuesResult(20, "Thread", 1, values));
 		received!.Text.Query.Should().Be("oil");
 		received.ProducerIds.Should().Equal(42);
 	}
@@ -46,8 +50,19 @@ public sealed class GetCatalogueCharacteristicValuesHandlerTests
 		result.Values.Should().Equal(values.Take(CatalogueSearchDefaults.MaxCharacteristicValues));
 	}
 
-	private Task<CharacteristicValuesResult> Handle(GetCatalogueCharacteristicValuesQuery query)
-		=> new GetCatalogueCharacteristicValuesHandler(_provider.Object).Handle(query, Token);
+	[Fact]
+	public async Task Handle_WithoutName_UsesPlaceholder()
+	{
+		_names.Setup(x => x.GetNames()).Returns(new Dictionary<int, string>());
+		_provider
+			.Setup(x => x.GetValuesAsync(It.IsAny<ProductSearchCriteria>(), 20, Token))
+			.ReturnsAsync([]);
+
+		(await Handle(Query())).Name.Should().Be("#20");
+	}
+
+	private Task<GetCatalogueCharacteristicValuesResult> Handle(GetCatalogueCharacteristicValuesQuery query)
+		=> new GetCatalogueCharacteristicValuesHandler(_provider.Object, _names.Object).Handle(query, Token);
 
 	private static GetCatalogueCharacteristicValuesQuery Query(string? text = null)
 		=> new(

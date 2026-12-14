@@ -14,17 +14,20 @@ public sealed record GetCatalogueCharacteristicValuesQuery(
 	IReadOnlySet<SearchMatchType> NameModes,
 	IReadOnlyCollection<int> ProducerIds,
 	IReadOnlyCollection<int>? ProductGroupIds = null,
-	ProductAttributeCriteria? ProductCriteria = null) : IQuery<CharacteristicValuesResult>, ICatalogueProductFilter;
+	ProductAttributeCriteria? ProductCriteria = null) : IQuery<GetCatalogueCharacteristicValuesResult>, ICatalogueProductFilter;
 
-public sealed record CharacteristicValuesResult(
+public sealed record GetCatalogueCharacteristicValuesResult(
 	int CharacteristicId,
+	string Name,
 	long Total,
 	IReadOnlyList<CharacteristicValueFacet> Values);
 
-public sealed class GetCatalogueCharacteristicValuesHandler(ICatalogueCharacteristicsProvider provider)
-	: IQueryHandler<GetCatalogueCharacteristicValuesQuery, CharacteristicValuesResult>
+public sealed class GetCatalogueCharacteristicValuesHandler(
+	ICatalogueCharacteristicsProvider provider,
+	ICharacteristicNameRepository names)
+	: IQueryHandler<GetCatalogueCharacteristicValuesQuery, GetCatalogueCharacteristicValuesResult>
 {
-	public async Task<CharacteristicValuesResult> Handle(
+	public async Task<GetCatalogueCharacteristicValuesResult> Handle(
 		GetCatalogueCharacteristicValuesQuery request,
 		CancellationToken cancellationToken)
 	{
@@ -33,8 +36,9 @@ public sealed class GetCatalogueCharacteristicValuesHandler(ICatalogueCharacteri
 			request.CharacteristicId,
 			cancellationToken);
 
-		return new CharacteristicValuesResult(
+		return new GetCatalogueCharacteristicValuesResult(
 			request.CharacteristicId,
+			names.GetNames().NameOf(request.CharacteristicId),
 			values.Count,
 			values.Take(CatalogueSearchDefaults.MaxCharacteristicValues).ToArray());
 	}

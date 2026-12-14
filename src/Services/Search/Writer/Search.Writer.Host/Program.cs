@@ -9,6 +9,7 @@ using MassTransit;
 using RabbitMq.Extensions;
 using Search.Writer.Application;
 using Search.Writer.Application.Consumers.CatalogueCandidate;
+using Search.Writer.Application.Consumers.Characteristic;
 using Search.Writer.Application.Consumers.Producer;
 using Search.Writer.Application.Consumers.Product;
 using Search.Writer.Host.HealthChecks;
@@ -29,6 +30,8 @@ builder.Services.AddRedisHealthCheck();
 builder.Services.AddMassTransit(x =>
 {
 	x.AddConsumer<ProducerUpdatedConsumer, ProducerUpdatedConsumerDefinition>();
+	x.AddConsumer<CharacteristicUpdatedConsumer, CharacteristicUpdatedConsumerDefinition>();
+	x.AddConsumer<CharacteristicDeletedConsumer, CharacteristicDeletedConsumerDefinition>();
 	x.AddConsumer<ProductUpdatedConsumer, ProductUpdatedConsumerDefinition>();
 	x.AddConsumer<ProductStocksUpdatedConsumer, ProductStocksUpdatedConsumerDefinition>();
 	x.AddConsumer<ProductStocksSnapshotConsumer, ProductStocksSnapshotConsumerDefinition>();
@@ -69,6 +72,8 @@ builder.Services.AddMassTransit(x =>
 				ep.ConfigureConsumer<CatalogueCandidateUpdatedConsumer>(context);
 				ep.ConfigureConsumer<CatalogueCandidateDeletedConsumer>(context);
 				ep.ConfigureConsumer<ProducerUpdatedConsumer>(context);
+				ep.ConfigureConsumer<CharacteristicUpdatedConsumer>(context);
+				ep.ConfigureConsumer<CharacteristicDeletedConsumer>(context);
 			});
 	});
 });

@@ -26,10 +26,12 @@ public static class ServiceProvider
 		services.AddIndex<Product, ProductIndexSchema>();
 		services.AddIndex<Producer, ProducerIndexSchema>();
 		services.AddIndex<CatalogueCandidate, CatalogueCandidateIndexSchema>();
+		services.AddIndex<Characteristic, CharacteristicIndexSchema>();
 
 		services.AddSingleton<IProductIndexWriter, ProductIndexWriter>();
 		services.AddSingleton<IProducerIndexWriter, ProducerIndexWriter>();
 		services.AddSingleton<ICatalogueCandidateIndexWriter, CatalogueCandidateIndexWriter>();
+		services.AddSingleton<ICharacteristicIndexWriter, CharacteristicIndexWriter>();
 		services.AddSingleton<IProducerSearchDocumentProvider, MainProducerSearchDocumentProvider>();
 		return services;
 	}

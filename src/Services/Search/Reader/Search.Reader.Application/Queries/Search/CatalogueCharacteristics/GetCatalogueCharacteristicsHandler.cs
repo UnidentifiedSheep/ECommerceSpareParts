@@ -13,13 +13,33 @@ public sealed record GetCatalogueCharacteristicsQuery(
 	IReadOnlySet<SearchMatchType> NameModes,
 	IReadOnlyCollection<int> ProducerIds,
 	IReadOnlyCollection<int>? ProductGroupIds = null,
-	ProductAttributeCriteria? ProductCriteria = null) : IQuery<IReadOnlyList<CharacteristicFacet>>, ICatalogueProductFilter;
+	ProductAttributeCriteria? ProductCriteria = null) : IQuery<GetCatalogueCharacteristicsResult>, ICatalogueProductFilter;
 
-public sealed class GetCatalogueCharacteristicsHandler(ICatalogueCharacteristicsProvider provider)
-	: IQueryHandler<GetCatalogueCharacteristicsQuery, IReadOnlyList<CharacteristicFacet>>
+public sealed record GetCatalogueCharacteristicsResult(IReadOnlyList<CatalogueCharacteristic> Characteristics);
+
+public sealed record CatalogueCharacteristic(
+	int CharacteristicId,
+	string Name,
+	long ProductCount,
+	CharacteristicNumericRange? Numeric);
+
+public sealed class GetCatalogueCharacteristicsHandler(
+	ICatalogueCharacteristicsProvider provider,
+	ICharacteristicNameRepository names)
+	: IQueryHandler<GetCatalogueCharacteristicsQuery, GetCatalogueCharacteristicsResult>
 {
-	public Task<IReadOnlyList<CharacteristicFacet>> Handle(
+	public async Task<GetCatalogueCharacteristicsResult> Handle(
 		GetCatalogueCharacteristicsQuery request,
 		CancellationToken cancellationToken)
-		=> provider.GetAsync(request.ToProductSearchCriteria(), cancellationToken);
+	{
+		var facets = await provider.GetAsync(request.ToProductSearchCriteria(), cancellationToken);
+		var characteristicNames = names.GetNames();
+		return new GetCatalogueCharacteristicsResult(facets
+			.Select(facet => new CatalogueCharacteristic(
+				facet.CharacteristicId,
+				characteristicNames.NameOf(facet.CharacteristicId),
+				facet.ProductCount,
+				facet.Numeric))
+			.ToArray());
+	}
 }
