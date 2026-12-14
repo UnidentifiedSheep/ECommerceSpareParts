@@ -139,6 +139,7 @@ public sealed class SearchIndexes : IAsyncLifetime
 				PublishInterval = TimeSpan.Zero
 			}),
 			TimeProvider.System,
+			new PreviousVersionReindexer<TEntity>(schema, NullLogger<PreviousVersionReindexer<TEntity>>.Instance),
 			NullLogger<IndexHost<TEntity>>.Instance);
 		await host.StartAsync(CancellationToken.None);
 		_cleanup.Add(async () =>

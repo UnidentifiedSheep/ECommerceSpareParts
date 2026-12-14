@@ -40,6 +40,7 @@ public static class ServiceProvider
 	{
 		services.AddSingleton<TSchema>();
 		services.AddSingleton<IndexSchema<TEntity>>(provider => provider.GetRequiredService<TSchema>());
+		services.AddSingleton<IIndexReindexer<TEntity>, PreviousVersionReindexer<TEntity>>();
 		services.AddSingleton<IndexHost<TEntity>>();
 		services.AddSingleton<IHostedService>(provider => provider.GetRequiredService<IndexHost<TEntity>>());
 		services.AddSingleton<IReplicatedIndex>(provider => provider.GetRequiredService<IndexHost<TEntity>>());

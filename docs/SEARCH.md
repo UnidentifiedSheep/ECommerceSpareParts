@@ -76,7 +76,8 @@ classes. Each document also stores its full entity as JSON in `_source`.
     "IndexPath": "/app/data/indexes",
     "QueueCapacity": 10000,
     "MaxBatchSize": 500,
-    "PublishInterval": "00:00:01"
+    "PublishInterval": "00:00:01",
+    "ReindexFromPreviousVersion": true
   },
   "SearchReader": {
     "IndexPath": "/app/data/indexes",
@@ -100,9 +101,20 @@ so a resync can be repeated at any time.
 ### Changing an index schema
 
 Bump `Version` of the schema in `Search.Index` when a field, analyzer or mapping changes. The writer then creates a new
-empty `{name}-v{N+1}` index and readers switch to it, so search results stay empty until the resync above finishes.
-Plan this as a maintenance step. On start the writer and every reader delete older `{name}-v{M}` directories (M < N+1)
-of the same index from their volume, readers also delete the matching `.sessions` directories. Rolling back to a lower
+`{name}-v{N+1}` index.
+
+If the previous version `{name}-v{N}` is still on the writer volume and `SearchWriter:ReindexFromPreviousVersion` is
+`true` (default), the writer rebuilds the new index from the `_source` of every live document of the previous version
+before it processes any queued update. No resync from Main is needed. Updates that arrive meanwhile wait in the queue and
+are applied afterwards. The first revision is published only when the rebuild is done, so readers switch to the new
+version with a full index. The previous version is deleted after a successful rebuild; if the writer stops or fails
+midway, the next start rebuilds again from scratch. Documents whose `_source` cannot be read are skipped with a warning.
+
+Disable the option when the new schema needs data that is not in `_source`; the writer then starts with an empty index
+and the resync above is required. Without a previous version (first deployment, lost volume) the resync is required too.
+
+On start the writer and every reader delete older `{name}-v{M}` directories of the same index from their volume (except
+the one the writer rebuilds from), readers also delete the matching `.sessions` directories. Rolling back to a lower
 schema version therefore starts from an empty index and needs a resync.
 
 ### Deleted products

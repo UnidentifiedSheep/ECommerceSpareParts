@@ -16,4 +16,6 @@ public sealed record SearchWriterOptions
 	public int MaxBatchSize { get; init; } = 500;
 
 	public TimeSpan PublishInterval { get; init; } = TimeSpan.FromSeconds(1);
+
+	public bool ReindexFromPreviousVersion { get; init; } = true;
 }

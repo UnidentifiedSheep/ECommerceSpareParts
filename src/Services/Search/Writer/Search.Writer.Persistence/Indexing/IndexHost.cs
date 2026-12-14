@@ -27,6 +27,9 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 	private readonly IndexWriter _writer;
 	private readonly SearcherManager _searchers;
 	private readonly LocalReplicator _replicator = new();
+	private readonly IIndexReindexer<TEntity> _reindexer;
+	private readonly string? _previousDirectory;
+	private readonly CancellationTokenSource _stopping = new();
 	private Task? _loop;
 	private bool _hasUnpublishedCommit;
 	private DateTimeOffset _lastPublishedAt;
@@ -35,14 +38,19 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 		IndexSchema<TEntity> schema,
 		IOptions<SearchWriterOptions> options,
 		TimeProvider timeProvider,
+		IIndexReindexer<TEntity> reindexer,
 		ILogger<IndexHost<TEntity>> logger)
 	{
 		_schema = schema;
+		_reindexer = reindexer;
 		_options = options.Value;
 		_timeProvider = timeProvider;
 		_logger = logger;
 		_operations = Channel.CreateBounded<IndexOperation<TEntity>>(
 			new BoundedChannelOptions(_options.QueueCapacity) { SingleReader = true });
+		_previousDirectory = _options.ReindexFromPreviousVersion
+			? StaleIndexDirectories.FindPrevious(_options.IndexPath, schema)
+			: null;
 		_directory = FSDirectory.Open(new DirectoryInfo(
 			Path.Combine(_options.IndexPath, schema.VersionedName)));
 		_writer = new IndexWriter(
@@ -54,7 +62,8 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 			});
 		Commit();
 		_searchers = new SearcherManager(_writer, true, null);
-		Publish();
+		if (_previousDirectory is null)
+			Publish();
 	}
 
 	public string Name => _schema.VersionedName;
@@ -78,6 +87,7 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 
 	public async Task StopAsync(CancellationToken cancellationToken)
 	{
+		await _stopping.CancelAsync();
 		_operations.Writer.TryComplete();
 		if (_loop is not null)
 			await _loop.WaitAsync(cancellationToken);
@@ -86,6 +96,7 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 	public void Dispose()
 	{
 		_operations.Writer.TryComplete();
+		_stopping.Dispose();
 		_replicator.Dispose();
 		_searchers.Dispose();
 		_writer.Dispose();
@@ -95,19 +106,53 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 	private void DeleteStaleDirectories()
 	{
 		foreach (var path in StaleIndexDirectories.Find(_options.IndexPath, _schema))
-			try
-			{
-				System.IO.Directory.Delete(path, recursive: true);
-				_logger.LogInformation("Stale index directory {Path} deleted.", path);
-			}
-			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-			{
-				_logger.LogWarning(exception, "Failed to delete stale index directory {Path}.", path);
-			}
+			if (!string.Equals(path, _previousDirectory, StringComparison.Ordinal))
+				DeleteDirectory(path);
+	}
+
+	private void DeleteDirectory(string path)
+	{
+		try
+		{
+			System.IO.Directory.Delete(path, recursive: true);
+			_logger.LogInformation("Stale index directory {Path} deleted.", path);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			_logger.LogWarning(exception, "Failed to delete stale index directory {Path}.", path);
+		}
+	}
+
+	private bool ReindexFromPrevious(string previousDirectory)
+	{
+		try
+		{
+			_writer.DeleteAll();
+			_reindexer.Reindex(_writer, previousDirectory, _stopping.Token);
+			Commit();
+			_searchers.MaybeRefreshBlocking();
+			Publish();
+		}
+		catch (OperationCanceledException) when (_stopping.IsCancellationRequested)
+		{
+			_logger.LogInformation("Reindexing {IndexName} was cancelled.", Name);
+			return false;
+		}
+		catch (Exception exception)
+		{
+			_logger.LogError(exception, "Failed to reindex {IndexName} from {PreviousDirectory}.", Name, previousDirectory);
+			throw;
+		}
+
+		DeleteDirectory(previousDirectory);
+		return true;
 	}
 
 	private async Task RunAsync()
 	{
+		if (_previousDirectory is not null && !ReindexFromPrevious(_previousDirectory))
+			return;
+
 		var reader = _operations.Reader;
 		var batch = new List<IndexOperation<TEntity>>(_options.MaxBatchSize);
 		while (true)

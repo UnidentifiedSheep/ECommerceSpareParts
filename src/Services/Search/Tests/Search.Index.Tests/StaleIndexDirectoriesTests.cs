@@ -1,5 +1,9 @@
 using FluentAssertions;
+using Lucene.Net.Index;
+using Lucene.Net.Store;
+using Search.Index.Analysis;
 using Search.Index.Schemas;
+using Directory = System.IO.Directory;
 
 namespace Search.Index.Tests;
 
@@ -35,6 +39,33 @@ public sealed class StaleIndexDirectoriesTests : IDisposable
 	[Fact]
 	public void Find_MissingRoot_ReturnsNothing()
 		=> StaleIndexDirectories.Find(_root, Schema).Should().BeEmpty();
+
+	[Fact]
+	public void FindPrevious_ReturnsNewestOlderVersionWithIndex()
+	{
+		var current = Schema.Version;
+		CreateIndex($"products-v{current - 1}");
+		Directory.CreateDirectory(Path.Combine(_root, $"products-v{current - 1}x"));
+		CreateIndex($"products-v{current + 1}");
+		CreateIndex($"producers-v{current - 1}");
+
+		Path.GetFileName(StaleIndexDirectories.FindPrevious(_root, Schema)).Should().Be($"products-v{current - 1}");
+	}
+
+	[Fact]
+	public void FindPrevious_IgnoresDirectoryWithoutIndex()
+	{
+		Directory.CreateDirectory(Path.Combine(_root, $"products-v{Schema.Version - 1}"));
+
+		StaleIndexDirectories.FindPrevious(_root, Schema).Should().BeNull();
+	}
+
+	private void CreateIndex(string name)
+	{
+		using var directory = FSDirectory.Open(new DirectoryInfo(Path.Combine(_root, name)));
+		using var writer = new IndexWriter(directory, new IndexWriterConfig(CatalogueAnalyzers.Version, Schema.Analyzer));
+		writer.Commit();
+	}
 
 	public void Dispose()
 	{
