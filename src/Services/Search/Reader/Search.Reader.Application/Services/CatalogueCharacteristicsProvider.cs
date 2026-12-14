@@ -42,6 +42,21 @@ public sealed class CatalogueCharacteristicsProvider(
 			.ToArray();
 	}
 
+	public async Task<IReadOnlyList<CharacteristicValueFacet>> GetValuesAsync(
+		ProductSearchCriteria criteria,
+		int characteristicId,
+		CancellationToken cancellationToken)
+	{
+		var withoutOwnFilter = Without(criteria, characteristicId);
+		return withoutOwnFilter.IsUnfiltered
+			? await cache.GetOrSetAsync<IReadOnlyList<CharacteristicValueFacet>>(
+				CacheKeys.CatalogueCharacteristics.UnfilteredValues(characteristicId),
+				(_, _) => Task.FromResult(repository.GetCharacteristicValues(withoutOwnFilter, characteristicId)),
+				CacheOptions,
+				cancellationToken)
+			: repository.GetCharacteristicValues(withoutOwnFilter, characteristicId);
+	}
+
 	private async Task<IReadOnlyList<CharacteristicFacet>> CountAsync(
 		ProductSearchCriteria criteria,
 		CancellationToken cancellationToken)
@@ -57,13 +72,19 @@ public sealed class CatalogueCharacteristicsProvider(
 	}
 
 	private static ProductSearchCriteria Without(ProductSearchCriteria criteria, int characteristicId)
-		=> criteria with
+	{
+		if (criteria.Attributes is not { } attributes ||
+			attributes.Characteristics.All(item => item.CharacteristicId != characteristicId))
+			return criteria;
+
+		return criteria with
 		{
-			Attributes = criteria.Attributes! with
+			Attributes = attributes with
 			{
-				Characteristics = criteria.Attributes.Characteristics
+				Characteristics = attributes.Characteristics
 					.Where(item => item.CharacteristicId != characteristicId)
 					.ToArray()
 			}
 		};
+	}
 }

@@ -20,4 +20,7 @@ internal sealed class ProductSearchRepository(
 
 	public IReadOnlyList<CharacteristicFacet> GetCharacteristicFacets(ProductSearchCriteria criteria)
 		=> CharacteristicFacets.Execute(index, builder.BuildQuery(criteria), schema.Characteristics.SummaryName);
+
+	public IReadOnlyList<CharacteristicValueFacet> GetCharacteristicValues(ProductSearchCriteria criteria, int characteristicId)
+		=> CharacteristicValueFacets.Execute(index, schema, builder.BuildQuery(criteria), characteristicId);
 }

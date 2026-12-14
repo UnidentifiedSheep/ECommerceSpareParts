@@ -122,6 +122,50 @@ public sealed class CatalogueCharacteristicsProviderTests : IDisposable
 		_repository.Verify(x => x.GetCharacteristicFacets(It.Is<ProductSearchCriteria>(criteria => criteria.IsUnfiltered)), Times.Once);
 	}
 
+	[Fact]
+	public async Task Values_WithoutOtherFilters_AreCachedPerCharacteristic()
+	{
+		_repository
+			.Setup(x => x.GetCharacteristicValues(It.IsAny<ProductSearchCriteria>(), It.IsAny<int>()))
+			.Returns([new CharacteristicValueFacet("M10", 2), new CharacteristicValueFacet("M12", 1)]);
+		var provider = CreateProvider();
+		var ownFilterOnly = Criteria() with { Attributes = Characteristics(Values(20)) };
+
+		await provider.GetValuesAsync(Criteria(), 20, Token);
+		await provider.GetValuesAsync(ownFilterOnly, 20, Token);
+		await provider.GetValuesAsync(Criteria(), 30, Token);
+
+		_repository.Verify(x => x.GetCharacteristicValues(It.Is<ProductSearchCriteria>(c => c.IsUnfiltered), 20), Times.Once);
+		_repository.Verify(x => x.GetCharacteristicValues(It.Is<ProductSearchCriteria>(c => c.IsUnfiltered), 30), Times.Once);
+	}
+
+	[Fact]
+	public async Task Values_WithOtherFilters_KeepThemAndDropOwnFilter()
+	{
+		ProductSearchCriteria? received = null;
+		_repository
+			.Setup(x => x.GetCharacteristicValues(It.IsAny<ProductSearchCriteria>(), 20))
+			.Callback<ProductSearchCriteria, int>((criteria, _) => received = criteria)
+			.Returns([
+				new CharacteristicValueFacet("M10", 3),
+				new CharacteristicValueFacet("M12", 2),
+				new CharacteristicValueFacet("M8", 1)
+			]);
+
+		var result = await CreateProvider().GetValuesAsync(
+			Criteria("oil") with { Attributes = Characteristics(Range(10), Values(20)) },
+			20,
+			Token);
+
+		Ids(received!).Should().Equal(10);
+		received!.Text.Query.Should().Be("oil");
+		result.Should()
+			.Equal(
+				new CharacteristicValueFacet("M10", 3),
+				new CharacteristicValueFacet("M12", 2),
+				new CharacteristicValueFacet("M8", 1));
+	}
+
 	private static ProductAttributeCriteria Characteristics(params CharacteristicSearchCriteria[] items)
 		=> new() { Characteristics = items };
 

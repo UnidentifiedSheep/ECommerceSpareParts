@@ -12,6 +12,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\..\..\Core\Extensions\Extensions.csproj"/>
         <ProjectReference Include="..\Search.Entities\Search.Entities.csproj"/>
         <ProjectReference Include="..\Search.Enums\Search.Enums.csproj"/>
     </ItemGroup>

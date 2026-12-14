@@ -167,6 +167,71 @@ public sealed class CharacteristicFacetsTests : IAsyncLifetime
 				new CharacteristicFacet(10, 1, new CharacteristicNumericRange(12.5m, 12.5m)),
 				new CharacteristicFacet(20, 1, null));
 
+	[Fact]
+	public void Values_CountVisibleProductsWithCharacteristic()
+	{
+		_indexes.Products.GetCharacteristicValues(Criteria(), 20)
+			.Should()
+			.Equal(new CharacteristicValueFacet("M12", 2), new CharacteristicValueFacet("M10", 1));
+		_indexes.Products.GetCharacteristicValues(Criteria(), 10)
+			.Should()
+			.Equal(
+				new CharacteristicValueFacet("100", 1),
+				new CharacteristicValueFacet("12.5", 1),
+				new CharacteristicValueFacet("not a number", 1));
+	}
+
+	[Fact]
+	public void Values_UseSameFiltersAsSearch()
+		=> _indexes.Products.GetCharacteristicValues(Criteria("FUEL"), 20)
+			.Should()
+			.Equal(new CharacteristicValueFacet("M12", 1));
+
+	[Fact]
+	public void Values_OfMissingCharacteristic_AreEmpty()
+		=> _indexes.Products.GetCharacteristicValues(Criteria(), 999).Should().BeEmpty();
+
+	[Fact]
+	public async Task Provider_CountsValuesWithoutOwnFilter()
+	{
+		var result = await Provider().GetValuesAsync(
+			Criteria() with
+			{
+				Attributes = Attributes(
+					new CharacteristicSearchCriteria { CharacteristicId = 20, Values = ["M10"] },
+					new CharacteristicSearchCriteria { CharacteristicId = 3000, Exists = false })
+			},
+			20,
+			Token);
+
+		result.Should().Equal(new CharacteristicValueFacet("M10", 1), new CharacteristicValueFacet("M12", 1));
+	}
+
+	[Fact]
+	public async Task Values_AreGroupedByNormalizedValueAndFilterMatchesAllSpellings()
+	{
+		await _indexes.ProductWriter.ApplyUpdates(
+			[
+				ProductCoreUpdate.From(new ProductSnapshot { Id = 207, Sku = "B-207", Name = "Bolt", ProducerId = 43 }, DateTime.UtcNow),
+				ProductCoreUpdate.From(new ProductSnapshot { Id = 208, Sku = "B-208", Name = "Bolt", ProducerId = 43 }, DateTime.UtcNow),
+				ProductCharacteristicsUpdate.From(new ProductCharacteristicsSnapshot(207, [new(20, "м10")]), DateTime.UtcNow),
+				ProductCharacteristicsUpdate.From(new ProductCharacteristicsSnapshot(208, [new(20, " m10 ")]), DateTime.UtcNow)
+			],
+			Token);
+		_indexes.Sync();
+
+		_indexes.Products.GetCharacteristicValues(Criteria(), 20)
+			.Should()
+			.Equal(new CharacteristicValueFacet("M10", 3), new CharacteristicValueFacet("M12", 2));
+		_indexes.Products.Search(Criteria() with
+			{
+				Attributes = Attributes(new CharacteristicSearchCriteria { CharacteristicId = 20, Values = ["m10"] })
+			})
+			.Hits.Select(hit => hit.Document.Id)
+			.Should()
+			.BeEquivalentTo([201, 207, 208]);
+	}
+
 	private CatalogueCharacteristicsProvider Provider()
 		=> new(_indexes.Products, new FusionCache(new FusionCacheOptions()));
 

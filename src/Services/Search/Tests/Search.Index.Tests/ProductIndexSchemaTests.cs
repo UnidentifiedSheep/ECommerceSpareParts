@@ -1,3 +1,4 @@
+using Extensions;
 using FluentAssertions;
 using Lucene.Net.Search;
 using Lucene.Net.Util;
@@ -44,6 +45,7 @@ public class ProductIndexSchemaTests
 		Schema.Characteristics[7].NumberName.Should().Be("characteristics.7.num");
 		Schema.Stocks["MSK"].NumberName.Should().Be("stocks.MSK");
 		Schema.Characteristics.SummaryName.Should().Be("characteristics._summary");
+		Schema.Characteristics.ValuesName.Should().Be("characteristics._values");
 	}
 
 	[Fact]
@@ -135,7 +137,7 @@ public class ProductIndexSchemaTests
 			CreateProduct(3, characteristics: [new ProductCharacteristic(8, "red", null)]));
 
 		var color = Schema.Characteristics[7];
-		Ids(index.Search(new TermQuery(color.Term("red")))).Should().Equal(1);
+		Ids(index.Search(new TermQuery(color.Term("red".ToNormalized())))).Should().Equal(1);
 		Ids(index.Search(color.Range(20, null))).Should().Equal(2);
 		Ids(index.Search(color.Exists())).Should().BeEquivalentTo([1, 2]);
 		Ids(index.Search(new BooleanQuery
@@ -244,6 +246,50 @@ public class ProductIndexSchemaTests
 		summaries[1].Should().Equal((7, 10.0));
 		summaries[2].Should().BeEmpty();
 		summaries[3].Should().Equal((9, null));
+	}
+
+	[Fact]
+	public void CharacteristicValues_AreGroupedByKeyInIndex()
+	{
+		using var index = new InMemoryIndex<Product>(
+			Schema,
+			CreateProduct(
+				1,
+				characteristics: [new ProductCharacteristic(7, "red", null), new ProductCharacteristic(70, "steel", null)]),
+			CreateProduct(2, characteristics: [new ProductCharacteristic(7, "blue", null)]));
+
+		var values = index.Read(reader =>
+		{
+			var result = new List<string>();
+			var field = Schema.Characteristics;
+			var scratch = new BytesRef();
+			foreach (var leaf in reader.Leaves)
+			{
+				var docValues = leaf.AtomicReader.GetSortedSetDocValues(field.ValuesName);
+				var from = docValues.LookupTerm(field.ValuesFrom(7));
+				var to = docValues.LookupTerm(field.ValuesTo(7));
+				for (var ord = from < 0 ? -from - 1 : from; ord < (to < 0 ? -to - 1 : to); ord++)
+				{
+					docValues.LookupOrd(ord, scratch);
+					result.Add(field.ValueOf(scratch).Display);
+				}
+			}
+
+			return result;
+		});
+
+		values.Should().BeEquivalentTo("red", "blue");
+	}
+
+	[Fact]
+	public void CharacteristicKeyword_IsNormalized()
+	{
+		using var index = new InMemoryIndex<Product>(
+			Schema,
+			CreateProduct(1, characteristics: [new ProductCharacteristic(7, " м10 ", null)]),
+			CreateProduct(2, characteristics: [new ProductCharacteristic(7, "M 10", null)]));
+
+		Ids(index.Search(new TermQuery(Schema.Characteristics[7].Term("M10")))).Should().Equal(1);
 	}
 
 	private static Product CreateProduct(

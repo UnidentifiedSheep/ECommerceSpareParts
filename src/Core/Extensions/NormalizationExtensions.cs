@@ -1,10 +1,16 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Buffers;
+using System.Text.RegularExpressions;
 using Slugify;
 
 namespace Extensions;
 
 public static partial class NormalizationExtensions
 {
+
+	private const string LookalikeLetters = "АВЕКМНОРСТХУІЈЅаеорсухіјѕΑΒΕΖΗΙΚΜΝΟΡΤΥΧοİı";
+	private const string LatinLetters = "ABEKMHOPCTXYIJSaeopcyxijsABEZHIKMNOPTYXoIi";
+
+	private static readonly SearchValues<char> Lookalikes = SearchValues.Create(LookalikeLetters);
 
 	private static readonly SlugHelper Helper = new SlugHelperForNonAsciiLanguages();
 	[GeneratedRegex(@"\D")]
@@ -22,7 +28,28 @@ public static partial class NormalizationExtensions
 	public static string ToNormalizedPermission(this string permission)
 		=> permission.ToUpperInvariant().Replace('_', '.');
 
-	public static string ToNormalized(this string source) => source.Trim().ToUpperInvariant();
+	public static string ToNormalized(this string source) => source.Trim().ToUpperInvariant().ReplaceLookalikesWithLatin();
+
+	public static string ReplaceLookalikesWithLatin(this string source)
+	{
+		var index = source.AsSpan().IndexOfAny(Lookalikes);
+		if (index < 0)
+			return source;
+
+		return string.Create(
+			source.Length,
+			(source, index),
+			static (buffer, state) =>
+			{
+				state.source.AsSpan().CopyTo(buffer);
+				for (var i = state.index; i < buffer.Length; i++)
+				{
+					var position = LookalikeLetters.IndexOf(buffer[i]);
+					if (position >= 0)
+						buffer[i] = LatinLetters[position];
+				}
+			});
+	}
 
 	public static bool IsNormalizedCharacter(char character)
 		=> character is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or >= 'а' and <= 'я' or

@@ -11,6 +11,8 @@ namespace Search.Index.Fields;
 public sealed class KeyedIndexField<TEntity, TItem, TKey> : IndexField<TEntity>, IKeyedSortableIndexField
 	where TKey : notnull
 {
+	private const char ValueSeparator = '\u001f';
+
 	private readonly Func<TEntity, IEnumerable<TItem>> _items;
 	private readonly Func<TItem, TKey> _key;
 	private Func<TItem, string?>? _keyword;
@@ -18,6 +20,7 @@ public sealed class KeyedIndexField<TEntity, TItem, TKey> : IndexField<TEntity>,
 	private bool _numberSortable;
 	private double? _numberSortMissing;
 	private bool _summary;
+	private Func<TItem, string?>? _values;
 
 	internal KeyedIndexField(string name, Func<TEntity, IEnumerable<TItem>> items, Func<TItem, TKey> key)
 		: base(name)
@@ -28,12 +31,34 @@ public sealed class KeyedIndexField<TEntity, TItem, TKey> : IndexField<TEntity>,
 
 	public KeyedIndexEntry this[TKey entryKey]
 		=> new(
-			$"{Name}.{Convert.ToString(entryKey, CultureInfo.InvariantCulture)}",
+			$"{Name}.{KeyText(entryKey)}",
 			_keyword is not null,
 			_number is not null,
 			_numberSortable);
 
 	public string SummaryName => _summary ? $"{Name}._summary" : throw NotConfigured("summary");
+
+	public string ValuesName => _values is not null ? $"{Name}._values" : throw NotConfigured("values");
+
+	public BytesRef ValuesFrom(TKey key) => new($"{KeyText(key)}{ValueSeparator}");
+
+	public BytesRef ValuesTo(TKey key) => new($"{KeyText(key)}{(char)(ValueSeparator + 1)}");
+
+	public (string Keyword, string Display) ValueOf(BytesRef term)
+	{
+		var text = term.Utf8ToString();
+		var keywordStart = text.IndexOf(ValueSeparator) + 1;
+		var displayStart = text.IndexOf(ValueSeparator, keywordStart) + 1;
+		return (text[keywordStart..(displayStart - 1)], text[displayStart..]);
+	}
+
+	public KeyedIndexField<TEntity, TItem, TKey> WithValues(Func<TItem, string?> display)
+	{
+		if (_keyword is null)
+			throw NotConfigured("a keyword value");
+		_values = display;
+		return this;
+	}
 
 	public KeyedIndexField<TEntity, TItem, TKey> WithKeyword(Func<TItem, string?> selector)
 	{
@@ -82,7 +107,13 @@ public sealed class KeyedIndexField<TEntity, TItem, TKey> : IndexField<TEntity>,
 			var entry = this[itemKey];
 			document.Add(new StringField(IndexFieldNames.Exists, entry.Name, Field.Store.NO));
 			if (_keyword?.Invoke(item) is { } text)
+			{
 				document.Add(new StringField(entry.KeywordName, text, Field.Store.NO));
+				if (_values?.Invoke(item) is { } display)
+					document.Add(new SortedSetDocValuesField(
+						ValuesName,
+						new BytesRef($"{KeyText(itemKey)}{ValueSeparator}{text}{ValueSeparator}{display}")));
+			}
 			var number = _number?.Invoke(item);
 			if (summary is not null)
 				KeyedSummaryCodec.Write(summary, Unsafe.As<TKey, int>(ref itemKey), number);
@@ -97,6 +128,8 @@ public sealed class KeyedIndexField<TEntity, TItem, TKey> : IndexField<TEntity>,
 
 		return written.Count > 0;
 	}
+
+	private static string KeyText(TKey key) => Convert.ToString(key, CultureInfo.InvariantCulture)!;
 }
 
 public static class KeyedIndexFieldExtensions

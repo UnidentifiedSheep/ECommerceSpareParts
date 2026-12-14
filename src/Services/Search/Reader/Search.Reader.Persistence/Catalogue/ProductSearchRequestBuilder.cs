@@ -57,7 +57,9 @@ internal sealed class ProductSearchRequestBuilder(ProductIndexSchema schema)
 			var entry = schema.Characteristics[characteristic.CharacteristicId];
 			var condition = new BooleanQuery { { entry.Exists(), Occur.MUST } };
 			if (characteristic.Values is { } values)
-				condition.Add(QueryParts.Any(values.Select(value => new TermQuery(entry.Term(value)))), Occur.MUST);
+				condition.Add(
+					QueryParts.Any(values.Select(value => new TermQuery(entry.Term(value.ToNormalized())))),
+					Occur.MUST);
 			if (characteristic.NumericRange is { } range)
 				RangeQuery.AddTo(condition, entry.Range, range);
 			filter.Add(condition, characteristic.Exists == false ? Occur.MUST_NOT : Occur.MUST);
