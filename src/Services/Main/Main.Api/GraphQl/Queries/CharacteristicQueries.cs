@@ -2,6 +2,7 @@ using Enums;
 using GraphQL.Common.Attributes;
 using GraphQL.Common.Extensions;
 using HotChocolate;
+using HotChocolate.Types.Composite;
 using Main.Api.GraphQl.DataLoaders;
 using Main.Api.GraphQl.Types.Inputs.Product;
 using Main.Api.GraphQl.Types.Product;
@@ -14,6 +15,17 @@ namespace Main.Api.GraphQl.Queries;
 
 public sealed class CharacteristicQueries
 {
+	[GraphQLName("byId")]
+	[RequireAllPermissions(PermissionCodes.ARTICLES_GET_MAIN)]
+	[Lookup]
+	public async Task<GqlCharacteristic?> GetCharacteristicByIdAsync(
+		ICharacteristicByIdDataLoader loader,
+		int id,
+		CancellationToken cancellationToken)
+		=> await loader.LoadAsync(id, cancellationToken) is { } characteristic
+			? new GqlCharacteristic(characteristic)
+			: null;
+
 	[GraphQLName("byIds")]
 	[RequireAllPermissions(PermissionCodes.ARTICLES_DETAILS_GET)]
 	public async Task<IReadOnlyList<GqlCharacteristic>> GetCharacteristicsByIdsAsync(
