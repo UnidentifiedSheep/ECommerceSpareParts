@@ -65,6 +65,38 @@ public sealed class PreviousVersionReindexerTests : IDisposable
 	}
 
 	[Fact]
+	public void Reindex_CopiesLiveDocumentsFromEverySegment()
+	{
+		Previous.WriteIndex(_root, [ReindexTestSchema.Entity(1), ReindexTestSchema.Entity(2)]);
+		Previous.WriteIndex(_root, [ReindexTestSchema.Entity(3), ReindexTestSchema.Entity(4)], 3);
+		using (var directory = FSDirectory.Open(new DirectoryInfo(PreviousDirectory)))
+		using (var previous = DirectoryReader.Open(directory))
+			previous.Leaves.Count.Should().BeGreaterThan(1);
+
+		using var writer = TargetWriter();
+		Reindexer().Reindex(writer, PreviousDirectory, CancellationToken.None);
+		writer.Commit();
+
+		using var reader = DirectoryReader.Open(_target);
+		Enumerable.Range(0, reader.MaxDoc)
+			.Select(doc => Current.FromDocument(reader.Document(doc)).Id)
+			.Should()
+			.BeEquivalentTo([1, 2, 4]);
+	}
+
+	[Fact]
+	public void Reindex_RestoresRamBufferOnFailure()
+	{
+		using var writer = TargetWriter();
+		var ramBuffer = writer.Config.RAMBufferSizeMB;
+
+		var act = () => Reindexer().Reindex(writer, Path.Combine(_root, "missing"), CancellationToken.None);
+
+		act.Should().Throw<Exception>();
+		writer.Config.RAMBufferSizeMB.Should().Be(ramBuffer);
+	}
+
+	[Fact]
 	public void Reindex_StopsWhenCancelled()
 	{
 		Previous.WriteIndex(_root, [ReindexTestSchema.Entity(1)]);

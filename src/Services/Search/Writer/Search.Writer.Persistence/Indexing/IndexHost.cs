@@ -29,6 +29,7 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 	private readonly LocalReplicator _replicator = new();
 	private readonly IIndexReindexer<TEntity> _reindexer;
 	private readonly string? _previousDirectory;
+	private string? _reindexedFrom;
 	private readonly CancellationTokenSource _stopping = new();
 	private Task? _loop;
 	private bool _hasUnpublishedCommit;
@@ -48,11 +49,15 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 		_logger = logger;
 		_operations = Channel.CreateBounded<IndexOperation<TEntity>>(
 			new BoundedChannelOptions(_options.QueueCapacity) { SingleReader = true });
-		_previousDirectory = _options.ReindexFromPreviousVersion
-			? StaleIndexDirectories.FindPrevious(_options.IndexPath, schema)
-			: null;
 		_directory = FSDirectory.Open(new DirectoryInfo(
 			Path.Combine(_options.IndexPath, schema.VersionedName)));
+		_reindexedFrom = ReadReindexedFrom(_directory);
+		var previousDirectory = _options.ReindexFromPreviousVersion
+			? StaleIndexDirectories.FindPrevious(_options.IndexPath, schema)
+			: null;
+		_previousDirectory = previousDirectory is not null && Path.GetFileName(previousDirectory) != _reindexedFrom
+			? previousDirectory
+			: null;
 		_writer = new IndexWriter(
 			_directory,
 			new IndexWriterConfig(CatalogueAnalyzers.Version, schema.Analyzer)
@@ -90,7 +95,7 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 		await _stopping.CancelAsync();
 		_operations.Writer.TryComplete();
 		if (_loop is not null)
-			await _loop.WaitAsync(cancellationToken);
+			await Task.WhenAny(_loop).WaitAsync(cancellationToken);
 	}
 
 	public void Dispose()
@@ -129,6 +134,7 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 		{
 			_writer.DeleteAll();
 			_reindexer.Reindex(_writer, previousDirectory, _stopping.Token);
+			_reindexedFrom = Path.GetFileName(previousDirectory);
 			Commit();
 			_searchers.MaybeRefreshBlocking();
 			Publish();
@@ -241,12 +247,24 @@ internal sealed class IndexHost<TEntity> : IHostedService, IReplicatedIndex, IDi
 
 	private void Commit()
 	{
-		_writer.SetCommitData(new Dictionary<string, string>
+		var data = new Dictionary<string, string>
 		{
 			[IndexCommitData.SchemaVersion] = _schema.Version.ToString(CultureInfo.InvariantCulture),
 			[IndexCommitData.CommittedAt] = _timeProvider.GetUtcNow().ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture)
-		});
+		};
+		if (_reindexedFrom is not null)
+			data[IndexCommitData.ReindexedFrom] = _reindexedFrom;
+		_writer.SetCommitData(data);
 		_writer.Commit();
+	}
+
+	private static string? ReadReindexedFrom(Directory directory)
+	{
+		if (!DirectoryReader.IndexExists(directory))
+			return null;
+
+		using var reader = DirectoryReader.Open(directory);
+		return reader.IndexCommit.UserData.TryGetValue(IndexCommitData.ReindexedFrom, out var value) ? value : null;
 	}
 
 	private void PublishIfDue()
