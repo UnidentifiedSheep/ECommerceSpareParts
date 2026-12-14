@@ -9,7 +9,8 @@ public sealed class ProducerIndexSchema : IndexSchema<Producer>
 	public ProducerIndexSchema()
 	{
 		Id = MapId(producer => producer.Id);
-		Name = MapText(producer => producer.Name, CatalogueAnalyzers.Contains);
+		Name = MapText(producer => producer.Name, CatalogueAnalyzers.Contains).WithKeyword();
+		Name.Keyword.Sortable();
 		Aliases = MapTexts(
 			producer => producer.Aliases.Select(alias => alias.Alias),
 			CatalogueAnalyzers.Contains,
@@ -18,7 +19,7 @@ public sealed class ProducerIndexSchema : IndexSchema<Producer>
 
 	public override string IndexName => "producers";
 
-	public override int Version => 1;
+	public override int Version => 2;
 
 	public IdIndexField<Producer, int> Id { get; }
 
