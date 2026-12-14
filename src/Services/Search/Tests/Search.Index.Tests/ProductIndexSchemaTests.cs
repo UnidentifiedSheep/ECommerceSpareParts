@@ -1,7 +1,9 @@
 using FluentAssertions;
 using Lucene.Net.Search;
+using Lucene.Net.Util;
 using Search.Entities;
 using Search.Enums;
+using Search.Index.Fields;
 using Search.Index.Schemas;
 
 namespace Search.Index.Tests;
@@ -41,6 +43,7 @@ public class ProductIndexSchemaTests
 		Schema.Characteristics[7].KeywordName.Should().Be("characteristics.7");
 		Schema.Characteristics[7].NumberName.Should().Be("characteristics.7.num");
 		Schema.Stocks["MSK"].NumberName.Should().Be("stocks.MSK");
+		Schema.Characteristics.SummaryName.Should().Be("characteristics._summary");
 	}
 
 	[Fact]
@@ -184,6 +187,65 @@ public class ProductIndexSchemaTests
 
 	private static int[] Ids(IEnumerable<Product> products) => products.Select(product => product.Id).ToArray();
 
+	[Fact]
+	public void CharacteristicsSummary_ContainsDistinctKeysWithNumbers()
+	{
+		var document = Schema.ToDocument(
+			CreateProduct(
+				1,
+				characteristics:
+				[
+					new ProductCharacteristic(7, "red", 2.5m),
+					new ProductCharacteristic(300, "steel", null),
+					new ProductCharacteristic(7, "blue", 9m)
+				]));
+
+		var summary = document.GetBinaryValue(Schema.Characteristics.SummaryName);
+
+		ReadSummary(summary.Bytes.AsSpan(summary.Offset, summary.Length))
+			.Should()
+			.Equal((7, 2.5), (300, null));
+	}
+
+	[Fact]
+	public void CharacteristicsSummary_IsAbsentWithoutCharacteristics()
+		=> Schema.ToDocument(CreateProduct(1))
+			.GetField(Schema.Characteristics.SummaryName)
+			.Should()
+			.BeNull();
+
+	[Fact]
+	public void CharacteristicsSummary_IsReadableFromIndex()
+	{
+		using var index = new InMemoryIndex<Product>(
+			Schema,
+			CreateProduct(1, characteristics: [new ProductCharacteristic(7, "red", 10m)]),
+			CreateProduct(2),
+			CreateProduct(3, characteristics: [new ProductCharacteristic(9, "steel", null)]));
+
+		var summaries = index.Read(reader =>
+		{
+			var result = new Dictionary<int, List<(int, double?)>>();
+			var scratch = new BytesRef();
+			foreach (var leaf in reader.Leaves)
+			{
+				var values = leaf.AtomicReader.GetBinaryDocValues(Schema.Characteristics.SummaryName);
+				var ids = leaf.AtomicReader.GetNumericDocValues(IndexFieldNames.Id);
+				for (var doc = 0; doc < leaf.AtomicReader.MaxDoc; doc++)
+				{
+					values.Get(doc, scratch);
+					result[(int)ids.Get(doc)] = ReadSummary(scratch.Bytes.AsSpan(scratch.Offset, scratch.Length));
+				}
+			}
+
+			return result;
+		});
+
+		summaries[1].Should().Equal((7, 10.0));
+		summaries[2].Should().BeEmpty();
+		summaries[3].Should().Equal((9, null));
+	}
+
 	private static Product CreateProduct(
 		int id,
 		string? normalizedSku = null,
@@ -212,4 +274,13 @@ public class ProductIndexSchemaTests
 			Stocks = stocks ?? new Dictionary<string, int>(),
 			ProductUpdatedAt = updatedAt
 		};
+
+	private static List<(int Key, double? Number)> ReadSummary(ReadOnlySpan<byte> summary)
+	{
+		var result = new List<(int, double?)>();
+		var reader = KeyedSummaryCodec.Read(summary);
+		while (reader.TryRead(out var key, out var number))
+			result.Add((key, number));
+		return result;
+	}
 }
