@@ -1,5 +1,8 @@
+using Search.Entities;
 using Application.Common.Interfaces.Cqrs;
+using Application.Common.Interfaces.Projections;
 using Search.Enums;
+using Search.Reader.Application.Dtos.Characteristics;
 using Search.Reader.Application.Extensions;
 using Search.Reader.Application.Interfaces;
 using Search.Reader.Application.Models.CatalogueSearch;
@@ -17,14 +20,14 @@ public sealed record GetCatalogueCharacteristicValuesQuery(
 	ProductAttributeCriteria? ProductCriteria = null) : IQuery<GetCatalogueCharacteristicValuesResult>, ICatalogueProductFilter;
 
 public sealed record GetCatalogueCharacteristicValuesResult(
-	int CharacteristicId,
-	string Name,
+	CharacteristicDto Characteristic,
 	long Total,
 	IReadOnlyList<CharacteristicValueFacet> Values);
 
 public sealed class GetCatalogueCharacteristicValuesHandler(
 	ICatalogueCharacteristicsProvider provider,
-	ICharacteristicNameRepository names)
+	ICharacteristicRepository characteristics,
+	IProjectionProvider<Characteristic, CharacteristicDto> projection)
 	: IQueryHandler<GetCatalogueCharacteristicValuesQuery, GetCatalogueCharacteristicValuesResult>
 {
 	public async Task<GetCatalogueCharacteristicValuesResult> Handle(
@@ -37,8 +40,7 @@ public sealed class GetCatalogueCharacteristicValuesHandler(
 			cancellationToken);
 
 		return new GetCatalogueCharacteristicValuesResult(
-			request.CharacteristicId,
-			names.GetNames().NameOf(request.CharacteristicId),
+			projection.ProjectionFunc(characteristics.GetAll().Get(request.CharacteristicId)),
 			values.Count,
 			values.Take(CatalogueSearchDefaults.MaxCharacteristicValues).ToArray());
 	}

@@ -32,8 +32,8 @@ public sealed class CharacteristicSynchronizationLrtTests(CombinedContainerFixtu
 		execution.State.ProcessedCount.Should().Be(2);
 		Broker.PublishedMessagesOfType<CharacteristicUpdatedEvent>()
 			.Skip(before)
-			.Select(@event => (@event.Id, @event.Name))
+			.Select(@event => (@event.Id, @event.Name, @event.NormalizedName))
 			.Should()
-			.BeEquivalentTo([(first.Id, "Thread"), (second.Id, "Material")]);
+			.BeEquivalentTo([(first.Id, "Thread", "thread"), (second.Id, "Material", "material")]);
 	}
 }

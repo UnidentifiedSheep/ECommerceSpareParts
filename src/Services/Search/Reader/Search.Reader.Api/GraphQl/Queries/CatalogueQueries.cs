@@ -90,8 +90,7 @@ public sealed class CatalogueQueries
 		return result.Characteristics
 			.Select(facet => new GqlCharacteristicFacet
 			{
-				CharacteristicId = facet.CharacteristicId,
-				Name = facet.Name,
+				Characteristic = new GqlCharacteristic(facet.Characteristic),
 				ProductCount = facet.ProductCount,
 				Numeric = facet.Numeric is { } numeric
 					? new GqlCharacteristicNumericRange { Min = numeric.Min, Max = numeric.Max }
@@ -121,8 +120,7 @@ public sealed class CatalogueQueries
 
 		return new GqlCharacteristicValues
 		{
-			CharacteristicId = result.CharacteristicId,
-			Name = result.Name,
+			Characteristic = new GqlCharacteristic(result.Characteristic),
 			Total = result.Total,
 			Values = result.Values
 				.Select(value => new GqlCharacteristicValue { Value = value.Value, ProductCount = value.ProductCount })

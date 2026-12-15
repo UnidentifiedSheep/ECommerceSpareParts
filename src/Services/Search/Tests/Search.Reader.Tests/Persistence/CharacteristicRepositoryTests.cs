@@ -3,7 +3,7 @@ using Search.Entities;
 
 namespace Search.Reader.Tests.Persistence;
 
-public sealed class CharacteristicNameRepositoryTests : IAsyncLifetime
+public sealed class CharacteristicRepositoryTests : IAsyncLifetime
 {
 	private static readonly DateTime Now = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
 	private readonly SearchIndexes _indexes = new();
@@ -15,24 +15,26 @@ public sealed class CharacteristicNameRepositoryTests : IAsyncLifetime
 	public ValueTask DisposeAsync() => _indexes.DisposeAsync();
 
 	[Fact]
-	public async Task GetNames_FollowsReplication()
+	public async Task GetAll_FollowsReplication()
 	{
 		await Apply(Characteristic(1, "Thread"), Characteristic(2, "Material"), Characteristic(3, "Removed"));
 		await _indexes.CharacteristicWriter.Delete([3], Token);
 		_indexes.Sync();
 
-		_indexes.CharacteristicNames.GetNames()
+		_indexes.Characteristics.GetAll()
+			.Values
+			.Select(characteristic => (characteristic.Id, characteristic.Name, characteristic.NormalizedName))
 			.Should()
-			.BeEquivalentTo(new Dictionary<int, string> { [1] = "Thread", [2] = "Material" });
+			.BeEquivalentTo([(1, "Thread", "thread"), (2, "Material", "material")]);
 
 		await Apply(Characteristic(1, "Thread size", Now.AddSeconds(1)));
 
-		_indexes.CharacteristicNames.GetNames()[1].Should().Be("Thread size");
+		_indexes.Characteristics.GetAll()[1].Name.Should().Be("Thread size");
 	}
 
 	[Fact]
-	public void GetNames_WithEmptyIndex_IsEmpty()
-		=> _indexes.CharacteristicNames.GetNames().Should().BeEmpty();
+	public void GetAll_WithEmptyIndex_IsEmpty()
+		=> _indexes.Characteristics.GetAll().Should().BeEmpty();
 
 	private async Task Apply(params Characteristic[] characteristics)
 	{
@@ -41,5 +43,5 @@ public sealed class CharacteristicNameRepositoryTests : IAsyncLifetime
 	}
 
 	private static Characteristic Characteristic(int id, string name, DateTime? updatedAt = null)
-		=> new() { Id = id, Name = name, UpdatedAt = updatedAt ?? Now };
+		=> new() { Id = id, Name = name, NormalizedName = name.ToLowerInvariant().Replace(' ', '-'), UpdatedAt = updatedAt ?? Now };
 }

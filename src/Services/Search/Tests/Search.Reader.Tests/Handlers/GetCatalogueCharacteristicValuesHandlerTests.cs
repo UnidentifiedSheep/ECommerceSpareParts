@@ -1,5 +1,7 @@
 using FluentAssertions;
 using Moq;
+using Search.Entities;
+using Search.Reader.Application.Projections;
 using Search.Enums;
 using Search.Reader.Application.Interfaces;
 using Search.Reader.Application.Models.CatalogueSearch;
@@ -12,10 +14,14 @@ public sealed class GetCatalogueCharacteristicValuesHandlerTests
 	private static CancellationToken Token => TestContext.Current.CancellationToken;
 
 	private readonly Mock<ICatalogueCharacteristicsProvider> _provider = new();
-	private readonly Mock<ICharacteristicNameRepository> _names = new();
+	private readonly Mock<ICharacteristicRepository> _characteristics = new();
 
 	public GetCatalogueCharacteristicValuesHandlerTests()
-		=> _names.Setup(x => x.GetNames()).Returns(new Dictionary<int, string> { [20] = "Thread" });
+		=> _characteristics.Setup(x => x.GetAll())
+			.Returns(new Dictionary<int, Characteristic>
+			{
+				[20] = new() { Id = 20, Name = "Thread", NormalizedName = "thread" }
+			});
 
 	[Fact]
 	public async Task Handle_PassesCriteriaAndCharacteristic()
@@ -29,7 +35,9 @@ public sealed class GetCatalogueCharacteristicValuesHandlerTests
 
 		var result = await Handle(Query(" oil ") with { ProducerIds = [42, 42] });
 
-		result.Should().BeEquivalentTo(new GetCatalogueCharacteristicValuesResult(20, "Thread", 1, values));
+		result.Characteristic.Name.Should().Be("Thread");
+		result.Total.Should().Be(1);
+		result.Values.Should().Equal(values);
 		received!.Text.Query.Should().Be("oil");
 		received.ProducerIds.Should().Equal(42);
 	}
@@ -53,16 +61,18 @@ public sealed class GetCatalogueCharacteristicValuesHandlerTests
 	[Fact]
 	public async Task Handle_WithoutName_UsesPlaceholder()
 	{
-		_names.Setup(x => x.GetNames()).Returns(new Dictionary<int, string>());
+		_characteristics.Setup(x => x.GetAll()).Returns(new Dictionary<int, Characteristic>());
 		_provider
 			.Setup(x => x.GetValuesAsync(It.IsAny<ProductSearchCriteria>(), 20, Token))
 			.ReturnsAsync([]);
 
-		(await Handle(Query())).Name.Should().Be("#20");
+		var characteristic = (await Handle(Query())).Characteristic;
+
+		(characteristic.Id, characteristic.Name, characteristic.NormalizedName).Should().Be((20, "#20", "#20"));
 	}
 
 	private Task<GetCatalogueCharacteristicValuesResult> Handle(GetCatalogueCharacteristicValuesQuery query)
-		=> new GetCatalogueCharacteristicValuesHandler(_provider.Object, _names.Object).Handle(query, Token);
+		=> new GetCatalogueCharacteristicValuesHandler(_provider.Object, _characteristics.Object, new CharacteristicDtoProjectionProvider()).Handle(query, Token);
 
 	private static GetCatalogueCharacteristicValuesQuery Query(string? text = null)
 		=> new(

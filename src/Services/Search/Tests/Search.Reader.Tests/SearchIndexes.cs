@@ -59,7 +59,7 @@ public sealed class SearchIndexes : IAsyncLifetime
 
 	internal CharacteristicIndexWriter CharacteristicWriter { get; private set; } = null!;
 
-	internal CharacteristicNameRepository CharacteristicNames { get; private set; } = null!;
+	internal CharacteristicRepository Characteristics { get; private set; } = null!;
 
 	internal ProductSearchRepository Products { get; private set; } = null!;
 
@@ -86,7 +86,7 @@ public sealed class SearchIndexes : IAsyncLifetime
 		var (producerHost, producerReplica) = await Start(ProducerSchema);
 		var (characteristicHost, characteristicReplica) = await Start(CharacteristicSchema);
 		CharacteristicWriter = new CharacteristicIndexWriter(characteristicHost, CharacteristicSchema);
-		CharacteristicNames = new CharacteristicNameRepository(characteristicReplica);
+		Characteristics = new CharacteristicRepository(characteristicReplica);
 		ProductWriter = new ProductIndexWriter(productHost, ProductSchema);
 		CandidateWriter = new CatalogueCandidateIndexWriter(candidateHost, CandidateSchema);
 		ProducerWriter = new ProducerIndexWriter(producerHost, ProducerSchema);

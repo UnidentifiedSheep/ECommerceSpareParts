@@ -14,6 +14,7 @@ public sealed class CharacteristicUpdatedConsumer(ICharacteristicIndexWriter wri
 				{
 					Id = message.Message.Id,
 					Name = message.Message.Name,
+					NormalizedName = message.Message.NormalizedName,
 					UpdatedAt = message.Message.UpdatedAt
 				})
 				.ToArray(),

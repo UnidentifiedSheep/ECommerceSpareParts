@@ -44,7 +44,7 @@ public static class ServiceProvider
 		services.AddSingleton<IProductSearchRepository, ProductSearchRepository>();
 		services.AddSingleton<ICatalogueCandidateSearchRepository, CatalogueCandidateSearchRepository>();
 		services.AddSingleton<IProducerSearchRepository, ProducerSearchRepository>();
-		services.AddSingleton<ICharacteristicNameRepository, CharacteristicNameRepository>();
+		services.AddSingleton<ICharacteristicRepository, CharacteristicRepository>();
 		return services;
 	}
 

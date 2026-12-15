@@ -15,8 +15,10 @@ public record GqlCharacteristic(
 	public int Id => CharacteristicDto.Id;
 
 	[GraphQLName("name")]
+	[Shareable]
 	public string Name => CharacteristicDto.Name;
 
 	[GraphQLName("normalizedName")]
+	[Shareable]
 	public string NormalizedName => CharacteristicDto.NormalizedName;
 }

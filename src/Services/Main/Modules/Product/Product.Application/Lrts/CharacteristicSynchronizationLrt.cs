@@ -38,7 +38,7 @@ public class CharacteristicSynchronizationLrt(
 
 		var characteristics = await query
 			.OrderBy(x => x.Id)
-			.Select(x => new { x.Id, x.Name })
+			.Select(x => new { x.Id, x.Name, x.NormalizedName })
 			.Take(batchSize)
 			.ToListAsync(cancellationToken);
 
@@ -50,6 +50,7 @@ public class CharacteristicSynchronizationLrt(
 				{
 					Id = x.Id,
 					Name = x.Name,
+					NormalizedName = x.NormalizedName,
 					UpdatedAt = updatedAt
 				})
 				.ToList());

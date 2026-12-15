@@ -25,6 +25,7 @@ internal sealed class PublishIntegrationEventsHandler(IIntegrationEventScope int
 						"Characteristic must have an Id before integration events are created. Call save changes before.")
 					: characteristic.Id,
 				Name = characteristic.Name,
+				NormalizedName = characteristic.NormalizedName,
 				UpdatedAt = updatedAt
 			})
 			.ToList());

@@ -25,9 +25,9 @@ public class PublishCharacteristicUpdatedEventsHandlerTests(CombinedContainerFix
 		await Mediator.Send(new UpsertCharacteristicCommand(id, "Thread size"), CancellationToken);
 
 		var events = Broker.PublishedMessagesOfType<CharacteristicUpdatedEvent>().Skip(before).ToArray();
-		events.Select(@event => (@event.Id, @event.Name))
+		events.Select(@event => (@event.Id, @event.Name, @event.NormalizedName))
 			.Should()
-			.Equal((id, "Thread"), (id, "Thread size"));
+			.Equal((id, "Thread", "thread"), (id, "Thread size", "thread-size"));
 		events.Should().OnlyContain(@event => @event.UpdatedAt.Kind == DateTimeKind.Utc);
 		events.Select(@event => @event.UpdatedAt).Should().BeInAscendingOrder();
 	}

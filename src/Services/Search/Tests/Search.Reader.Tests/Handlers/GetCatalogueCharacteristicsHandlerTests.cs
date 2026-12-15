@@ -1,5 +1,7 @@
 using FluentAssertions;
 using Moq;
+using Search.Entities;
+using Search.Reader.Application.Projections;
 using Search.Enums;
 using Search.Reader.Application.Interfaces;
 using Search.Reader.Application.Models.CatalogueSearch;
@@ -11,10 +13,14 @@ namespace Search.Reader.Tests.Handlers;
 public sealed class GetCatalogueCharacteristicsHandlerTests
 {
 	private readonly Mock<ICatalogueCharacteristicsProvider> _provider = new();
-	private readonly Mock<ICharacteristicNameRepository> _names = new();
+	private readonly Mock<ICharacteristicRepository> _characteristics = new();
 
 	public GetCatalogueCharacteristicsHandlerTests()
-		=> _names.Setup(x => x.GetNames()).Returns(new Dictionary<int, string> { [10] = "Thread" });
+		=> _characteristics.Setup(x => x.GetAll())
+			.Returns(new Dictionary<int, Characteristic>
+			{
+				[10] = new() { Id = 10, Name = "Thread", NormalizedName = "thread" }
+			});
 
 	private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -42,10 +48,12 @@ public sealed class GetCatalogueCharacteristicsHandlerTests
 			new GetCatalogueCharacteristicsQuery(" oil ", skuModes, nameModes, [42, 42, 7], [5, 5], attributes),
 			Token);
 
-		result.Characteristics.Should()
+		result.Characteristics
+			.Select(item => (item.Characteristic.Id, item.Characteristic.Name, item.Characteristic.NormalizedName, item.ProductCount, item.Numeric))
+			.Should()
 			.Equal(
-				new CatalogueCharacteristic(10, "Thread", 3, new CharacteristicNumericRange(1, 5)),
-				new CatalogueCharacteristic(20, "#20", 1, null));
+				(10, "Thread", "thread", 3L, new CharacteristicNumericRange(1, 5)),
+				(20, "#20", "#20", 1L, null));
 		received.Should().NotBeNull();
 		received!.Text.Query.Should().Be("oil");
 		received.Text.SkuModes.Should().BeSameAs(skuModes);
@@ -71,5 +79,6 @@ public sealed class GetCatalogueCharacteristicsHandlerTests
 		received!.IsUnfiltered.Should().BeTrue();
 	}
 
-	private GetCatalogueCharacteristicsHandler CreateHandler() => new(_provider.Object, _names.Object);
+	private GetCatalogueCharacteristicsHandler CreateHandler()
+		=> new(_provider.Object, _characteristics.Object, new CharacteristicDtoProjectionProvider());
 }

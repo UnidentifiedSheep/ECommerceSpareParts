@@ -21,7 +21,7 @@ internal sealed class PublishIntegrationEventsHandler(
 		var ids = notification.Items.Select(item => item.Id).Distinct().ToArray();
 		var characteristics = await repository.Query
 			.Where(characteristic => ids.Contains(characteristic.Id))
-			.Select(characteristic => new { characteristic.Id, characteristic.Name })
+			.Select(characteristic => new { characteristic.Id, characteristic.Name, characteristic.NormalizedName })
 			.ToListAsync(cancellationToken);
 
 		var updatedAt = DateTime.UtcNow;
@@ -30,6 +30,7 @@ internal sealed class PublishIntegrationEventsHandler(
 			{
 				Id = characteristic.Id,
 				Name = characteristic.Name,
+				NormalizedName = characteristic.NormalizedName,
 				UpdatedAt = updatedAt
 			})
 			.ToList());
