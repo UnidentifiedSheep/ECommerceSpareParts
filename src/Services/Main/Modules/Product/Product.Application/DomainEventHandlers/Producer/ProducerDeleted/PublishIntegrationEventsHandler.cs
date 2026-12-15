@@ -14,14 +14,11 @@ public class PublishIntegrationEventsHandler(IIntegrationEventScope integrationE
 		Batch<ProducerDeletedDomainEvent> notification,
 		CancellationToken cancellationToken)
 	{
-		var events = notification
-			.Items
-			.Select(x => new ProducerUpdatedEvent
-			{
-				Id = x.ProducerId
-			})
-			.ToList();
-		integrationEventScope.AddRange(events);
+		integrationEventScope.AddRange(notification.Items
+			.Select(x => x.ProducerId)
+			.Distinct()
+			.Select(id => new ProducerDeletedEvent { Id = id })
+			.ToList());
 		integrationEventScope.Add(new ProducerLookupChangedEvent());
 		return Task.CompletedTask;
 	}

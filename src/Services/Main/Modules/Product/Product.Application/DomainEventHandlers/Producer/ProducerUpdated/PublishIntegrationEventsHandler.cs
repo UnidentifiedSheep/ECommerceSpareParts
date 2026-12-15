@@ -1,28 +1,42 @@
 using Application.Common.Abstractions;
 using Application.Common.Interfaces.Events;
+using Application.Common.Interfaces.Repositories;
 using Application.Common.Services.Events;
 using Contracts.Producer;
 using Main.Entities.Product.DomainEvents.Producer;
 using Main.Modules.Product.Application.Events;
+using Microsoft.EntityFrameworkCore;
+using ProducerEntity = Main.Entities.Product.Producer.Producer;
 
 namespace Main.Modules.Product.Application.DomainEventHandlers.Producer.ProducerUpdated;
 
-public class PublishIntegrationEventsHandler(IIntegrationEventScope integrationEventScope)
+public class PublishIntegrationEventsHandler(
+	IIntegrationEventScope integrationEventScope,
+	IReadRepository<ProducerEntity, int> repository)
 	: BatchableDomainEventHandler<ProducerUpdatedDomainEvent>
 {
-	public override Task Handle(
+	public override async Task Handle(
 		Batch<ProducerUpdatedDomainEvent> notification,
 		CancellationToken cancellationToken)
 	{
-		var events = notification
-			.Items
-			.Select(x => new ProducerUpdatedEvent
+		var ids = notification.Items
+			.Select(x => x.ProducerId)
+			.Distinct()
+			.ToArray();
+		var updatedAt = DateTime.UtcNow;
+		var events = await repository.Query
+			.Where(producer => ids.Contains(producer.Id))
+			.Select(producer => new ProducerUpdatedEvent
 			{
-				Id = x.ProducerId
+				Id = producer.Id,
+				Name = producer.Name,
+				Description = producer.Description,
+				Aliases = producer.Aliases.Select(alias => alias.Alias).OrderBy(alias => alias).ToList(),
+				UpdatedAt = updatedAt
 			})
-			.ToList();
+			.ToListAsync(cancellationToken);
+
 		integrationEventScope.AddRange(events);
 		integrationEventScope.Add(new ProducerLookupChangedEvent());
-		return Task.CompletedTask;
 	}
 }

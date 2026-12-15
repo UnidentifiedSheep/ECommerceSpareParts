@@ -1,14 +1,25 @@
 using Contracts.Producer;
 using MassTransit;
+using Search.Entities;
 using Search.Writer.Application.Interfaces;
 
 namespace Search.Writer.Application.Consumers.Producer;
 
-public sealed class ProducerUpdatedConsumer(IIndexSynchronizer<Entities.Producer, int> synchronizer)
-	: IConsumer<Batch<ProducerUpdatedEvent>>
+public sealed class ProducerUpdatedConsumer(IProducerIndexWriter writer) : IConsumer<Batch<ProducerUpdatedEvent>>
 {
 	public Task Consume(ConsumeContext<Batch<ProducerUpdatedEvent>> context)
-		=> synchronizer.Reindex(context.Message.Select(x => x.Message.Id), context.CancellationToken);
+		=> writer.Apply(
+			context.Message
+				.Select(message => new Entities.Producer
+				{
+					Id = message.Message.Id,
+					Name = message.Message.Name,
+					Description = message.Message.Description,
+					Aliases = message.Message.Aliases.Select(alias => new ProducerAlias { Alias = alias }).ToList(),
+					UpdatedAt = message.Message.UpdatedAt
+				})
+				.ToArray(),
+			context.CancellationToken);
 }
 
 public sealed class ProducerUpdatedConsumerDefinition : ConsumerDefinition<ProducerUpdatedConsumer>

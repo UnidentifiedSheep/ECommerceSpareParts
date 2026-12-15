@@ -8,10 +8,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using NamedObject;
 using NamedObject.Core.Interfaces;
 using Search.Abstractions.Options;
-using Search.Entities;
-using Search.Writer.Application.Interfaces;
 using Search.Writer.Application.NamedObjects;
-using Search.Writer.Application.Services.IndexSynchronizers;
 
 namespace Search.Writer.Application;
 
@@ -39,7 +36,6 @@ public static class ServiceProvider
 
 		services.AddSingleton<INamedObjectGroupRegistry, NamedObjectGroupRegistry>();
 		services.RegisterNamedObject<ILrtNamedObject>(typeof(ServiceProvider).Assembly);
-		services.AddSingleton<IIndexSynchronizer<Producer, int>, ProducerIndexSynchronizer>();
 
 		return services;
 	}

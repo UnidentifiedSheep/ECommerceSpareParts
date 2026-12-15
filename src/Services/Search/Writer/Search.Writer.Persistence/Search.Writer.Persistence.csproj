@@ -22,7 +22,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\..\..\Infrastructure\Integrations\Internal\Internal.Integration.Core\Internal.Integration.Core.csproj"/>
         <ProjectReference Include="..\..\Shared\Search.Index\Search.Index.csproj"/>
         <ProjectReference Include="..\Search.Writer.Application\Search.Writer.Application.csproj"/>
     </ItemGroup>

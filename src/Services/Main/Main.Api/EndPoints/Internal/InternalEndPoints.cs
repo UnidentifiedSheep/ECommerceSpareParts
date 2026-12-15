@@ -1,5 +1,4 @@
 using Carter;
-using Main.Api.Settings;
 
 namespace Main.Api.EndPoints.Internal;
 
@@ -9,9 +8,5 @@ public class InternalEndPoints : ICarterModule
 		=> app
 			.MapGroup("/internal")
 			.WithTags("Internal")
-			.AddInternalAuthEndPoints()
-			.AddInternalProducerEndPoints()
-			.AddInternalProductsEndPoints()
-			.AddInternalCurrencyEndPoints()
-			.AddInternalSettingEndPoints();
+			.AddInternalAuthEndPoints();
 }

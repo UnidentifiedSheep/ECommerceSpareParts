@@ -20,18 +20,6 @@ public sealed class ProducerDtoProjectionProvider : ProjectionProviderBase<Produ
 }
 
 [Lifetime(Lifetime.Singleton)]
-public sealed class ProducerFullDtoProjectionProvider : ProjectionProviderBase<Producer, ProducerFullDto>
-{
-	public override Expression<Func<Producer, ProducerFullDto>> Projection { get; } = x => new ProducerFullDto
-	{
-		Id = x.Id,
-		Name = x.Name,
-		Description = x.Description,
-		Aliases = x.Aliases.Select(z => z.Alias).ToList()
-	};
-}
-
-[Lifetime(Lifetime.Singleton)]
 public sealed class
 	ProducerAliasDtoProjectionProvider : ProjectionProviderBase<ProducerAlias, ProducerAliasDto>
 {

@@ -10,17 +10,44 @@ public sealed class ProducerAndCandidateIndexWriterTests
 	private static CancellationToken Token => TestContext.Current.CancellationToken;
 
 	[Fact]
-	public async Task Producers_AreUpsertedAndDeleted()
+	public async Task Producers_AreAppliedByTimeAndDeleted()
 	{
+		var now = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
 		var schema = new ProducerIndexSchema();
 		await using var index = await TestIndex<Producer>.Start(schema);
 		var writer = new ProducerIndexWriter(index.Host, schema);
 
-		await writer.Upsert([new Producer { Id = 1, Name = "Mann" }, new Producer { Id = 2, Name = "Bosch" }], Token);
-		await writer.Upsert([new Producer { Id = 1, Name = "Mann-Filter" }], Token);
+		await writer.Apply(
+			[
+				new Producer { Id = 1, Name = "Mann", UpdatedAt = now },
+				new Producer { Id = 2, Name = "Bosch", UpdatedAt = now }
+			],
+			Token);
+		await writer.Apply([new Producer { Id = 1, Name = "Mann-Filter", UpdatedAt = now.AddSeconds(1) }], Token);
+		await writer.Apply([new Producer { Id = 1, Name = "Stale", UpdatedAt = now }], Token);
 		await writer.Delete([2], Token);
 
 		index.ReadCommitted().Should().ContainSingle().Which.Name.Should().Be("Mann-Filter");
+	}
+
+	[Fact]
+	public async Task Producers_WithinOneBatch_LatestUpdatePerIdWins()
+	{
+		var now = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+		var schema = new ProducerIndexSchema();
+		await using var index = await TestIndex<Producer>.Start(schema);
+		var writer = new ProducerIndexWriter(index.Host, schema);
+
+		await writer.Apply(
+			[
+				new Producer { Id = 1, Name = "Second", UpdatedAt = now.AddSeconds(1), Aliases = [new ProducerAlias { Alias = "S" }] },
+				new Producer { Id = 1, Name = "First", UpdatedAt = now }
+			],
+			Token);
+
+		var producer = index.ReadCommitted().Should().ContainSingle().Subject;
+		producer.Name.Should().Be("Second");
+		producer.Aliases.Select(alias => alias.Alias).Should().Equal("S");
 	}
 
 	[Fact]

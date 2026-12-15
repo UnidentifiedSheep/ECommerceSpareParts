@@ -6,7 +6,6 @@ using Search.Entities;
 using Search.Index;
 using Search.Index.Schemas;
 using Search.Writer.Application.Interfaces;
-using Search.Writer.Persistence.DocumentProviders;
 using Search.Writer.Persistence.Indexing;
 using Search.Writer.Persistence.Interfaces;
 using Search.Writer.Persistence.Writers;
@@ -32,7 +31,6 @@ public static class ServiceProvider
 		services.AddSingleton<IProducerIndexWriter, ProducerIndexWriter>();
 		services.AddSingleton<ICatalogueCandidateIndexWriter, CatalogueCandidateIndexWriter>();
 		services.AddSingleton<ICharacteristicIndexWriter, CharacteristicIndexWriter>();
-		services.AddSingleton<IProducerSearchDocumentProvider, MainProducerSearchDocumentProvider>();
 		return services;
 	}
 

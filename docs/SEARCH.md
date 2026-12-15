@@ -63,7 +63,7 @@ flowchart LR
 | --- | --- | --- |
 | `products-v{N}` | `ProductIndexSchema` | Products, characteristics, dimensions, weight, stocks per storage. Only `Ready` products are searchable. |
 | `catalogue-candidates-v{N}` | `CatalogueCandidateIndexSchema` | Supplier catalogue candidates. |
-| `producers-v{N}` | `ProducerIndexSchema` | Producers with aliases (n-gram name search). |
+| `producers-v{N}` | `ProducerIndexSchema` | Producers with aliases (n-gram name search, sortable name for the empty query), updated by `ProducerUpdatedEvent` snapshots and removed by `ProducerDeletedEvent`. |
 | `characteristics-v{N}` | `CharacteristicIndexSchema` | Characteristic names for catalogue facets (`characteristicId` → `name`), updated by `CharacteristicUpdatedEvent` and removed by `CharacteristicDeletedEvent`. |
 
 Field names, analyzers and Lucene field types live only in `Search.Index`; both writer and reader use the same schema

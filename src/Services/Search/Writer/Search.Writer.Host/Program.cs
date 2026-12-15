@@ -4,7 +4,6 @@ using Api.Common.Extensions;
 using Api.Common.Middleware;
 using Application.Common.Consumer;
 using Contracts.Tasks;
-using Internal.Integration.Di;
 using MassTransit;
 using RabbitMq.Extensions;
 using Search.Writer.Application;
@@ -30,6 +29,7 @@ builder.Services.AddRedisHealthCheck();
 builder.Services.AddMassTransit(x =>
 {
 	x.AddConsumer<ProducerUpdatedConsumer, ProducerUpdatedConsumerDefinition>();
+	x.AddConsumer<ProducerDeletedConsumer, ProducerDeletedConsumerDefinition>();
 	x.AddConsumer<CharacteristicUpdatedConsumer, CharacteristicUpdatedConsumerDefinition>();
 	x.AddConsumer<CharacteristicDeletedConsumer, CharacteristicDeletedConsumerDefinition>();
 	x.AddConsumer<ProductUpdatedConsumer, ProductUpdatedConsumerDefinition>();
@@ -72,6 +72,7 @@ builder.Services.AddMassTransit(x =>
 				ep.ConfigureConsumer<CatalogueCandidateUpdatedConsumer>(context);
 				ep.ConfigureConsumer<CatalogueCandidateDeletedConsumer>(context);
 				ep.ConfigureConsumer<ProducerUpdatedConsumer>(context);
+				ep.ConfigureConsumer<ProducerDeletedConsumer>(context);
 				ep.ConfigureConsumer<CharacteristicUpdatedConsumer>(context);
 				ep.ConfigureConsumer<CharacteristicDeletedConsumer>(context);
 			});
@@ -80,7 +81,6 @@ builder.Services.AddMassTransit(x =>
 
 builder
 	.Services
-	.AddIntegrationClients()
 	.AddWriterApplicationLayer(builder.Configuration)
 	.AddWriterPersistenceLayer()
 	.AddReplicationService();

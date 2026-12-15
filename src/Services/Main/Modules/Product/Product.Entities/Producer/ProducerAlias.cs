@@ -31,11 +31,9 @@ public class ProducerAlias : Entity<ProducerAlias, string>, ILinqEntity<Producer
 
 	public static ProducerAlias Create(int producerId, string otherName) => new(producerId, otherName);
 
-	public override void OnDeleted()
-		=> AddDomainEvent(new ProducerAliasDeletedDomainEvent(ProducerId, Alias));
+	public override void OnDeleted() => AddDomainEvent(new ProducerUpdatedDomainEvent(ProducerId));
 
-	public override void OnCreated()
-		=> AddDomainEvent(new ProducerAliasCreatedDomainEvent(ProducerId, Alias));
+	public override void OnCreated() => AddDomainEvent(new ProducerUpdatedDomainEvent(ProducerId));
 
 	private void SetAlias(string otherName) => Alias = Producer.ToNormalizedName(otherName);
 

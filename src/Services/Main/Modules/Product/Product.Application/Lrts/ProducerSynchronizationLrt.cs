@@ -37,14 +37,20 @@ public class ProducerSynchronizationLrt(
 		if (lastProcessedId is { } id)
 			query = query.Where(x => x.Id > id);
 
-		var ids = await query
+		var updatedAt = DateTime.UtcNow;
+		var events = await query
 			.OrderBy(x => x.Id)
-			.Select(x => x.Id)
 			.Take(batchSize)
+			.Select(x => new ProducerUpdatedEvent
+			{
+				Id = x.Id,
+				Name = x.Name,
+				Description = x.Description,
+				Aliases = x.Aliases.Select(alias => alias.Alias).OrderBy(alias => alias).ToList(),
+				UpdatedAt = updatedAt
+			})
 			.ToListAsync(cancellationToken);
 
-		return new SynchronizationPage<int, ProducerUpdatedEvent>(
-			ids,
-			ids.Select(x => new ProducerUpdatedEvent { Id = x }).ToList());
+		return new SynchronizationPage<int, ProducerUpdatedEvent>(events.Select(x => x.Id).ToList(), events);
 	}
 }

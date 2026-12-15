@@ -13,7 +13,7 @@ public sealed class ProducerSearchTests : IAsyncLifetime
 	public async ValueTask InitializeAsync()
 	{
 		await _indexes.InitializeAsync();
-		await _indexes.ProducerWriter.Upsert(
+		await _indexes.ProducerWriter.Apply(
 			[
 				new Producer { Id = 1, Name = "Mann-Filter", Aliases = [new ProducerAlias { Alias = "Манн" }] },
 				new Producer { Id = 2, Name = "Bosch" },
