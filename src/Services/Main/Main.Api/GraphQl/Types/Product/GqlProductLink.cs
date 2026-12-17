@@ -3,14 +3,14 @@ using Main.Modules.Product.Application.Dtos.Product;
 
 namespace Main.Api.GraphQl.Types.Product;
 
-[GraphQLName("ProductContent")]
-public record GqlProductContent(
+[GraphQLName("ProductLink")]
+public record GqlProductLink(
 	[property: GraphQLIgnore]
-	ProductContentDto ContentDto)
+	ProductLinkDto LinkDto)
 {
 	[GraphQLName("quantity")]
-	public int Quantity => ContentDto.Quantity;
+	public int Quantity => LinkDto.Quantity;
 
 	[GraphQLName("product")]
-	public GqlProduct Product => new(ContentDto.Product);
+	public GqlProduct Product => new(LinkDto.Product);
 }

@@ -84,11 +84,18 @@ public static class ProductDataLoaders
 		=> (await sender.Send(new GetCharacteristicsBatchQuery(keys), cancellationToken)).Characteristics;
 
 	[DataLoader]
-	public static async Task<Dictionary<int, List<ProductContentDto>>> GetProductContentsByIdAsync(
+	public static async Task<Dictionary<int, List<ProductLinkDto>>> GetProductContentsByIdAsync(
 		IReadOnlyList<int> keys,
 		ISender sender,
 		CancellationToken cancellationToken)
 		=> (await sender.Send(new GetProductsContentsQuery(keys), cancellationToken)).Contents;
+
+	[DataLoader]
+	public static async Task<Dictionary<int, List<ProductLinkDto>>> GetProductParentsByIdAsync(
+		IReadOnlyList<int> keys,
+		ISender sender,
+		CancellationToken cancellationToken)
+		=> (await sender.Send(new GetProductsParentsQuery(keys), cancellationToken)).Parents;
 
 	[DataLoader]
 	public static async Task<Dictionary<GetProductStorageContentsItem, IReadOnlyList<StorageContentDto>>>

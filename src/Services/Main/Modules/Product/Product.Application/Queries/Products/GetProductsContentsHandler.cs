@@ -20,7 +20,7 @@ public record GetProductsContentsQuery : IQuery<GetProductsContentsResult>
 	public IReadOnlyList<int> Ids { get; }
 }
 
-public record GetProductsContentsResult(Dictionary<int, List<ProductContentDto>> Contents);
+public record GetProductsContentsResult(Dictionary<int, List<ProductLinkDto>> Contents);
 
 public class GetProductsContentsHandler(
 	IReadRepository<ProductContent, (int, int)> repository,
@@ -40,7 +40,7 @@ public class GetProductsContentsHandler(
 				.Select(x => new
 				{
 					ParentId = x.ParentProductId,
-					Dto = new ProductContentDto
+					Dto = new ProductLinkDto
 					{
 						Quantity = x.Quantity, Product = productToDto.Invoke(x.ChildProduct)
 					}

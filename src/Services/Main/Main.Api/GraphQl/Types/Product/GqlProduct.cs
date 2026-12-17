@@ -121,12 +121,21 @@ public record GqlProduct
 	}
 
 	[GraphQLName("contents")]
-	public async Task<IReadOnlyList<GqlProductContent>> GetContentsAsync(
+	public async Task<IReadOnlyList<GqlProductLink>> GetContentsAsync(
 		IProductContentsByIdDataLoader loader,
 		CancellationToken cancellationToken)
 	{
 		var contents = await loader.LoadAsync(Id, cancellationToken);
-		return contents?.Select(x => new GqlProductContent(x)).ToArray() ?? [];
+		return contents?.Select(x => new GqlProductLink(x)).ToArray() ?? [];
+	}
+
+	[GraphQLName("parents")]
+	public async Task<IReadOnlyList<GqlProductLink>> GetParentsAsync(
+		IProductParentsByIdDataLoader loader,
+		CancellationToken cancellationToken)
+	{
+		var parents = await loader.LoadAsync(Id, cancellationToken);
+		return parents?.Select(x => new GqlProductLink(x)).ToArray() ?? [];
 	}
 
 	[GraphQLName("characteristics")]

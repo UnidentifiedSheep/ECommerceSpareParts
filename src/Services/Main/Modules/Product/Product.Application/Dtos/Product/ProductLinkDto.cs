@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Main.Modules.Product.Application.Dtos.Product;
 
-public record ProductContentDto
+public record ProductLinkDto
 {
 	[JsonPropertyName("quantity")]
 	public required int Quantity { get; init; }
