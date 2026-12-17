@@ -7,6 +7,7 @@ using Main.Modules.Product.Application.Cache;
 using Main.Modules.Product.Application.Configs;
 using Main.Modules.Product.Application.Interfaces.Cache;
 using Main.Modules.Product.Application.Interfaces.Services;
+using Main.Modules.Product.Application.Lrts.ProductMerge;
 using Main.Modules.Product.Application.Notifications;
 using Main.Modules.Product.Application.Products.Interfaces;
 using Main.Modules.Product.Application.Products.Services;
@@ -20,6 +21,8 @@ namespace Main.Modules.Product.Application;
 
 public static class ServiceCollectionExtensions
 {
+	private const int ProductMergeMaxParallelPerWorker = 10;
+
 	public static IServiceCollection AddProductApplication(this IServiceCollection services)
 	{
 		services.AddValidationErrors(ProductValidationConfiguration.Configure);
@@ -31,6 +34,8 @@ public static class ServiceCollectionExtensions
 			.AddModuleApplication(assembly)
 			.RegisterNamedObject<ILrtNamedObject>(assembly)
 			.RegisterJobProviders(assembly);
+
+		services.AddLrtQuota(ProductMergeLrt.QuotaName, ProductMergeMaxParallelPerWorker);
 
 		services.AddScoped<IProductCrosses, ProductCrosses>();
 		services.AddScoped<IProductSearch, ProductSearch>();

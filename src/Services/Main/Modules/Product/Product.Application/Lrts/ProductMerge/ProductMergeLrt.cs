@@ -35,7 +35,11 @@ public class ProductMergeLrt(
 {
 	public const string Name = nameof(ProductMergeLrt);
 
+	public const string QuotaName = "product-merge";
+
 	public override string SystemName => Name;
+
+	public override string QuotaSystemName => QuotaName;
 
 	public override bool IsUserLaunchable => false;
 
