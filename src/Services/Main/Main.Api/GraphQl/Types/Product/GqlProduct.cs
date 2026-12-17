@@ -11,6 +11,7 @@ using Main.Entities.Product.Exceptions;
 using Main.Modules.Analytics.Application.Charts.CoPurchaseRelated;
 using Main.Modules.Analytics.Application.Queries;
 using Main.Modules.Product.Application.Dtos.Product;
+using Main.Modules.Product.Application.Queries.Products;
 using Main.Modules.Product.Application.Queries.Products.GetProductCrosses;
 using Main.Modules.Sale.Application.Queries.Sales.GetProductSaleHistory;
 using Main.Modules.Storage.Application.Queries.Products;
@@ -136,6 +137,15 @@ public record GqlProduct
 	{
 		var parents = await loader.LoadAsync(Id, cancellationToken);
 		return parents?.Select(x => new GqlProductLink(x)).ToArray() ?? [];
+	}
+
+	[GraphQLName("donors")]
+	public async Task<IReadOnlyList<GqlProductDonorLink>> GetDonorsAsync(
+		ISender sender,
+		CancellationToken cancellationToken)
+	{
+		var result = await sender.Send(new GetProductDonorsQuery(Id), cancellationToken);
+		return result.Donors.Select(x => new GqlProductDonorLink(x)).ToArray();
 	}
 
 	[GraphQLName("characteristics")]

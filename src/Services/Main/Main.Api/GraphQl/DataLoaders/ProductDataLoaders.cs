@@ -96,7 +96,6 @@ public static class ProductDataLoaders
 		ISender sender,
 		CancellationToken cancellationToken)
 		=> (await sender.Send(new GetProductsParentsQuery(keys), cancellationToken)).Parents;
-
 	[DataLoader]
 	public static async Task<Dictionary<GetProductStorageContentsItem, IReadOnlyList<StorageContentDto>>>
 		GetProductStorageContentsAsync(

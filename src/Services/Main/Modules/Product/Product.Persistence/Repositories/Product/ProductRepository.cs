@@ -2,6 +2,7 @@ using Application.Common.Interfaces.Repositories;
 using EFCore.BulkExtensions;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Application.Interfaces.Persistence;
+using Main.Modules.Product.Application.Dtos.Product;
 using Main.Modules.Product.Application.Models.Product;
 using Main.Modules.Product.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
@@ -254,6 +255,34 @@ internal class ProductRepository(UnifiedDbContext context,
 			new BulkConfig { PropertiesToIncludeOnUpdate = [nameof(ProductContent.Quantity)] },
 			cancellationToken: cancellationToken);
 	}
+
+	public async Task<IReadOnlyList<ProductDonorLinkDto>> GetDonorLinksAsync(
+		int productId,
+		CancellationToken cancellationToken = default)
+		=> await Context.Database
+			.SqlQuery<ProductDonorLinkDto>(
+				$"""
+				WITH RECURSIVE donors AS (
+				    SELECT c.child_product_id,
+				           c.parent_product_id,
+				           c.quantity
+				    FROM public.product_contents c
+				    WHERE c.child_product_id = {productId}
+
+				    UNION
+
+				    SELECT c.child_product_id,
+				           c.parent_product_id,
+				           c.quantity
+				    FROM donors d
+				    JOIN public.product_contents c ON c.child_product_id = d.parent_product_id
+				)
+				SELECT d.child_product_id AS "ChildProductId",
+				       d.parent_product_id AS "ParentProductId",
+				       d.quantity AS "Quantity"
+				FROM donors d
+				""")
+			.ToListAsync(cancellationToken);
 
 	public async Task<IReadOnlyList<int>> UpdateProductGroupsAsync(
 		IReadOnlyCollection<ProductGroupAssignment> assignments,
