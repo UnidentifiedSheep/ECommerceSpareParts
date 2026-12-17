@@ -1,5 +1,6 @@
 ﻿using Application.Common.Interfaces.Repositories;
 using Main.Entities.Product.Product;
+using Main.Modules.Product.Application.Dtos.Product;
 using Main.Modules.Product.Application.Models.Product;
 
 namespace Main.Modules.Product.Application.Interfaces.Persistence;
@@ -50,6 +51,10 @@ public interface IProductRepository : IRepository<Entities.Product.Product.Produ
 
 	Task UpsertProductContentsAsync(
 		IReadOnlyCollection<ProductContent> contents,
+		CancellationToken cancellationToken = default);
+
+	Task<IReadOnlyList<ProductDonorLinkDto>> GetDonorLinksAsync(
+		int productId,
 		CancellationToken cancellationToken = default);
 
 	Task<IReadOnlyList<int>> UpdateProductGroupsAsync(
