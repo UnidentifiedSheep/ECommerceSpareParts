@@ -14,8 +14,7 @@ public sealed class IssueOrderValidation : AbstractValidator<IssueOrderCommand>
 		RuleFor(x => x.Items).NotEmpty().WithLocalizableError(OrderItemsInvalidMessage.Instance);
 		RuleFor(x => x.Items)
 			.Must(items => items.Select(item => item.OrderItemId).Distinct().Count() == items.Count)
-			.WithLocalizableError(OrderItemsInvalidMessage.Instance)
-			.When(x => x.Items != null);
+			.WithLocalizableError(OrderItemsInvalidMessage.Instance);
 		RuleForEach(x => x.Items)
 			.ChildRules(item =>
 			{

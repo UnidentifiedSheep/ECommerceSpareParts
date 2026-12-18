@@ -9,10 +9,7 @@ public class UpsertMarkupGroupValidation : AbstractValidator<UpsertMarkupGroupCo
 {
 	public UpsertMarkupGroupValidation()
 	{
-		RuleFor(x => x.MarkupGroup)
-			.NotNull()
-			.WithLocalizableError(MarkupGroupRequiredMessage.Instance)
-			.SetValidator(new UpsertMarkupGroupDtoValidation());
+		RuleFor(x => x.MarkupGroup).SetValidator(new UpsertMarkupGroupDtoValidation());
 	}
 }
 
@@ -38,7 +35,7 @@ public class UpsertMarkupGroupDtoValidation : AbstractValidator<UpsertMarkupGrou
 		RuleForEach(x => x.Ranges).SetValidator(new UpsertMarkupRangeDtoValidation());
 
 		RuleFor(x => x.Ranges)
-			.Must(ranges => ranges is null || !MarkupRange.HasOverlaps(
+			.Must(ranges => !MarkupRange.HasOverlaps(
 				ranges.Select(range => (range.RangeStart, range.RangeEnd))))
 			.WithLocalizableError(MarkupGroupRangesMustNotOverlapMessage.Instance);
 	}
