@@ -1,15 +1,18 @@
-﻿using Domain.Events;
+﻿using Domain.CommonEntities.History;
+using Domain.Events;
 using Domain.Interfaces;
 using Domain.Interfaces.Events;
 
 namespace Domain;
 
-public abstract class Entity<TModel, TKey> : IEntity<TKey>
+public abstract class Entity<TModel, TKey> : IEntity<TKey>, IHasHistoryReasons
 	where TModel : Entity<TModel, TKey> where TKey : notnull
 {
 	private readonly List<IDomainEvent> _domainEvents = [];
 
 	private readonly Dictionary<string, IDomainEvent> _keyedDomainEvents = [];
+
+	private readonly HashSet<EntityHistoryReason> _historyReasons = [];
 
 	public abstract TKey GetId();
 
@@ -25,6 +28,16 @@ public abstract class Entity<TModel, TKey> : IEntity<TKey>
 		_domainEvents.Clear();
 		_keyedDomainEvents.Clear();
 
+		return result;
+	}
+
+	public IReadOnlyCollection<EntityHistoryReason> FlushHistoryReasons()
+	{
+		if (_historyReasons.Count == 0)
+			return [];
+
+		var result = _historyReasons.ToArray();
+		_historyReasons.Clear();
 		return result;
 	}
 
@@ -54,6 +67,12 @@ public abstract class Entity<TModel, TKey> : IEntity<TKey>
 			_keyedDomainEvents[keyed.GetKey()] = domainEvent;
 		else
 			_domainEvents.Add(domainEvent);
+	}
+
+	protected void AddHistoryReason(EntityHistoryReason reason)
+	{
+		ArgumentNullException.ThrowIfNull(reason);
+		_historyReasons.Add(reason);
 	}
 
 	protected void AddEntityCreateDomainEvent()

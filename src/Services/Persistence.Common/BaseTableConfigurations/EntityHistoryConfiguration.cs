@@ -1,8 +1,8 @@
-using System.Text.Json;
 using Domain.CommonEntities.History;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Persistence.History;
 
 namespace Persistence.Common.BaseTableConfigurations;
 
@@ -21,16 +21,23 @@ public sealed class EntityHistoryConfiguration : IEntityTypeConfiguration<Entity
 		builder.Property(history => history.Changes)
 			.HasColumnName("changes")
 			.HasColumnType("jsonb")
-			.IsRequired();
+			.IsRequired()
+			.HasConversion(
+				changes => EntityHistorySerializer.Serialize(changes),
+				json => EntityHistorySerializer.Deserialize<Dictionary<string, EntityPropertyChange>>(json))
+			.Metadata
+			.SetValueComparer(
+				new ValueComparer<IReadOnlyDictionary<string, EntityPropertyChange>>(
+					(left, right) => EntityHistorySerializer.Serialize(left) == EntityHistorySerializer.Serialize(right),
+					changes => EntityHistorySerializer.Serialize(changes).GetHashCode(),
+					changes => changes));
 		builder.Property(history => history.Reasons)
 			.HasColumnName("reasons")
 			.HasColumnType("jsonb")
 			.IsRequired()
 			.HasConversion(
-				reasons => JsonSerializer.Serialize(reasons, (JsonSerializerOptions?)null),
-				json => JsonSerializer.Deserialize<EntityHistoryReason[]>(
-					json,
-					(JsonSerializerOptions?)null)!)
+				reasons => EntityHistorySerializer.Serialize(reasons),
+				json => EntityHistorySerializer.Deserialize<EntityHistoryReason[]>(json))
 			.Metadata
 			.SetValueComparer(
 				new ValueComparer<IReadOnlyList<EntityHistoryReason>>(

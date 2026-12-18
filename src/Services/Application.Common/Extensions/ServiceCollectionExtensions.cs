@@ -87,7 +87,7 @@ public static class ServiceCollectionExtensions
 
 	public static IServiceCollection RegisterApplicationTransactions(this IServiceCollection services)
 	{
-		services.AddScoped<IEntityHistoryContext, EntityHistoryContext>();
+		services.AddScoped<IEntityHistoryScope, EntityHistoryScope>();
 		services.AddScoped<IRepositoryProvider, RepositoryProvider>();
 		services.AddScoped<IApplicationTransactionContext, ApplicationTransactionContext>();
 		services.AddScoped<ApplicationTransaction>();

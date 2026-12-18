@@ -41,12 +41,15 @@ internal sealed class ServiceProviderBuilder : IServiceProviderBuilder<ServicePr
 
 		services.AddScoped<AuditableEntitySaveChangesInterceptor>();
 		services.AddScoped<DomainEventFlusherSaveChangesInterceptor>();
+		services.AddEntityHistory<DContext>();
+		services.AddEntityHistoryConfigurations(typeof(ServiceProviderBuilder).Assembly);
 		services.AddDbContext<DContext>((sp, options) =>
 		{
 			options.UseNpgsql(args.PgsqlConnectionString);
 			options.AddInterceptors(
 				sp.GetRequiredService<AuditableEntitySaveChangesInterceptor>(),
-				sp.GetRequiredService<DomainEventFlusherSaveChangesInterceptor>());
+				sp.GetRequiredService<DomainEventFlusherSaveChangesInterceptor>(),
+				sp.GetRequiredService<EntityHistorySaveChangesInterceptor>());
 		});
 
 		services.AddLocan();

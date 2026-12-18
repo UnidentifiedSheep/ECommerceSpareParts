@@ -2,13 +2,29 @@ using Domain.Keys;
 
 namespace Domain.CommonEntities.History;
 
-public sealed record EntityHistoryReason(string Code, string? SourceType = null, string? SourceKey = null)
+public sealed record EntityHistoryReason
 {
-	/// <summary>Creates a reason referencing a source entity by its typed key.</summary>
+	public EntityHistoryReason(string code, string? sourceType = null, string? sourceKey = null)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(code);
+		if (sourceType is not null || sourceKey is not null)
+		{
+			ArgumentException.ThrowIfNullOrWhiteSpace(sourceType);
+			ArgumentException.ThrowIfNullOrWhiteSpace(sourceKey);
+		}
+
+		Code = code;
+		SourceType = sourceType;
+		SourceKey = sourceKey;
+	}
+
+	public string Code { get; }
+	public string? SourceType { get; }
+	public string? SourceKey { get; }
+
 	public static EntityHistoryReason ForSource<TEntity, TKey>(string code, TKey id)
 		where TEntity : Entity<TEntity, TKey> where TKey : notnull
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(code);
 		ArgumentNullException.ThrowIfNull(id);
 		return new EntityHistoryReason(
 			code,
@@ -16,7 +32,6 @@ public sealed record EntityHistoryReason(string Code, string? SourceType = null,
 			EntityKey.Format(id));
 	}
 
-	/// <summary>Creates a reason referencing the source entity.</summary>
 	public static EntityHistoryReason ForSource<TEntity, TKey>(string code, Entity<TEntity, TKey> source)
 		where TEntity : Entity<TEntity, TKey> where TKey : notnull
 	{

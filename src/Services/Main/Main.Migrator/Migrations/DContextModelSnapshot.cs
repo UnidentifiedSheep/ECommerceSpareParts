@@ -29,7 +29,7 @@ namespace Main.Migrator.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pgcrypto");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Domain.CommonEntities.History.EntityHistory", b =>
+            modelBuilder.Entity("Persistence.History.EntityHistory", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -53,7 +53,8 @@ namespace Main.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("change_set_id");
 
-                    b.Property<JsonElement>("Changes")
+                    b.Property<string>("Changes")
+                        .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("changes");
 

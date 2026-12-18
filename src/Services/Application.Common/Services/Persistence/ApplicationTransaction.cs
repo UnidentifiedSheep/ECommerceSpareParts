@@ -67,13 +67,13 @@ public sealed class ApplicationTransaction(IApplicationTransactionContext contex
 			return await action(Context, cancellationToken);
 		}
 
-		var historyContext = Context.GetRequiredService<IEntityHistoryContext>();
+		var historyScope = Context.GetRequiredService<IEntityHistoryScope>();
 		IsExecuting = true;
 		var handlers = _onException;
 
 		Task<TResult> ExecuteAttemptAsync()
 		{
-			historyContext.Clear();
+			historyScope.Reset();
 			_onException = handlers;
 			return ExecuteBoundaryAsync(action, cancellationToken);
 		}
@@ -97,7 +97,7 @@ public sealed class ApplicationTransaction(IApplicationTransactionContext contex
 		}
 		finally
 		{
-			historyContext.Clear();
+			historyScope.Reset();
 			_settings = null;
 			_onException = null;
 			IsExecuting = false;

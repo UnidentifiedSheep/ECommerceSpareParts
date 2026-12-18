@@ -1,17 +1,17 @@
-using System.Text.Json;
 using Domain.CommonEntities.History;
 using Domain.CommonEnums;
+using Persistence.History;
 
 namespace Tests.DataBuilders;
 
 internal sealed class EntityHistoryBuilder
 {
-	private JsonElement _changes =
-		JsonSerializer.SerializeToElement(new { State = new { old = "Draft", @new = "Confirmed" } });
+	private IReadOnlyDictionary<string, EntityPropertyChange> _changes =
+		new Dictionary<string, EntityPropertyChange> { ["state"] = new("Draft", "Confirmed") };
 
 	private EntityHistoryReason[] _reasons = [];
 
-	public EntityHistoryBuilder WithChanges(JsonElement changes)
+	public EntityHistoryBuilder WithChanges(IReadOnlyDictionary<string, EntityPropertyChange> changes)
 	{
 		_changes = changes;
 		return this;
@@ -23,16 +23,20 @@ internal sealed class EntityHistoryBuilder
 		return this;
 	}
 
-	public EntityHistory Build()
-		=> EntityHistory.Create(
+	public EntityHistoryEntry BuildEntry()
+		=> new(
 			"Order",
-			"42",
+			"[42]",
 			"Order",
-			"42",
+			"[42]",
 			EntityHistoryOperation.Update,
 			_changes,
+			_reasons);
+
+	public EntityHistory Build()
+		=> EntityHistory.Create(
+			BuildEntry(),
 			Guid.NewGuid(),
 			DateTime.UtcNow,
-			Guid.NewGuid(),
-			_reasons);
+			Guid.NewGuid());
 }

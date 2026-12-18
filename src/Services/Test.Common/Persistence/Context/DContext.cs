@@ -35,6 +35,12 @@ internal sealed class DContext(DbContextOptions<DContext> options) : DbContext(o
 			.HasKey(entity => entity.Id);
 
 		modelBuilder.ApplyConfiguration(new EntityHistoryConfiguration());
+		modelBuilder.Entity<HistoryTestParent>(builder =>
+		{
+			builder.ToTable("history_parents").HasKey(entity => entity.Id);
+			builder.HasMany(entity => entity.Children).WithOne().HasForeignKey(child => child.ParentId);
+		});
+		modelBuilder.Entity<HistoryTestChild>().ToTable("history_children").HasKey(entity => entity.Id);
 		modelBuilder.Entity<BeforeSaveTestEntity>()
 			.ToTable("before_save_entities")
 			.HasKey(entity => entity.Id);
