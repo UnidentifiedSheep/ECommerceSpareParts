@@ -2,14 +2,18 @@ using Application.Common.Interfaces.Persistence;
 using Attributes;
 using Enums;
 using FluentAssertions;
+using FluentValidation.TestHelper;
 using Main.Entities.Product.Product;
+using Main.Entities.Storage;
 using Main.Entities.Product.Stock;
 using Main.Entities.Storage.Exceptions;
 using Main.Entities.Storage.Storage;
 using Main.Modules.Storage.Abstractions.Interfaces;
 using Main.Modules.Storage.Abstractions.Models;
+using Main.Modules.Storage.Application.Services.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Tests.Abstractions.Test;
 using Tests.Extensions;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts.Storage;
@@ -287,25 +291,6 @@ public class StorageContentServiceByContentsTests : IntegrationTest
 	public async Task ByContents_WithEmptyBatch_ThrowsValidationException()
 		=> await Assert.ThrowsAsync<ValidationException>(() => Withdraw([], StorageMovementType.Sale));
 
-	[Theory]
-	[InlineData(0)]
-	[InlineData(-1)]
-	public async Task ByContents_WithInvalidStorageContentId_ThrowsValidationException(
-		int storageContentId)
-		=> await Assert.ThrowsAsync<ValidationException>(() => Withdraw(
-			storageContentId,
-			1,
-			StorageMovementType.Sale));
-
-	[Theory]
-	[InlineData(0)]
-	[InlineData(-1)]
-	public async Task ByContents_WithInvalidCount_ThrowsValidationException(int count)
-		=> await Assert.ThrowsAsync<ValidationException>(() => Withdraw(
-			1,
-			count,
-			StorageMovementType.Sale));
-
 	private Task<IReadOnlyList<StorageLot>> Withdraw(
 		int storageContentId,
 		int count,
@@ -352,4 +337,46 @@ public class StorageContentServiceByContentsTests : IntegrationTest
 			content.BuyPrice,
 			count,
 			content.PurchaseDatetime);
+}
+
+public class SubtractStorageContentItemsValidationTests
+	: ValidationTest<SubtractStorageContentItemsValidation, IReadOnlyCollection<SubtractStorageContentItem>>
+{
+	[Fact]
+	public async Task EmptyBatch_IsRejected()
+	{
+		var result = await ValidateAsync([]);
+		result.ShouldHaveValidationErrorFor(items => items)
+			.WithErrorCode(StorageContentItemsRequiredMessage.Instance.MessageKey)
+			.Only();
+	}
+
+	[Theory]
+	[InlineData(0)]
+	[InlineData(-1)]
+	public async Task NonPositiveStorageContentId_IsRejected(int storageContentId)
+	{
+		var result = await ValidateAsync([new SubtractStorageContentItem(storageContentId, 1)]);
+		result.ShouldHaveValidationErrorFor("items[0].StorageContentId")
+			.WithErrorCode(StorageContentIdGreaterThanZeroMessage.Instance.MessageKey)
+			.Only();
+	}
+
+	[Theory]
+	[InlineData(0)]
+	[InlineData(-1)]
+	public async Task NonPositiveCount_IsRejected(int count)
+	{
+		var result = await ValidateAsync([new SubtractStorageContentItem(1, count)]);
+		result.ShouldHaveValidationErrorFor("items[0].Count")
+			.WithErrorCode(StorageContentCountGreaterThanZeroMessage.Instance.MessageKey)
+			.Only();
+	}
+
+	[Fact]
+	public async Task ValidBatch_IsAccepted()
+	{
+		var result = await ValidateAsync([new SubtractStorageContentItem(1, 1)]);
+		result.ShouldNotHaveAnyValidationErrors();
+	}
 }

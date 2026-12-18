@@ -1,6 +1,5 @@
 using Exceptions;
 using FluentAssertions;
-using FluentValidation;
 using FluentValidation.TestHelper;
 using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Exceptions;
@@ -62,19 +61,6 @@ public class ChangeOrderStatusTests : IntegrationTest
 	}
 
 	[Fact]
-	public async Task ManualCompletion_IsRejected()
-	{
-		var order = Orders.ManualOrder;
-		await Assert.ThrowsAsync<ValidationException>(() => Mediator.Send(
-			new ChangeOrderStatusCommand(
-				order.Id,
-				Orders.OtherUser.Id,
-				OrderStatus.Completed,
-				order.RowVersion),
-			CancellationToken));
-	}
-
-	[Fact]
 	public async Task MissingOrder_IsRejected()
 		=> await Assert.ThrowsAsync<OrderNotFoundException>(() => Mediator.Send(
 			new ChangeOrderStatusCommand(
@@ -90,6 +76,7 @@ public class
 {
 	[Theory]
 	[InlineData(OrderStatus.Pending)]
+	[InlineData(OrderStatus.Completed)]
 	[InlineData((OrderStatus)999)]
 	public async Task UnsupportedStatus_IsRejected(OrderStatus status)
 	{
