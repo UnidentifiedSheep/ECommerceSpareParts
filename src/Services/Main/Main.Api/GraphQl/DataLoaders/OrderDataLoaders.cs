@@ -21,4 +21,12 @@ public static class OrderDataLoaders
 			ISender sender,
 			CancellationToken cancellationToken)
 		=> (await sender.Send(new GetOrderItemsByOrderIdsQuery(keys), cancellationToken)).Items;
+
+	[DataLoader]
+	public static async Task<IReadOnlyDictionary<int, IReadOnlyList<OrderFulfillmentDto>>>
+		GetOrderFulfillmentsByOrderItemIdAsync(
+			IReadOnlyList<int> keys,
+			ISender sender,
+			CancellationToken cancellationToken)
+		=> (await sender.Send(new GetOrderFulfillmentsByOrderItemIdsQuery(keys), cancellationToken)).Fulfillments;
 }

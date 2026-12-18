@@ -16,6 +16,7 @@ public sealed class OrderDtoProjectionProvider : ProjectionProviderBase<Entities
 			OrganizationId = order.OrganizationId,
 			UserId = order.UserId,
 			CurrencyId = order.CurrencyId,
+			StorageCode = order.StorageCode,
 			Source = order.Source,
 			Status = order.Status,
 			RowVersion = order.RowVersion,
@@ -37,6 +38,8 @@ public sealed class OrderItemDtoProjectionProvider : ProjectionProviderBase<Orde
 		ProductId = item.ProductId,
 		Count = item.Count,
 		UnitPrice = item.UnitPrice,
+		DiscountedPrice = item.DiscountedPrice,
+		IssuedQuantity = item.Fulfillments.Sum(fulfillment => fulfillment.Quantity),
 		PriceOrigin = item.PriceOrigin
 	};
 }

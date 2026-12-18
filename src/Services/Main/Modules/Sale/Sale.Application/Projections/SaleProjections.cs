@@ -33,6 +33,7 @@ public sealed class SaleContentDtoProjectionProvider : ProjectionProviderBase<Sa
 		x => new SaleContentDto
 		{
 			Id = x.Id,
+			SaleId = x.SaleId,
 			Count = x.Count,
 			DiscountedPrice = x.DiscountedPrice,
 			TotalSum = x.TotalSum,

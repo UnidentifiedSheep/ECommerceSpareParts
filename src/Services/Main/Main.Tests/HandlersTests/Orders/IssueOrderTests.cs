@@ -1,8 +1,10 @@
 using DomainOrder = Main.Entities.Order.Order.Order;
+using Enums;
 using Exceptions;
 using FluentAssertions;
 using FluentValidation.TestHelper;
 using Main.Entities;
+using Main.Entities.Auth;
 using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Order;
 using Main.Entities.Product.Stock;
@@ -10,16 +12,20 @@ using Main.Entities.Sale.Sale;
 using Main.Entities.Storage.Enums;
 using Main.Modules.Order.Application.Commands.Orders.IssueOrder;
 using Main.Modules.Order.Application.Orders.Dtos;
+using Main.Modules.Order.Application.Queries.Orders;
 using Main.Modules.Sale.Application.Commands.Sales;
 using Main.Modules.Sale.Application.Commands.Sales.EditSale;
 using Main.Modules.Sale.Application.Dtos.Sale;
+using Main.Modules.Sale.Application.Queries.Sales;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.History;
+using Security.Core.Interfaces;
 using Tests.Abstractions.Test;
 using Tests.DataBuilders.Storage;
 using Tests.Extensions;
+using Tests.Stubs;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
 using Tests.TestContexts.Currency;
@@ -193,6 +199,57 @@ public class IssueOrderTests : IntegrationTest
 			.Contain(x => x.EntityType == nameof(OrderFulfillment) &&
 				x.Reasons.Any(reason => reason.Code == "order.returned"));
 	}
+
+	[Fact]
+	public async Task IssuedItem_IsExposedThroughItemsAndFulfillments()
+	{
+		var order = Orders.ConfirmedOrder;
+		var item = order.Items[0];
+		await SeedStockAsync(item.ProductId, 10);
+		var result = await IssueAsync(order, item, 2);
+		var saleContentId = (await LoadSaleAsync(result.SaleId)).Contents.Single().Id;
+		GrantReadPermission(PermissionCodes.ORDERS_GET);
+
+		var items = await Mediator.Send(new GetOrderItemsByOrderIdsQuery(order.Id), CancellationToken);
+		var fulfillments = await Mediator.Send(
+			new GetOrderFulfillmentsByOrderItemIdsQuery([item.Id]),
+			CancellationToken);
+		var contents = await Mediator.Send(
+			new GetSaleContentsByContentIdsQuery([saleContentId]),
+			CancellationToken);
+
+		var dto = items.Items[order.Id].Single();
+		dto.IssuedQuantity.Should().Be(2);
+		dto.RemainingQuantity.Should().Be(item.Count - 2);
+		dto.EffectivePrice.Should().Be(80m);
+		dto.TotalPrice.Should().Be(80m * item.Count);
+		fulfillments.Fulfillments[item.Id]
+			.Should()
+			.ContainSingle()
+			.Which.Should()
+			.Match<OrderFulfillmentDto>(x => x.SaleContentId == saleContentId && x.Quantity == 2);
+		contents.Contents[saleContentId].SaleId.Should().Be(result.SaleId);
+	}
+
+	[Fact]
+	public async Task OwnPermission_HidesFulfillmentsOfOtherUsersOrders()
+	{
+		var order = Orders.ConfirmedOrder;
+		var item = order.Items[0];
+		await SeedStockAsync(item.ProductId, 10);
+		await IssueAsync(order, item, 1);
+		GrantReadPermission(PermissionCodes.ORDERS_GET_OWN);
+
+		var fulfillments = await Mediator.Send(
+			new GetOrderFulfillmentsByOrderItemIdsQuery([item.Id]),
+			CancellationToken);
+
+		fulfillments.Fulfillments.Should().BeEmpty();
+	}
+
+	private void GrantReadPermission(PermissionCodes permission)
+		=> ((UserContextMock)Scope.ServiceProvider.GetRequiredService<IUserContext>())
+			.SetPermissions([Permission.ToNormalizedPermission(permission)]);
 
 	private IssueOrderCommand Command(DomainOrder order, OrderItem item, int quantity)
 		=> new(

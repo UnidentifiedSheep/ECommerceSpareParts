@@ -32,6 +32,9 @@ public sealed record GqlSaleContent([property: GraphQLIgnore]
 	[GraphQLName("product")]
 	public GqlProduct Product => new(Content.ProductId);
 
+	[GraphQLName("sale")]
+	public GqlSale Sale => new(Content.SaleId);
+
 	[GraphQLName("details")]
 	[RequireAllPermissions(PermissionCodes.SALES_GET)]
 	public async Task<IReadOnlyList<GqlSaleContentDetail>> GetDetailsAsync(

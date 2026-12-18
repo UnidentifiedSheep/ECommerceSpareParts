@@ -45,6 +45,12 @@ public sealed record GqlOrder
 			?? throw new CurrencyNotFoundException(currencyId));
 	}
 
+	[GraphQLName("storage")]
+	public async Task<GqlStorage?> GetStorageAsync(
+		IOrderByIdDataLoader loader,
+		CancellationToken cancellationToken)
+		=> (await GetOrderAsync(loader, cancellationToken)).StorageCode is { } code ? new GqlStorage(code) : null;
+
 	[GraphQLName("source")]
 	public async Task<OrderSource> GetSourceAsync(
 		IOrderByIdDataLoader loader,
