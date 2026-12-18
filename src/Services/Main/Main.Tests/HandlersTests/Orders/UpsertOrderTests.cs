@@ -96,11 +96,12 @@ public class UpsertOrderTests : IntegrationTest
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]
-	public async Task ReplacesItems_SoftDeletesMissingUpdatesRetainedAndAddsNew(bool confirmed)
+	public async Task ReplacesItems_RemovesMissingUpdatesRetainedAndAddsNew(bool confirmed)
 	{
 		var order = Orders.OnlineOrder;
 		if (confirmed)
 		{
+			order.ChangeItemPrice(order.Items[1], 10m, null);
 			order.Confirm(order.UserId);
 			await Context.SaveChangesAsync(CancellationToken);
 		}
@@ -123,7 +124,7 @@ public class UpsertOrderTests : IntegrationTest
 					Id = retained.Id, ProductId = retained.ProductId, Count = retained.Count + 1,
 					UnitPrice = retained.UnitPrice
 				},
-				new UpsertOrderItemDto { ProductId = removed.ProductId, Count = 7 }
+				new UpsertOrderItemDto { ProductId = removed.ProductId, Count = 7, UnitPrice = 15m }
 			]
 		};
 

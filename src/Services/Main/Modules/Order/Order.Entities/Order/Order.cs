@@ -78,6 +78,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		decimal? discountedPrice = null)
 	{
 		EnsureEditable();
+		EnsurePricedWhenConfirmed(unitPrice);
 
 		var item = OrderItem.Create(
 			Id,
@@ -109,6 +110,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		if (item.UnitPrice == unitPrice && item.DiscountedPrice == discountedPrice) return;
 
 		EnsureEditable();
+		EnsurePricedWhenConfirmed(unitPrice);
 		item.SetPrice(unitPrice, discountedPrice);
 	}
 
@@ -239,6 +241,12 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 				AddHistoryReason(OrderHistoryReasons.ReopenedAutomatically);
 				break;
 		}
+	}
+
+	private void EnsurePricedWhenConfirmed(decimal? unitPrice)
+	{
+		if (Status == OrderStatus.Confirmed && unitPrice is null)
+			throw new InvalidInputException(OrderItemPriceRequiredMessage.Instance);
 	}
 
 	private void EnsureEditable()

@@ -24,6 +24,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Entities.Order.Order.
 
 		builder.HasIndex(e => e.UserId, "orders_user_id_index");
 
+		builder.HasIndex(e => e.StorageCode, "orders_storage_code_index");
+
 		builder.HasIndex(e => e.ConfirmedByUserId, "orders_confirmed_by_user_id_index");
 
 		builder
@@ -33,7 +35,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Entities.Order.Order.
 
 		builder.Property(e => e.CurrencyId).HasColumnName("currency_id");
 
-		builder.Property(e => e.StorageCode).HasColumnName("storage_code");
+		builder.Property(e => e.StorageCode).HasMaxLength(128).HasColumnName("storage_code");
 
 		builder.Property(e => e.ConfirmedAt).HasColumnName("confirmed_at");
 

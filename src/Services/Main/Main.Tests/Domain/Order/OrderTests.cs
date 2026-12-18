@@ -103,6 +103,20 @@ public class OrderTests
 	}
 
 	[Fact]
+	public void ConfirmedOrder_RequiresPrices()
+	{
+		var order = Confirmed(out var item);
+
+		var addUnpriced = () => order.AddItem(2, 1);
+		var clearPrice = () => order.ChangeItemPrice(item, null, null);
+
+		addUnpriced.Should().Throw<InvalidInputException>();
+		clearPrice.Should().Throw<InvalidInputException>();
+		order.Items.Should().ContainSingle();
+		item.UnitPrice.Should().Be(10m);
+	}
+
+	[Fact]
 	public void ChangeItemPrice_DiscountAboveUnitPrice_IsRejected()
 	{
 		var order = Create();

@@ -318,7 +318,9 @@ public sealed class GetOrdersMutationTests : IntegrationTest
 	[InlineData("r\\q")]
 	public async Task SearchTerm_TreatsWildcardsLiterally(string term)
 	{
-		TestContext.OtherOrganization.SetName("Partner r%q r_q r\\q Parts");
+		var productId = TestContext.ConfirmedOrder.Items[0].ProductId;
+		var product = await Context.Set<Product>().SingleAsync(item => item.Id == productId, CancellationToken);
+		product.SetName("Pump r%q r_q r\\q");
 		await Context.SaveChangesAsync(CancellationToken);
 
 		var result = await Search(Query() with { SearchTerm = term });
