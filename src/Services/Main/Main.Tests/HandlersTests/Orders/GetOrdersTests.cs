@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Context;
 using Security.Core.Interfaces;
+using Tests.Extensions;
 using Tests.Abstractions.Test;
 using Tests.Stubs;
 using Tests.TestContainers.Combined;
@@ -363,7 +364,7 @@ public sealed class GetOrdersMutationTests : IntegrationTest
 			.Select(product => product.Sku.Value)
 			.SingleAsync(CancellationToken);
 		order.RemoveItem(item);
-		await Context.SaveChangesAsync(CancellationToken);
+		await Context.SaveChangesInTransactionAsync(CancellationToken);
 
 		(await Search(Query() with { ProductIds = [item.ProductId] })).Orders
 			.Should()

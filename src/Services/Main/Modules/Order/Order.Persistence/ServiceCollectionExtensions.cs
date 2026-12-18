@@ -13,6 +13,7 @@ public static class ServiceCollectionExtensions
 		services.AddDbContextModule<OrderDbContextModule>()
 			.AddEntities(typeof(Entities.Order.Order.Order).Assembly);
 		services.RegisterNamedObject<IProductMergeParticipant>(typeof(OrderDbContextModule).Assembly);
+		services.AddEntityHistoryConfigurations(typeof(OrderDbContextModule).Assembly);
 
 		return services;
 	}

@@ -68,8 +68,14 @@ public abstract class ReadScenario : TestBase
 		DiscardPendingDomainEvents();
 
 		await PrepareAsync();
-		Context.AddRange(Seed());
-		await Context.SaveChangesAsync(CancellationToken);
+		await _scope.ServiceProvider.GetRequiredService<IUnitOfWork>()
+			.ExecuteWithTransaction(
+				new TransactionalAttribute(),
+				async () =>
+				{
+					Context.AddRange(Seed());
+					await Context.SaveChangesAsync(CancellationToken);
+				});
 		DiscardPendingDomainEvents();
 		await GrantReadAccessAsync();
 

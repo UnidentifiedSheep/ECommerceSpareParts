@@ -12,6 +12,7 @@ using Main.Modules.Order.Application.Queries.Orders;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Security.Core.Interfaces;
+using Tests.Extensions;
 using Tests.Abstractions.Test;
 using Tests.Stubs;
 using Tests.TestContainers.Combined;
@@ -103,7 +104,7 @@ public class UpsertOrderTests : IntegrationTest
 		{
 			order.ChangeItemPrice(order.Items[1], 10m, null);
 			order.Confirm(order.UserId);
-			await Context.SaveChangesAsync(CancellationToken);
+			await Context.SaveChangesInTransactionAsync(CancellationToken);
 		}
 
 		var retained = order.Items[0];
@@ -158,7 +159,7 @@ public class UpsertOrderTests : IntegrationTest
 		order.Cancel();
 		order.Status.Should().Be(status);
 
-		await Context.SaveChangesAsync(CancellationToken);
+		await Context.SaveChangesInTransactionAsync(CancellationToken);
 		var retained = order.Items[0];
 		var dto = new UpsertOrderDto
 		{
@@ -204,7 +205,7 @@ public class UpsertOrderTests : IntegrationTest
 		var order = Orders.OnlineOrder;
 		var removed = order.Items[1];
 		order.RemoveItem(removed);
-		await Context.SaveChangesAsync(CancellationToken);
+		await Context.SaveChangesInTransactionAsync(CancellationToken);
 		var userContext = (UserContextMock)Scope.ServiceProvider
 			.GetRequiredService<IUserContext>();
 		userContext.SetIsAuthenticated(true)
