@@ -1,11 +1,11 @@
 using System.Linq.Expressions;
 using Domain;
-using Domain.CommonEntities.History;
 using Domain.Extensions;
 using Domain.Interfaces;
 using Domain.Validation;
 using Exceptions;
 using Main.Entities.Order.Enums.Orders;
+using Main.Entities.Order.History;
 
 namespace Main.Entities.Order.Order;
 
@@ -232,11 +232,11 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		{
 			case OrderStatus.Confirmed when FulfillmentStatus == OrderFulfillmentStatus.Full:
 				Status = OrderStatus.Completed;
-				AddHistoryReason(new EntityHistoryReason("order.completed.auto"));
+				AddHistoryReason(OrderHistoryReasons.CompletedAutomatically);
 				break;
 			case OrderStatus.Completed when FulfillmentStatus != OrderFulfillmentStatus.Full:
 				Status = OrderStatus.Confirmed;
-				AddHistoryReason(new EntityHistoryReason("order.reopened.auto"));
+				AddHistoryReason(OrderHistoryReasons.ReopenedAutomatically);
 				break;
 		}
 	}

@@ -1,0 +1,28 @@
+{
+  "culture": "ru",
+  "messages": {
+    "history.order.issued": "Выдано по продаже",
+    "history.order.returned": "Возврат",
+    "history.order.completed.auto": "Завершён автоматически",
+    "history.order.reopened.auto": "Возвращён в работу автоматически",
+    "history.source.sale.content": "Строка продажи",
+    "history.entity.order": "Заказ",
+    "history.entity.order.item": "Позиция заказа",
+    "history.entity.order.fulfillment": "Выдача по заказу",
+    "history.field.order.currency": "Валюта",
+    "history.field.order.storage": "Склад по умолчанию",
+    "history.field.order.status": "Статус",
+    "history.field.order.fulfillment.status": "Статус выдачи",
+    "history.field.order.user": "Пользователь",
+    "history.field.order.confirmed.by": "Подтвердил",
+    "history.field.order.confirmed.at": "Дата подтверждения",
+    "history.field.order.item.product": "Товар",
+    "history.field.order.item.count": "Количество",
+    "history.field.order.item.unit.price": "Цена",
+    "history.field.order.item.discounted.price": "Цена со скидкой",
+    "history.field.order.item.price.origin": "Источник цены",
+    "history.field.order.fulfillment.quantity": "Выданное количество",
+    "history.field.order.organization": "Организация",
+    "history.field.order.source": "Источник"
+  }
+}

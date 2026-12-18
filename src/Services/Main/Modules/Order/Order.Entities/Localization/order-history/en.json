@@ -1,0 +1,28 @@
+{
+  "culture": "en",
+  "messages": {
+    "history.order.issued": "Issued by sale",
+    "history.order.returned": "Returned",
+    "history.order.completed.auto": "Completed automatically",
+    "history.order.reopened.auto": "Reopened automatically",
+    "history.source.sale.content": "Sale line",
+    "history.entity.order": "Order",
+    "history.entity.order.item": "Order item",
+    "history.entity.order.fulfillment": "Order issue",
+    "history.field.order.currency": "Currency",
+    "history.field.order.storage": "Default storage",
+    "history.field.order.status": "Status",
+    "history.field.order.fulfillment.status": "Fulfillment status",
+    "history.field.order.user": "User",
+    "history.field.order.confirmed.by": "Confirmed by",
+    "history.field.order.confirmed.at": "Confirmed at",
+    "history.field.order.item.product": "Product",
+    "history.field.order.item.count": "Quantity",
+    "history.field.order.item.unit.price": "Price",
+    "history.field.order.item.discounted.price": "Discounted price",
+    "history.field.order.item.price.origin": "Price origin",
+    "history.field.order.fulfillment.quantity": "Issued quantity",
+    "history.field.order.organization": "Organization",
+    "history.field.order.source": "Source"
+  }
+}

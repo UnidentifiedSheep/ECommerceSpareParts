@@ -1,0 +1,28 @@
+{
+  "culture": "tr",
+  "messages": {
+    "history.order.issued": "Satışla teslim edildi",
+    "history.order.returned": "İade edildi",
+    "history.order.completed.auto": "Otomatik tamamlandı",
+    "history.order.reopened.auto": "Otomatik yeniden açıldı",
+    "history.source.sale.content": "Satış satırı",
+    "history.entity.order": "Sipariş",
+    "history.entity.order.item": "Sipariş kalemi",
+    "history.entity.order.fulfillment": "Sipariş teslimi",
+    "history.field.order.currency": "Para birimi",
+    "history.field.order.storage": "Varsayılan depo",
+    "history.field.order.status": "Durum",
+    "history.field.order.fulfillment.status": "Teslim durumu",
+    "history.field.order.user": "Kullanıcı",
+    "history.field.order.confirmed.by": "Onaylayan",
+    "history.field.order.confirmed.at": "Onay tarihi",
+    "history.field.order.item.product": "Ürün",
+    "history.field.order.item.count": "Miktar",
+    "history.field.order.item.unit.price": "Fiyat",
+    "history.field.order.item.discounted.price": "İndirimli fiyat",
+    "history.field.order.item.price.origin": "Fiyat kaynağı",
+    "history.field.order.fulfillment.quantity": "Teslim edilen miktar",
+    "history.field.order.organization": "Kuruluş",
+    "history.field.order.source": "Kaynak"
+  }
+}

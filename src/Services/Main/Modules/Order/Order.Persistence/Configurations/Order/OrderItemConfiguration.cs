@@ -1,6 +1,9 @@
+using Main.Entities;
 using Main.Entities.Order.Order;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Persistence.History;
+using Persistence.Interfaces;
 
 namespace Main.Modules.Order.Persistence.Configurations.Order;
 
@@ -47,4 +50,19 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
 			.UsePropertyAccessMode(PropertyAccessMode.Field)
 			.AutoInclude();
 	}
+}
+
+public sealed class OrderItemHistoryConfiguration : IEntityHistoryConfiguration<OrderItem>
+{
+	public void Configure(EntityHistoryTypeBuilder<OrderItem> builder)
+		=> builder
+			.HasDisplayName(HistoryEntityOrderItemMessage.Instance)
+			.BelongsTo<Entities.Order.Order.Order>(x => x.OrderId)
+			.Ignore(x => x.OrderId)
+			.Ignore(x => x.SignedPrice)
+			.Property(x => x.ProductId, HistoryFieldOrderItemProductMessage.Instance)
+			.Property(x => x.Count, HistoryFieldOrderItemCountMessage.Instance)
+			.Property(x => x.UnitPrice, HistoryFieldOrderItemUnitPriceMessage.Instance)
+			.Property(x => x.DiscountedPrice, HistoryFieldOrderItemDiscountedPriceMessage.Instance)
+			.Property(x => x.PriceOrigin, HistoryFieldOrderItemPriceOriginMessage.Instance);
 }

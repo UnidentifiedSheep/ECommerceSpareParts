@@ -176,9 +176,20 @@ public sealed class EntityHistorySaveChangesInterceptor(
 		}
 
 		private static string FormatAggregateKey(EntityEntry entry, EntityHistoryTypeOptions options)
-			=> options.AggregateKeyProperty is { } property
-				? EntityKey.FormatValues([GetValue(entry, property)])
+			=> options.AggregateKeyPath is { } path
+				? EntityKey.FormatValues([GetValue(entry, path)])
 				: FormatKey(entry);
+
+		private static object GetValue(EntityEntry entry, IReadOnlyList<string> path)
+		{
+			var current = entry;
+			for (var i = 0; i < path.Count - 1; i++)
+				current = current.Reference(path[i]).TargetEntry
+					?? throw new InvalidOperationException(
+						$"Entity history aggregate reference {entry.Metadata.ClrType.Name}.{path[i]} is not loaded.");
+
+			return GetValue(current, path[^1]);
+		}
 
 		private static object GetValue(EntityEntry entry, string property)
 		{
