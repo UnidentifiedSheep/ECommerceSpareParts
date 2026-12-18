@@ -21,14 +21,22 @@ public sealed record GqlUpsertOrderInput
 	[GraphQLName("currencyId")]
 	public required int CurrencyId { get; init; }
 
+	[GraphQLName("storageCode")]
+	public string? StorageCode { get; init; }
+
 	[GraphQLName("items")]
 	public required IReadOnlyList<GqlUpsertOrderItemInput> Items { get; init; }
 
 	public UpsertOrderDto ToDto()
 		=> new()
 		{
-			Id = Id, RowVersion = RowVersion, OrganizationId = OrganizationId, UserId = UserId,
-			CurrencyId = CurrencyId, Items = Items.Select(item => item.ToDto()).ToArray()
+			Id = Id,
+			RowVersion = RowVersion,
+			OrganizationId = OrganizationId,
+			UserId = UserId,
+			CurrencyId = CurrencyId,
+			StorageCode = StorageCode,
+			Items = Items.Select(item => item.ToDto()).ToArray()
 		};
 }
 
@@ -47,6 +55,16 @@ public sealed record GqlUpsertOrderItemInput
 	[GraphQLName("unitPrice")]
 	public decimal? UnitPrice { get; init; }
 
+	[GraphQLName("discountedPrice")]
+	public decimal? DiscountedPrice { get; init; }
+
 	public UpsertOrderItemDto ToDto()
-		=> new() { Id = Id, ProductId = ProductId, Count = Count, UnitPrice = UnitPrice };
+		=> new()
+		{
+			Id = Id,
+			ProductId = ProductId,
+			Count = Count,
+			UnitPrice = UnitPrice,
+			DiscountedPrice = DiscountedPrice
+		};
 }

@@ -27,6 +27,17 @@ public sealed class OrderMutations
 		return new GqlOrder(result.OrderId);
 	}
 
+	[GraphQLName("issue")]
+	[RequireAllPermissions(PermissionCodes.ORDERS_EDIT, PermissionCodes.SALES_CREATE)]
+	public async Task<GqlOrder> IssueAsync(
+		GqlIssueOrderInput input,
+		ISender sender,
+		CancellationToken cancellationToken)
+	{
+		await sender.Send(input.ToCommand(), cancellationToken);
+		return new GqlOrder(input.OrderId);
+	}
+
 	[GraphQLName("confirm")]
 	[RequireAllPermissions(PermissionCodes.ORDERS_CONFIRM)]
 	public async Task<GqlOrder> ConfirmAsync(
