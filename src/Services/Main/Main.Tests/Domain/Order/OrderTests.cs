@@ -176,22 +176,6 @@ public class OrderTests
 		change.Should().Throw<InvalidInputException>();
 	}
 
-	[Theory]
-	[InlineData(false)]
-	[InlineData(true)]
-	public void ChangeOrganization_IsAlwaysRejected(bool confirmed)
-	{
-		var order = Create();
-		order.AddItem(1, 1, 10m);
-		if (confirmed) order.Confirm(null);
-		var organizationId = order.OrganizationId;
-
-		var change = () => order.ChangeOrganization(Guid.NewGuid(), order.UserId);
-
-		change.Should().Throw<InvalidInputException>();
-		order.OrganizationId.Should().Be(organizationId);
-	}
-
 	[Fact]
 	public void ChangeUser_IsOnlyAllowedWhilePending()
 	{
@@ -199,11 +183,11 @@ public class OrderTests
 		order.AddItem(1, 1, 10m);
 		var userId = Guid.NewGuid();
 
-		order.ChangeOrganization(order.OrganizationId, userId);
+		order.ChangeUser(userId);
 		order.UserId.Should().Be(userId);
 
 		order.Confirm(null);
-		var change = () => order.ChangeOrganization(order.OrganizationId, Guid.NewGuid());
+		var change = () => order.ChangeUser(Guid.NewGuid());
 		change.Should().Throw<InvalidInputException>();
 	}
 

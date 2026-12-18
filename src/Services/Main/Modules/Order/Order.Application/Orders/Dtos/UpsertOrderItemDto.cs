@@ -15,4 +15,7 @@ public record UpsertOrderItemDto
 
 	[JsonPropertyName("unitPrice")]
 	public decimal? UnitPrice { get; init; }
+
+	[JsonPropertyName("discountedPrice")]
+	public decimal? DiscountedPrice { get; init; }
 }

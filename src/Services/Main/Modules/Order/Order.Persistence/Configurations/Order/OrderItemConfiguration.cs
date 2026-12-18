@@ -47,8 +47,7 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
 		builder
 			.Navigation(e => e.Fulfillments)
 			.HasField("_fulfillments")
-			.UsePropertyAccessMode(PropertyAccessMode.Field)
-			.AutoInclude();
+			.UsePropertyAccessMode(PropertyAccessMode.Field);
 	}
 }
 

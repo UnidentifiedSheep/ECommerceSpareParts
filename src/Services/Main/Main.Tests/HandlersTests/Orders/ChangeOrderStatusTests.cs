@@ -5,7 +5,9 @@ using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Exceptions;
 using Main.Entities.Order.Order;
 using Main.Modules.Order.Application.Commands.Orders.ChangeOrderStatus;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Tests.Abstractions.Test;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts.Order;
@@ -41,6 +43,27 @@ public class ChangeOrderStatusTests : IntegrationTest
 			saved.ConfirmedByUserId.Should().Be(actorId);
 			saved.ConfirmedAt.Should().NotBeNull();
 		}
+	}
+
+	[Fact]
+	public async Task Confirm_InFreshScope_LoadsItems()
+	{
+		var order = Orders.ManualOrder;
+		using var scope = Sp.CreateScope();
+
+		await scope.ServiceProvider.GetRequiredService<IMediator>()
+			.Send(
+				new ChangeOrderStatusCommand(
+					order.Id,
+					Orders.OtherUser.Id,
+					OrderStatus.Confirmed,
+					order.RowVersion),
+				CancellationToken);
+
+		(await Context.Set<Order>().AsNoTracking().SingleAsync(x => x.Id == order.Id, CancellationToken))
+			.Status
+			.Should()
+			.Be(OrderStatus.Confirmed);
 	}
 
 	[Fact]

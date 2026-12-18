@@ -16,6 +16,9 @@ public record UpsertOrderDto
 	[JsonPropertyName("currencyId")]
 	public required int CurrencyId { get; init; }
 
+	[JsonPropertyName("storageCode")]
+	public string? StorageCode { get; init; }
+
 	[JsonPropertyName("items")]
 	public required IReadOnlyCollection<UpsertOrderItemDto> Items { get; init; }
 

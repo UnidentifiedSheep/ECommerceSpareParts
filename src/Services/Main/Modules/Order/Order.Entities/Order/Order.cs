@@ -158,12 +158,12 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		StorageCode = normalized;
 	}
 
-	public void ChangeOrganization(Guid organizationId, Guid? userId)
+	public void ChangeUser(Guid? userId)
 	{
-		if (OrganizationId == organizationId && UserId == userId)
+		if (UserId == userId)
 			return;
 
-		if (!IsPending || OrganizationId != organizationId)
+		if (!IsPending)
 			throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
 
 		userId?.EnsureNotEqual(Guid.Empty, OrderChangeNotAllowedMessage.Instance);
@@ -194,7 +194,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		Status = OrderStatus.Cancelled;
 	}
 
-	public OrderFulfillment Issue(OrderItem item, int saleContentId, int quantity)
+	public void EnsureCanIssue(OrderItem item, int quantity)
 	{
 		CheckIfBelongs(item);
 
@@ -202,6 +202,14 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 			throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
 
 		quantity.EnsureGreaterThan(0, OrderItemInvalidMessage.Instance);
+
+		if (quantity > item.RemainingQuantity)
+			throw new InvalidInputException(OrderIssueQuantityExceededMessage.Instance);
+	}
+
+	public OrderFulfillment Issue(OrderItem item, int saleContentId, int quantity)
+	{
+		EnsureCanIssue(item, quantity);
 
 		item.Issue(saleContentId, quantity);
 		RecalculateFulfillment();

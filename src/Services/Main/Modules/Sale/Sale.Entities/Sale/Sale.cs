@@ -96,6 +96,7 @@ public class Sale : AuditableEntity<Sale, Guid>,
 	{
 		if (content.SaleId != GetId())
 			throw new InvalidOperationException("Invalid sale id in sale content");
+		content.NotifyChanging(SaleContentChangeKinds.Removed);
 		_contents.Remove(content);
 	}
 
@@ -110,6 +111,8 @@ public class Sale : AuditableEntity<Sale, Guid>,
 	{
 		if (CurrencyId == currencyId) return;
 		CurrencyId = currencyId;
+		foreach (var content in _contents)
+			content.NotifyChanging(SaleContentChangeKinds.Currency);
 		NotifyFinancialInfoChanged();
 	}
 
@@ -134,6 +137,8 @@ public class Sale : AuditableEntity<Sale, Guid>,
 			return;
 
 		State = SaleState.Deleted;
+		foreach (var content in _contents)
+			content.NotifyChanging(SaleContentChangeKinds.Removed);
 		NotifyFinancialInfoChanged();
 	}
 

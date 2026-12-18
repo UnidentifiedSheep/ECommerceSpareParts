@@ -13,6 +13,7 @@ using Main.Entities.Sale.Sale;
 using Main.Entities.Storage.Exceptions;
 using Main.Entities.Storage.Storage;
 using Main.Entities.User;
+using Main.Modules.Sale.Abstractions.Models;
 using Main.Modules.Sale.Application.Commands.Sales.CreateSale;
 using Main.Modules.Sale.Application.Dtos.Sale;
 using Microsoft.EntityFrameworkCore;

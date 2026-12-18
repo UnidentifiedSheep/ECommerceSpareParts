@@ -17,6 +17,8 @@
     "order.item.issued": "Kalem zaten teslim edildi, değiştirilemez veya silinemez.",
     "order.item.count.below.issued": "Kalem miktarı teslim edilen miktardan az olamaz.",
     "order.issue.quantity.exceeded": "Teslim edilen miktar kalan kalem miktarını aşıyor.",
-    "order.sale.content.issued": "Bu satış satırı bir sipariş için teslim edildi. Düzenlemek yerine iade edip yeniden teslim edin."
+    "order.sale.content.issued": "Bu satış satırı bir sipariş için teslim edildi. Düzenlemek yerine iade edip yeniden teslim edin.",
+    "order.storage.required": "Siparişin teslim edileceği depoyu belirtin.",
+    "order.issue.buyer.required": "Teslim edilen kalemleri kimin aldığını belirtin."
   }
 }

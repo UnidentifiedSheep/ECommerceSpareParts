@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Main.Modules.Sale.Abstractions.Models;
 using Main.Modules.Sale.Application.Dtos.Sale;
 using Main.Modules.Sale.Application.Services;
 using Main.Modules.Storage.Abstractions.Interfaces;

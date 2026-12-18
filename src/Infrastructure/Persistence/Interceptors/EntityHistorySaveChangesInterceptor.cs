@@ -5,6 +5,7 @@ using Domain.Keys;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Persistence.History;
 using Persistence.Interfaces;
 
@@ -184,11 +185,33 @@ public sealed class EntityHistorySaveChangesInterceptor(
 		{
 			var current = entry;
 			for (var i = 0; i < path.Count - 1; i++)
-				current = current.Reference(path[i]).TargetEntry
+			{
+				var reference = current.Reference(path[i]);
+				current = reference.TargetEntry
+					?? FindPrincipal(current, reference)
 					?? throw new InvalidOperationException(
 						$"Entity history aggregate reference {entry.Metadata.ClrType.Name}.{path[i]} is not loaded.");
+			}
 
 			return GetValue(current, path[^1]);
+		}
+
+		private static EntityEntry? FindPrincipal(EntityEntry dependent, ReferenceEntry reference)
+		{
+			if (reference.Metadata is not INavigation { IsOnDependent: true } navigation)
+				return null;
+
+			var foreignKey = navigation.ForeignKey;
+			var values = foreignKey.Properties
+				.Select(property => dependent.State == EntityState.Deleted
+					? dependent.Property(property.Name).OriginalValue
+					: dependent.Property(property.Name).CurrentValue)
+				.ToArray();
+			if (values.Any(value => value is null) || !foreignKey.PrincipalKey.IsPrimaryKey())
+				return null;
+
+			var principal = dependent.Context.Find(foreignKey.PrincipalEntityType.ClrType, values);
+			return principal is null ? null : dependent.Context.Entry(principal);
 		}
 
 		private static object GetValue(EntityEntry entry, string property)

@@ -26,6 +26,9 @@ public class UpsertOrderValidation : AbstractValidator<UpsertOrderCommand>
 				RuleFor(x => x.Order.CurrencyId)
 					.GreaterThan(0)
 					.WithLocalizableError(OrderInputInvalidMessage.Instance);
+				RuleFor(x => x.Order.StorageCode)
+					.MaximumLength(128)
+					.WithLocalizableError(OrderInputInvalidMessage.Instance);
 				RuleFor(x => x.Order.RowVersion)
 					.NotNull()
 					.WithLocalizableError(OrderRowVersionRequiredMessage.Instance)
@@ -64,9 +67,16 @@ public class UpsertOrderValidation : AbstractValidator<UpsertOrderCommand>
 								item.RuleFor(x => x.UnitPrice!.Value)
 									.SetValidator(new PriceValidator())
 									.When(x => x.UnitPrice.HasValue);
+								item.RuleFor(x => x.DiscountedPrice!.Value)
+									.SetValidator(new PriceValidator())
+									.When(x => x.DiscountedPrice.HasValue);
+								item.RuleFor(x => x.DiscountedPrice)
+									.Must((dto, discounted) => dto.UnitPrice.HasValue && discounted <= dto.UnitPrice)
+									.WithLocalizableError(OrderItemInvalidMessage.Instance)
+									.When(x => x.DiscountedPrice.HasValue);
 							});
 						RuleFor(x => x.Order.Items)
-							.Must(items => items.All(item => item == null || item.Id == null))
+							.Must(items => items.All(item => item.Id == null))
 							.WithLocalizableError(OrderItemInvalidMessage.Instance)
 							.When(x => !x.Order.Id.HasValue);
 					});

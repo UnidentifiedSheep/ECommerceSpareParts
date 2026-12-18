@@ -1,11 +1,11 @@
 using Application.Common.Interfaces.Cqrs;
-using Application.Common.Interfaces.Repositories;
 using Attributes;
 using Domain.Extensions;
 using Exceptions;
 using Main.Entities;
 using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Exceptions;
+using Main.Modules.Order.Application.Interfaces.Persistence;
 using MediatR;
 
 namespace Main.Modules.Order.Application.Commands.Orders.ChangeOrderStatus;
@@ -19,12 +19,12 @@ public record ChangeOrderStatusCommand(
 	uint RowVersion) : ICommand;
 
 public class ChangeOrderStatusHandler(
-	IRepository<Entities.Order.Order.Order, Guid> repository
+	IOrderRepository repository
 ) : ICommandHandler<ChangeOrderStatusCommand>
 {
 	public async Task<Unit> Handle(ChangeOrderStatusCommand request, CancellationToken cancellationToken)
 	{
-		var order = await repository.GetById(request.OrderId, cancellationToken)
+		var order = await repository.GetForUpdateAsync(request.OrderId, cancellationToken)
 			?? throw new OrderNotFoundException(request.OrderId);
 
 		order.ValidateVersion(request.RowVersion);

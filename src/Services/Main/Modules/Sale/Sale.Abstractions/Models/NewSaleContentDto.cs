@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Main.Modules.Sale.Application.Dtos.Sale;
+namespace Main.Modules.Sale.Abstractions.Models;
 
 public record NewSaleContentDto
 {

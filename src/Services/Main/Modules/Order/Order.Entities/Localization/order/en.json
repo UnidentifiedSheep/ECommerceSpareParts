@@ -17,6 +17,8 @@
     "order.item.issued": "The item has already been issued and cannot be changed or removed.",
     "order.item.count.below.issued": "The item quantity cannot be less than the issued quantity.",
     "order.issue.quantity.exceeded": "The issued quantity exceeds the remaining item quantity.",
-    "order.sale.content.issued": "This sale line was issued for an order. Return it and issue again instead of editing."
+    "order.sale.content.issued": "This sale line was issued for an order. Return it and issue again instead of editing.",
+    "order.storage.required": "Specify the storage to issue the order from.",
+    "order.issue.buyer.required": "Specify who receives the issued items."
   }
 }
