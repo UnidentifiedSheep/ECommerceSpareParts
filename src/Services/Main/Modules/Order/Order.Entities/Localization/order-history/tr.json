@@ -23,6 +23,8 @@
     "history.field.order.item.price.origin": "Fiyat kaynağı",
     "history.field.order.fulfillment.quantity": "Teslim edilen miktar",
     "history.field.order.organization": "Kuruluş",
-    "history.field.order.source": "Kaynak"
+    "history.field.order.source": "Kaynak",
+    "history.order.product.merged": "Ürün birleştirildi",
+    "history.source.product": "Ürün"
   }
 }

@@ -1,3 +1,5 @@
+using Domain.CommonEntities.History;
+using Domain.CommonEnums;
 using FluentAssertions;
 using Main.Entities.Order.Order;
 using Main.Entities.Purchase.Purchase;
@@ -7,6 +9,10 @@ using Main.Modules.Order.Persistence.ProductMerging;
 using Main.Modules.Purchase.Persistence.ProductMerging;
 using Main.Modules.Sale.Persistence.ProductMerging;
 using Main.Modules.Storage.Persistence.ProductMerging;
+using Microsoft.EntityFrameworkCore;
+using Persistence.History;
+using System.Text.Json;
+using Tests.Extensions;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts.Order;
 using Tests.TestContexts.Purchase;
@@ -105,5 +111,57 @@ public sealed class OrderProductMergeParticipantTests : ProductMergeParticipantT
 		var items = await LoadAsync<OrderItem>();
 		items.Should().NotContain(x => x.ProductId == SourceId);
 		items.Count(x => x.ProductId == TargetId).Should().BeGreaterThanOrEqualTo(expected);
+	}
+
+	[Fact]
+	public async Task WritesHistoryForEveryMovedItem()
+	{
+		var moved = (await LoadAsync<OrderItem>()).Where(x => x.ProductId == SourceId).ToList();
+		await Context.Set<EntityHistory>().ExecuteDeleteAsync(CancellationToken);
+
+		await MergeAsync();
+
+		var histories = await LoadAsync<EntityHistory>();
+		histories.Should().HaveCount(moved.Count);
+		histories.Select(x => x.ChangeSetId).Distinct().Should().ContainSingle();
+		foreach (var item in moved)
+		{
+			var history = histories.Single(x => x.EntityKey == $"[{item.Id}]");
+			history.EntityType.Should().Be(nameof(OrderItem));
+			history.AggregateType.Should().Be(nameof(Order));
+			history.AggregateKey.Should().Be($"[\"{item.OrderId}\"]");
+			history.Operation.Should().Be(EntityHistoryOperation.Update);
+			history.Changes.Keys.Should().Equal("productId");
+			((JsonElement)history.Changes["productId"].Old!).GetInt32().Should().Be(SourceId);
+			((JsonElement)history.Changes["productId"].New!).GetInt32().Should().Be(TargetId);
+			history.Reasons.Should().Equal(new EntityHistoryReason("order.product.merged", "Product", $"[{SourceId}]"));
+		}
+	}
+
+	[Fact]
+	public async Task KeepsDuplicateProductsInOneOrder()
+	{
+		var order = GetContext<OrderTestContext>().ManualOrder;
+		order.AddItem(TargetId, 1);
+		await Context.SaveChangesInTransactionAsync(CancellationToken);
+
+		await MergeAsync();
+
+		(await LoadAsync<OrderItem>())
+			.Where(x => x.OrderId == order.Id)
+			.Select(x => x.ProductId)
+			.Should()
+			.Equal(TargetId, TargetId);
+	}
+
+	[Fact]
+	public async Task NothingToMove_WritesNoHistory()
+	{
+		await MergeAsync();
+		await Context.Set<EntityHistory>().ExecuteDeleteAsync(CancellationToken);
+
+		await MergeAsync();
+
+		(await LoadAsync<EntityHistory>()).Should().BeEmpty();
 	}
 }

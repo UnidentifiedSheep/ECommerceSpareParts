@@ -13,4 +13,7 @@ public static class OrderHistoryReasons
 
 	public static readonly HistoryReason ReopenedAutomatically =
 		new("order.reopened.auto", HistoryOrderReopenedAutoMessage.Instance);
+
+	public static readonly HistoryReason ProductMerged =
+		new("order.product.merged", HistoryOrderProductMergedMessage.Instance);
 }

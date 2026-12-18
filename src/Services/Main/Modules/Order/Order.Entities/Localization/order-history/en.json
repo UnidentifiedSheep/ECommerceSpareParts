@@ -23,6 +23,8 @@
     "history.field.order.item.price.origin": "Price origin",
     "history.field.order.fulfillment.quantity": "Issued quantity",
     "history.field.order.organization": "Organization",
-    "history.field.order.source": "Source"
+    "history.field.order.source": "Source",
+    "history.order.product.merged": "Product merged",
+    "history.source.product": "Product"
   }
 }

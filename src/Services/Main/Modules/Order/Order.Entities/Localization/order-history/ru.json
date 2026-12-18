@@ -23,6 +23,8 @@
     "history.field.order.item.price.origin": "Источник цены",
     "history.field.order.fulfillment.quantity": "Выданное количество",
     "history.field.order.organization": "Организация",
-    "history.field.order.source": "Источник"
+    "history.field.order.source": "Источник",
+    "history.order.product.merged": "Товар объединён",
+    "history.source.product": "Товар"
   }
 }
