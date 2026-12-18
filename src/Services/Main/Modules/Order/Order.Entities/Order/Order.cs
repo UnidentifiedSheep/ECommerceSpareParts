@@ -1,5 +1,7 @@
 using System.Linq.Expressions;
 using Domain;
+using Domain.CommonEntities.History;
+using Domain.Extensions;
 using Domain.Interfaces;
 using Domain.Validation;
 using Exceptions;
@@ -9,7 +11,6 @@ namespace Main.Entities.Order.Order;
 
 public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVersionable<uint>
 {
-
 	private readonly List<OrderItem> _items = [];
 
 	private Order() { }
@@ -26,12 +27,14 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		CurrencyId = currencyId.EnsureGreaterThan(0, OrderInputInvalidMessage.Instance);
 		Source = source;
 		Status = OrderStatus.Pending;
-		FulfillmentStatus = OrderFulfillmentStatus.NotAvailable;
+		FulfillmentStatus = OrderFulfillmentStatus.None;
 	}
+
 	public Guid Id { get; }
 	public Guid OrganizationId { get; private set; }
 	public Guid? UserId { get; private set; }
 	public int CurrencyId { get; private set; }
+	public string? StorageCode { get; private set; }
 	public OrderSource Source { get; private set; }
 	public OrderStatus Status { get; private set; }
 	public OrderFulfillmentStatus FulfillmentStatus { get; private set; }
@@ -42,12 +45,11 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 
 	public bool IsPending => Status == OrderStatus.Pending;
 
+	public uint RowVersion { get; private set; }
 
 	public static Expression<Func<Order, Guid>> GetKeySelector() => x => x.Id;
 
 	public static Expression<Func<Order, bool>> GetEqualityExpression(Guid key) => x => x.Id == key;
-
-	public uint RowVersion { get; private set; }
 
 	public static Order CreateManual(
 		Guid organizationId,
@@ -69,16 +71,23 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 			currencyId,
 			OrderSource.Online);
 
-	public OrderItem AddItem(int productId, int count)
+	public OrderItem AddItem(
+		int productId,
+		int count,
+		decimal? unitPrice = null,
+		decimal? discountedPrice = null)
 	{
-		if (Status is not (OrderStatus.Pending or OrderStatus.Confirmed))
-			throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
+		EnsureEditable();
 
 		var item = OrderItem.Create(
 			Id,
 			productId,
 			count);
+		if (unitPrice.HasValue || discountedPrice.HasValue)
+			item.SetPrice(unitPrice, discountedPrice);
+
 		_items.Add(item);
+		RecalculateFulfillment();
 
 		return item;
 	}
@@ -86,27 +95,21 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 	public void RemoveItem(OrderItem item)
 	{
 		CheckIfBelongs(item);
-		EnsureItemsEditable();
-		item.Delete();
+		EnsureEditable();
+		item.EnsureNotIssued();
+
+		_items.Remove(item);
+		RecalculateFulfillment();
 	}
 
-	public void ChangeCurrency(int currencyId)
-	{
-		if (CurrencyId == currencyId) return;
-		if (!IsPending)
-			throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
-
-		CurrencyId = currencyId.EnsureGreaterThan(0, OrderInputInvalidMessage.Instance);
-	}
-
-	public void ChangeItemPrice(OrderItem item, decimal? unitPrice)
+	public void ChangeItemPrice(OrderItem item, decimal? unitPrice, decimal? discountedPrice)
 	{
 		CheckIfBelongs(item);
-		EnsureItemsEditable();
-		item.AssignPrice(
-			null,
-			unitPrice,
-			PriceOrigin.Manual);
+
+		if (item.UnitPrice == unitPrice && item.DiscountedPrice == discountedPrice) return;
+
+		EnsureEditable();
+		item.SetPrice(unitPrice, discountedPrice);
 	}
 
 	public void ChangeItemCount(OrderItem item, int count)
@@ -115,9 +118,9 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 
 		if (item.Count == count) return;
 
-		EnsureItemsEditable();
-
+		EnsureEditable();
 		item.SetCount(count);
+		RecalculateFulfillment();
 	}
 
 	public void ChangeItemProduct(OrderItem item, int productId)
@@ -126,9 +129,31 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 
 		if (item.ProductId == productId) return;
 
-		EnsureItemsEditable();
-
+		EnsureEditable();
 		item.SetProductId(productId);
+	}
+
+	public void ChangeCurrency(int currencyId)
+	{
+		if (CurrencyId == currencyId) return;
+
+		EnsureEditable();
+		if (_items.Any(item => item.Fulfillments.Count > 0))
+			throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
+
+		CurrencyId = currencyId.EnsureGreaterThan(0, OrderInputInvalidMessage.Instance);
+	}
+
+	public void ChangeStorage(string? storageCode)
+	{
+		var normalized = storageCode.TrimSafe();
+		if (string.IsNullOrEmpty(normalized))
+			normalized = null;
+
+		if (StorageCode == normalized) return;
+
+		EnsureEditable();
+		StorageCode = normalized;
 	}
 
 	public void ChangeOrganization(Guid organizationId, Guid? userId)
@@ -136,54 +161,87 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		if (OrganizationId == organizationId && UserId == userId)
 			return;
 
-		if (Status != OrderStatus.Pending)
+		if (!IsPending || OrganizationId != organizationId)
 			throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
-
-		organizationId.EnsureNotEqual(Guid.Empty, OrderChangeNotAllowedMessage.Instance);
 
 		userId?.EnsureNotEqual(Guid.Empty, OrderChangeNotAllowedMessage.Instance);
 
-		OrganizationId = organizationId;
 		UserId = userId;
 	}
 
 	public void Confirm(Guid? confirmedBy)
 	{
-		if (Status != OrderStatus.Pending)
+		if (!IsPending)
 			throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
+
+		if (_items.Count == 0)
+			throw new InvalidInputException(OrderItemsInvalidMessage.Instance);
+
+		if (_items.Any(item => item.UnitPrice is null))
+			throw new InvalidInputException(OrderItemPriceRequiredMessage.Instance);
 
 		Status = OrderStatus.Confirmed;
 		ConfirmedAt = DateTime.UtcNow;
 		ConfirmedByUserId = confirmedBy;
-	}
-
-	public void Complete()
-	{
-		if (Status != OrderStatus.Confirmed)
-			throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
-
-		Status = OrderStatus.Completed;
+		RecalculateFulfillment();
 	}
 
 	public void Cancel()
 	{
-		if (Status is not (OrderStatus.Pending or OrderStatus.Confirmed))
-			throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
-
+		EnsureEditable();
 		Status = OrderStatus.Cancelled;
 	}
 
-	public void Delete() => Status = OrderStatus.Deleted;
-
-	public void SetFulfillmentStatus(OrderFulfillmentStatus status)
+	public OrderFulfillment Issue(OrderItem item, int saleContentId, int quantity)
 	{
-		if (Status is OrderStatus.Cancelled or OrderStatus.Deleted)
+		CheckIfBelongs(item);
+
+		if (Status != OrderStatus.Confirmed)
 			throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
 
-		FulfillmentStatus = status;
+		quantity.EnsureGreaterThan(0, OrderItemInvalidMessage.Instance);
+
+		item.Issue(saleContentId, quantity);
+		RecalculateFulfillment();
+
+		return item.Fulfillments[^1];
 	}
 
-	private void EnsureItemsEditable()
+	public bool Return(int saleContentId)
+	{
+		var returned = false;
+		foreach (var item in _items)
+			returned |= item.Return(saleContentId);
+
+		if (returned)
+			RecalculateFulfillment();
+
+		return returned;
+	}
+
+	private void RecalculateFulfillment()
+	{
+		var issued = _items.Sum(item => item.IssuedQuantity);
+		FulfillmentStatus = issued == 0
+			? OrderFulfillmentStatus.None
+			: _items.All(item => item.IsFullyIssued)
+				? OrderFulfillmentStatus.Full
+				: OrderFulfillmentStatus.Partial;
+
+		switch (Status)
+		{
+			case OrderStatus.Confirmed when FulfillmentStatus == OrderFulfillmentStatus.Full:
+				Status = OrderStatus.Completed;
+				AddHistoryReason(new EntityHistoryReason("order.completed.auto"));
+				break;
+			case OrderStatus.Completed when FulfillmentStatus != OrderFulfillmentStatus.Full:
+				Status = OrderStatus.Confirmed;
+				AddHistoryReason(new EntityHistoryReason("order.reopened.auto"));
+				break;
+		}
+	}
+
+	private void EnsureEditable()
 	{
 		if (Status is not (OrderStatus.Pending or OrderStatus.Confirmed))
 			throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
@@ -191,7 +249,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 
 	private void CheckIfBelongs(OrderItem item)
 	{
-		if (!_items.Contains(item) || item.IsDeleted)
+		if (!_items.Contains(item))
 			throw new InvalidInputException(OrderItemNotFoundMessage.Instance);
 	}
 

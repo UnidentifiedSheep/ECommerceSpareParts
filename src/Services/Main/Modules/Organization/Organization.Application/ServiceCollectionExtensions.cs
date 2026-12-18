@@ -19,7 +19,6 @@ public static class ServiceCollectionExtensions
 		services.AddModuleApplication(OrganizationApplicationAssembly.Value);
 		services.AddScoped<IOrganizationChecks, OrganizationChecks>();
 		services.AddScoped<IOrganizationLocks, OrganizationLocks>();
-		services.AddScoped<IOrganizationSearch, OrganizationSearch>();
 		services.AddScoped<IDisplay<Guid, OrganizationDisplayInfo>, OrganizationDisplay>();
 
 		return services;

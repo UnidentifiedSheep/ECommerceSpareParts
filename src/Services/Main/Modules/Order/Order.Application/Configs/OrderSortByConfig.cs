@@ -21,10 +21,10 @@ public static class OrderSortByConfig
 			.Map<Entities.Order.Order.Order, int>(
 				"fulfillmentStatus",
 				order =>
-					order.FulfillmentStatus == OrderFulfillmentStatus.NotAvailable ?
-						(int)OrderFulfillmentStatus.NotAvailable :
-						order.FulfillmentStatus == OrderFulfillmentStatus.PartiallyAvailable ?
-							(int)OrderFulfillmentStatus.PartiallyAvailable :
-							(int)OrderFulfillmentStatus.FullyAvailable)
+					order.FulfillmentStatus == OrderFulfillmentStatus.None ?
+						(int)OrderFulfillmentStatus.None :
+						order.FulfillmentStatus == OrderFulfillmentStatus.Partial ?
+							(int)OrderFulfillmentStatus.Partial :
+							(int)OrderFulfillmentStatus.Full)
 			.Map<Entities.Order.Order.Order, OrderSource>("source", order => order.Source);
 }

@@ -61,6 +61,6 @@ public sealed class OrderFulfillmentRelationsConfiguration : IEntityTypeConfigur
 			.HasOne<SaleContent>()
 			.WithMany()
 			.HasForeignKey(item => item.SaleContentId)
-			.OnDelete(DeleteBehavior.Restrict)
+			.OnDelete(DeleteBehavior.Cascade)
 			.HasConstraintName("order_fulfillments_sale_content_id_fk");
 }

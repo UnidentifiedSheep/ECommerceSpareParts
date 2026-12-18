@@ -9,7 +9,6 @@ using Main.Entities.Order.Order;
 using Main.Modules.Identity.Abstractions.Interfaces;
 using Main.Modules.Order.Application.Orders.Dtos;
 using Main.Modules.Order.Application.Orders.Extensions;
-using Main.Modules.Organization.Abstractions;
 using Main.Modules.Product.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Security.Core.Interfaces;
@@ -34,7 +33,6 @@ public sealed record GetOrdersResult(IReadOnlyList<OrderDto> Orders);
 public sealed class GetOrdersHandler(
 	IReadRepository<Entities.Order.Order.Order, Guid> repository,
 	IReadRepository<OrderItem, int> items,
-	IOrganizationSearch organizationSearch,
 	IUserSearch userSearch,
 	IProductSearch productSearch,
 	IProjectionProvider<Entities.Order.Order.Order, OrderDto> projection,
@@ -57,11 +55,9 @@ public sealed class GetOrdersHandler(
 			query = query.Where(order => request.CurrencyIds.Contains(order.CurrencyId));
 		if (request.ProductIds.Count > 0)
 			query = query.Where(order
-				=> order.Items.Any(item => !item.IsDeleted && request.ProductIds.Contains(item.ProductId)));
+				=> order.Items.Any(item => request.ProductIds.Contains(item.ProductId)));
 		if (request.Statuses.Count > 0)
 			query = query.Where(order => request.Statuses.Contains(order.Status));
-		else
-			query = query.Where(order => order.Status != OrderStatus.Deleted);
 		if (request.FulfillmentStatuses.Count > 0)
 			query = query.Where(order => request.FulfillmentStatuses.Contains(order.FulfillmentStatus));
 		if (request.Sources.Count > 0)
@@ -81,24 +77,15 @@ public sealed class GetOrdersHandler(
 		IQueryable<Entities.Order.Order.Order> query,
 		string searchTerm)
 	{
-		var matchingOrganizations = organizationSearch.MatchingIds(searchTerm);
-		var matchingUsers = userSearch.MatchingIds(searchTerm);
-		var matchingProducts = productSearch.MatchingIds(searchTerm);
+		var userIds = userSearch.MatchingIds(searchTerm);
+		var productIds = productSearch.MatchingIds(searchTerm);
 
 		var matchingIds = repository.Query
-			.Where(order => matchingOrganizations.Contains(order.OrganizationId))
+			.Where(order => order.UserId.HasValue && userIds.Contains(order.UserId.Value))
 			.Select(order => order.Id)
-			.Concat(repository.Query
-				.Where(order => order.UserId.HasValue && matchingUsers.Contains(order.UserId.Value))
-				.Select(order => order.Id))
 			.Concat(items.Query
-				.Where(item => !item.IsDeleted && matchingProducts.Contains(item.ProductId))
+				.Where(item => productIds.Contains(item.ProductId))
 				.Select(item => item.OrderId));
-
-		if (Guid.TryParse(searchTerm.Trim(), out var id))
-			matchingIds = matchingIds.Concat(repository.Query
-				.Where(order => order.Id == id)
-				.Select(order => order.Id));
 
 		return query.Where(order => matchingIds.Contains(order.Id));
 	}

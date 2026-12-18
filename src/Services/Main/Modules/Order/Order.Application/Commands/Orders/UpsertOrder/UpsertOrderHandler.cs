@@ -39,7 +39,7 @@ public class UpsertOrderHandler(
 
 	private static void ProcessItems(UpsertOrderDto dto, Entities.Order.Order.Order order)
 	{
-		var existingItems = order.Items.Where(item => !item.IsDeleted).ToDictionary(x => x.Id);
+		var existingItems = order.Items.ToDictionary(x => x.Id);
 		var requestedIds =
 			dto.Items.Where(item => item.Id.HasValue).Select(item => item.Id!.Value).ToHashSet();
 		var toRemove = existingItems.Values.Where(item => !requestedIds.Contains(item.Id)).ToArray();
@@ -48,17 +48,14 @@ public class UpsertOrderHandler(
 		{
 			if (upDto.Id == null)
 			{
-				var item = order.AddItem(upDto.ProductId, upDto.Count);
-				if (upDto.UnitPrice.HasValue)
-					order.ChangeItemPrice(item, upDto.UnitPrice);
+				order.AddItem(upDto.ProductId, upDto.Count, upDto.UnitPrice);
 				continue;
 			}
 
 			if (!existingItems.TryGetValue(upDto.Id.Value, out var existing))
 				throw new InvalidInputException(OrderItemNotFoundMessage.Instance);
 
-			if (existing.UnitPrice != upDto.UnitPrice)
-				order.ChangeItemPrice(existing, upDto.UnitPrice);
+			order.ChangeItemPrice(existing, upDto.UnitPrice, existing.DiscountedPrice);
 
 			order.ChangeItemCount(existing, upDto.Count);
 			order.ChangeItemProduct(existing, upDto.ProductId);

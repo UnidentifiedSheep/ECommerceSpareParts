@@ -42,7 +42,7 @@ public sealed class OrderTestContext(
 			.WithItems(
 				new OrderItemBuilder(Faker).WithProductId(products.Products[0].Id)
 					.WithCount(2)
-					.WithPrice(125.50m, PriceOrigin.PricingService),
+					.WithPrice(125.50m),
 				new OrderItemBuilder(Faker).WithProductId(products.Products[1].Id).WithCount(3))
 			.BuildAndAddToDb(DbContext, cancellationToken);
 
@@ -75,7 +75,6 @@ public sealed class OrderTestContext(
 					.WithPrice(80m))
 			.Build();
 		ConfirmedOrder.Confirm(userContext.SystemUser.Id);
-		ConfirmedOrder.SetFulfillmentStatus(OrderFulfillmentStatus.FullyAvailable);
 		await DbContext.AddAsync(ConfirmedOrder, cancellationToken);
 		await DbContext.SaveChangesAsync(cancellationToken);
 	}

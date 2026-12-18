@@ -30,6 +30,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Entities.Order.Order.
 
 		builder.Property(e => e.CurrencyId).HasColumnName("currency_id");
 
+		builder.Property(e => e.StorageCode).HasColumnName("storage_code");
+
 		builder.Property(e => e.ConfirmedAt).HasColumnName("confirmed_at");
 
 		builder.Property(e => e.ConfirmedByUserId).HasColumnName("confirmed_by_user_id");

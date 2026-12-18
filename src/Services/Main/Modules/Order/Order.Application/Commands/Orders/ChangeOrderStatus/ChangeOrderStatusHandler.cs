@@ -34,14 +34,8 @@ public class ChangeOrderStatusHandler(
 			case OrderStatus.Confirmed:
 				order.Confirm(request.ActorId);
 				break;
-			case OrderStatus.Completed:
-				order.Complete();
-				break;
 			case OrderStatus.Cancelled:
 				order.Cancel();
-				break;
-			case OrderStatus.Deleted:
-				order.Delete();
 				break;
 			default:
 				throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
