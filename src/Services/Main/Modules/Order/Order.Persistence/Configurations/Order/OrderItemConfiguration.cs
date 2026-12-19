@@ -1,4 +1,6 @@
+using Main.Entities.Order.History;
 using Main.Entities.Order.Order;
+using Main.Modules.History.Abstractions.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -46,4 +48,17 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
 			.HasField("_fulfillments")
 			.UsePropertyAccessMode(PropertyAccessMode.Field);
 	}
+}
+
+public sealed class OrderItemHistoryConfiguration : IEntityHistoryConfiguration<OrderItem, OrderItemHistory>
+{
+	public void Configure(IEntityHistoryBuilder<OrderItem, OrderItemHistory> builder)
+		=> builder
+			.BelongsTo<Entities.Order.Order.Order>(x => x.OrderId)
+			.Context(h => h.ProductId, e => e.ProductId)
+			.Track(h => h.Product, e => e.ProductId)
+			.Track(h => h.Count, e => e.Count)
+			.Track(h => h.UnitPrice, e => e.UnitPrice)
+			.Track(h => h.DiscountedPrice, e => e.DiscountedPrice)
+			.Track(h => h.PriceOrigin, e => e.PriceOrigin);
 }

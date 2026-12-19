@@ -37,6 +37,8 @@ public sealed class OrderFulfillment : Entity<OrderFulfillment, OrderFulfillment
 	internal static OrderFulfillment Create(OrderItem orderItem, int saleContentId, int quantity)
 		=> new(orderItem, saleContentId, quantity);
 
+	internal void MarkReturned() => AddHistoryReason(HistoryOrderReturnedMessage.Instance);
+
 	public override OrderFulfillmentKey GetId() => new(OrderItemId, SaleContentId);
 }
 

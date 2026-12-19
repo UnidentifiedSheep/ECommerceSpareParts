@@ -1,13 +1,18 @@
+using Domain.Keys;
 using Locan.Core.Interfaces;
 using Main.Entities;
+using Main.Entities.Order.History;
 using Main.Entities.Order.Order;
+using Main.Modules.History.Abstractions.Interfaces;
+using Main.Modules.History.Abstractions.Models;
 using Main.Modules.Product.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 
 namespace Main.Modules.Order.Persistence.ProductMerging;
 
-public sealed class OrderProductMergeParticipant(UnifiedDbContext context) : IProductMergeParticipant
+public sealed class OrderProductMergeParticipant(UnifiedDbContext context, IEntityHistoryWriter historyWriter)
+	: IProductMergeParticipant
 {
 	public int Order => 22;
 
@@ -18,8 +23,28 @@ public sealed class OrderProductMergeParticipant(UnifiedDbContext context) : IPr
 	public Task<int> CountAsync(int sourceId, CancellationToken cancellationToken = default)
 		=> context.Set<OrderItem>().CountAsync(x => x.ProductId == sourceId, cancellationToken);
 
-	public Task MergeAsync(int sourceId, int targetId, CancellationToken cancellationToken = default)
-		=> context.Set<OrderItem>()
-			.Where(x => x.ProductId == sourceId)
-			.ExecuteUpdateAsync(setters => setters.SetProperty(x => x.ProductId, targetId), cancellationToken);
+	public async Task MergeAsync(int sourceId, int targetId, CancellationToken cancellationToken = default)
+	{
+		var moved = await context.Database
+			.SqlQuery<MovedOrderItem>(
+				$"""
+				UPDATE public.order_items SET product_id = {targetId}
+				WHERE product_id = {sourceId}
+				RETURNING id AS "Id", order_id AS "OrderId"
+				""")
+			.ToListAsync(cancellationToken);
+
+		foreach (var item in moved)
+			historyWriter.Updated(
+				EntityReference.For<OrderItem, int>(item.Id),
+				EntityReference.For<Entities.Order.Order.Order, Guid>(item.OrderId),
+				new OrderItemHistory { ProductId = targetId, Product = new Diff<int?>(sourceId, targetId) },
+				HistoryOrderProductMergedMessage.Instance);
+	}
+
+	private sealed class MovedOrderItem
+	{
+		public int Id { get; init; }
+		public Guid OrderId { get; init; }
+	}
 }

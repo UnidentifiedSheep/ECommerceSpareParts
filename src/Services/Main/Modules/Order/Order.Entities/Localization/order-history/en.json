@@ -1,0 +1,9 @@
+{
+  "culture": "en",
+  "messages": {
+    "history.order.completed.auto": "Order completed automatically",
+    "history.order.reopened.auto": "Order reopened automatically",
+    "history.order.product.merged": "Product merged",
+    "history.order.returned": "Returned: the sale line was removed"
+  }
+}

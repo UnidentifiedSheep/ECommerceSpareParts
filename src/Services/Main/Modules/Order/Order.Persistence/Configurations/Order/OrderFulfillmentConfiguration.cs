@@ -1,4 +1,6 @@
+using Main.Entities.Order.History;
 using Main.Entities.Order.Order;
+using Main.Modules.History.Abstractions.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -21,4 +23,14 @@ public sealed class OrderFulfillmentConfiguration : IEntityTypeConfiguration<Ord
 			.OnDelete(DeleteBehavior.Cascade)
 			.HasConstraintName("order_fulfillments_order_item_id_fk");
 	}
+}
+
+public sealed class OrderFulfillmentHistoryConfiguration
+	: IEntityHistoryConfiguration<OrderFulfillment, OrderFulfillmentHistory>
+{
+	public void Configure(IEntityHistoryBuilder<OrderFulfillment, OrderFulfillmentHistory> builder)
+		=> builder
+			.BelongsTo<Entities.Order.Order.Order>(x => x.OrderItem.OrderId)
+			.Context(h => h.SaleContentId, e => e.SaleContentId)
+			.Track(h => h.Quantity, e => e.Quantity);
 }
