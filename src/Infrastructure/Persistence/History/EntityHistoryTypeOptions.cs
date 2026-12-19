@@ -7,7 +7,6 @@ public sealed record EntityHistoryTypeOptions(
 	string EntityType,
 	string AggregateType,
 	IReadOnlyList<string>? AggregateKeyPath,
-	Type HistoryType,
 	Func<EntityEntry, EntityHistorySnapshot> Snapshot);
 
 public sealed record EntityHistorySnapshot(object Changes, bool HasChanges);

@@ -75,7 +75,7 @@ public sealed class EntityHistoryInterceptorTests(CombinedContainerFixture fixtu
 	}
 
 	[Fact]
-	public async Task Update_OnlyIgnoredProperty_WritesNothing()
+	public async Task Update_OnlyUntrackedProperty_WritesNothing()
 	{
 		var parent = await CreateParentAsync();
 

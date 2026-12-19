@@ -1,5 +1,4 @@
 using System.Reflection;
-using Domain.CommonEntities.History;
 using FluentAssertions;
 using Main.Modules.Order.Persistence.Configurations.Order;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,7 +8,7 @@ using Persistence.Interfaces;
 
 namespace Tests.History;
 
-public sealed class HistoryCatalogTests
+public sealed class EntityHistoryConfigurationTests
 {
 	private static readonly Lazy<IReadOnlyList<Assembly>> ModuleAssemblies = new(LoadModuleAssemblies);
 
@@ -29,18 +28,6 @@ public sealed class HistoryCatalogTests
 		registry.TryGet(typeof(Main.Entities.Order.Order.OrderFulfillment), out var fulfillment).Should().BeTrue();
 		fulfillment!.AggregateKeyPath.Should().Equal("OrderItem", "OrderId");
 		ModuleAssemblies.Value.Should().Contain(typeof(OrderHistoryConfiguration).Assembly);
-	}
-
-	private static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
-	{
-		try
-		{
-			return assembly.GetTypes();
-		}
-		catch (ReflectionTypeLoadException exception)
-		{
-			return exception.Types.OfType<Type>();
-		}
 	}
 
 	private static IReadOnlyList<Assembly> LoadModuleAssemblies()

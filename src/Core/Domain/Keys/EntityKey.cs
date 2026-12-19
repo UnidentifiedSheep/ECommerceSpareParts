@@ -30,17 +30,6 @@ public static class EntityKey
 		return JsonSerializer.Serialize(values);
 	}
 
-	public static TKey ParseSingle<TKey>(string key)
-	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(key);
-		var values = JsonSerializer.Deserialize<JsonElement[]>(key)
-			?? throw new FormatException("Entity key must be a JSON array.");
-		if (values.Length != 1)
-			throw new FormatException("Entity key must contain a single value.");
-
-		return values[0].Deserialize<TKey>() ?? throw new FormatException("Entity key value must not be null.");
-	}
-
 	private static object[] GetTupleValues(ITuple tuple)
 	{
 		var values = new object[tuple.Length];

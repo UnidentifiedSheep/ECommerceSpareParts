@@ -43,7 +43,6 @@ public sealed class EntityHistoryBuilder<TEntity, THistory>
 			typeof(TEntity).Name,
 			_aggregateType ?? typeof(TEntity).Name,
 			_aggregateKeyPath,
-			typeof(THistory),
 			Snapshot);
 
 	private EntityHistorySnapshot Snapshot(EntityEntry entry)
