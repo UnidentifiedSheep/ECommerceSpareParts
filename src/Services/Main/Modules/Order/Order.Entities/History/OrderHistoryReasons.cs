@@ -1,48 +1,71 @@
+using System.Globalization;
 using Domain.CommonEntities.History;
 
 namespace Main.Entities.Order.History;
 
 public static class OrderHistoryReasons
 {
-	public static readonly HistoryReason Created = new("order.created", new HistoryOrderCreatedMessage());
+	public static EntityHistoryReason Created() => EntityHistoryReason.From(HistoryOrderCreatedMessage.Create());
 
-	public static readonly HistoryReason Confirmed = new("order.confirmed", new HistoryOrderConfirmedMessage());
+	public static EntityHistoryReason Confirmed() => EntityHistoryReason.From(HistoryOrderConfirmedMessage.Create());
 
-	public static readonly HistoryReason Cancelled = new("order.cancelled", new HistoryOrderCancelledMessage());
+	public static EntityHistoryReason Cancelled() => EntityHistoryReason.From(HistoryOrderCancelledMessage.Create());
 
-	public static readonly HistoryReason ItemAdded = new("order.item.added", new HistoryOrderItemAddedMessage());
+	public static EntityHistoryReason CompletedAutomatically()
+		=> EntityHistoryReason.From(HistoryOrderCompletedAutoMessage.Create());
 
-	public static readonly HistoryReason ItemRemoved =
-		new("order.item.removed", new HistoryOrderItemRemovedMessage());
+	public static EntityHistoryReason ReopenedAutomatically()
+		=> EntityHistoryReason.From(HistoryOrderReopenedAutoMessage.Create());
 
-	public static readonly HistoryReason ItemCountChanged =
-		new("order.item.count.changed", new HistoryOrderItemCountChangedMessage());
+	public static EntityHistoryReason ItemAdded(int productId, int count)
+		=> EntityHistoryReason.From(HistoryOrderItemAddedMessage.Create(Product(productId), count));
 
-	public static readonly HistoryReason ItemPriceChanged =
-		new("order.item.price.changed", new HistoryOrderItemPriceChangedMessage());
+	public static EntityHistoryReason ItemRemoved(int productId, int count)
+		=> EntityHistoryReason.From(HistoryOrderItemRemovedMessage.Create(Product(productId), count));
 
-	public static readonly HistoryReason ItemProductChanged =
-		new("order.item.product.changed", new HistoryOrderItemProductChangedMessage());
+	public static EntityHistoryReason ItemCountChanged(int productId, int oldCount, int newCount)
+		=> EntityHistoryReason.From(HistoryOrderItemCountChangedMessage.Create(Product(productId), oldCount, newCount));
 
-	public static readonly HistoryReason CurrencyChanged =
-		new("order.currency.changed", new HistoryOrderCurrencyChangedMessage());
+	public static EntityHistoryReason ItemPriceChanged(int productId, decimal? oldPrice, decimal? newPrice)
+		=> EntityHistoryReason.From(HistoryOrderItemPriceChangedMessage.Create(
+			Product(productId),
+			Price(oldPrice),
+			Price(newPrice)));
 
-	public static readonly HistoryReason StorageChanged =
-		new("order.storage.changed", new HistoryOrderStorageChangedMessage());
+	public static EntityHistoryReason ItemProductChanged(int oldProductId, int newProductId)
+		=> EntityHistoryReason.From(HistoryOrderItemProductChangedMessage.Create(
+			Product(oldProductId),
+			Product(newProductId)));
 
-	public static readonly HistoryReason UserChanged =
-		new("order.user.changed", new HistoryOrderUserChangedMessage());
+	public static EntityHistoryReason CurrencyChanged(int oldCurrencyId, int newCurrencyId)
+		=> EntityHistoryReason.From(HistoryOrderCurrencyChangedMessage.Create(
+			HistoryReference.Of(OrderHistorySources.Currency, oldCurrencyId),
+			HistoryReference.Of(OrderHistorySources.Currency, newCurrencyId)));
 
-	public static readonly HistoryReason Issued = new("order.issued", new HistoryOrderIssuedMessage());
+	public static EntityHistoryReason StorageChanged(string? oldStorageCode, string? newStorageCode)
+		=> EntityHistoryReason.From(HistoryOrderStorageChangedMessage.Create(
+			oldStorageCode ?? string.Empty,
+			newStorageCode ?? string.Empty));
 
-	public static readonly HistoryReason Returned = new("order.returned", new HistoryOrderReturnedMessage());
+	public static EntityHistoryReason UserChanged(Guid? oldUserId, Guid? newUserId)
+		=> EntityHistoryReason.From(HistoryOrderUserChangedMessage.Create(
+			HistoryReference.Of(OrderHistorySources.User, oldUserId),
+			HistoryReference.Of(OrderHistorySources.User, newUserId)));
 
-	public static readonly HistoryReason CompletedAutomatically =
-		new("order.completed.auto", new HistoryOrderCompletedAutoMessage());
+	public static EntityHistoryReason Issued(int saleContentId, int productId, int quantity)
+		=> EntityHistoryReason.From(HistoryOrderIssuedMessage.Create(Product(productId), quantity))
+			.With("SaleContent", OrderHistorySources.SaleContent, saleContentId);
 
-	public static readonly HistoryReason ReopenedAutomatically =
-		new("order.reopened.auto", new HistoryOrderReopenedAutoMessage());
+	public static EntityHistoryReason Returned(int saleContentId, int productId, int quantity)
+		=> EntityHistoryReason.From(HistoryOrderReturnedMessage.Create(Product(productId), quantity))
+			.With("SaleContent", OrderHistorySources.SaleContent, saleContentId);
 
-	public static readonly HistoryReason ProductMerged =
-		new("order.product.merged", new HistoryOrderProductMergedMessage());
+	public static EntityHistoryReason ProductMerged(int sourceProductId, int targetProductId)
+		=> EntityHistoryReason.From(HistoryOrderProductMergedMessage.Create(
+			Product(sourceProductId),
+			Product(targetProductId)));
+
+	private static string Product(int productId) => HistoryReference.Of(OrderHistorySources.Product, productId);
+
+	private static string Price(decimal? price) => price?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
 }

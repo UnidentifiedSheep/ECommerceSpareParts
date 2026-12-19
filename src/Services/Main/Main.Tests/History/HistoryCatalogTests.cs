@@ -14,17 +14,6 @@ public sealed class HistoryCatalogTests
 	private static readonly Lazy<IReadOnlyList<Assembly>> ModuleAssemblies = new(LoadModuleAssemblies);
 
 	[Fact]
-	public void ReasonCodes_AreUnique()
-	{
-		var duplicates = StaticValues<HistoryReason>()
-			.GroupBy(reason => reason.Code)
-			.Where(group => group.Count() > 1)
-			.Select(group => group.Key);
-
-		duplicates.Should().BeEmpty();
-	}
-
-	[Fact]
 	public void SourceCodes_UseOneKeyType()
 	{
 		var conflicts = ModuleAssemblies.Value
@@ -44,12 +33,6 @@ public sealed class HistoryCatalogTests
 	}
 
 	[Fact]
-	public void Catalog_IsNotEmpty()
-	{
-		StaticValues<HistoryReason>().Should().NotBeEmpty();
-	}
-
-	[Fact]
 	public void HistoryConfigurations_Build()
 	{
 		var services = new ServiceCollection();
@@ -66,13 +49,6 @@ public sealed class HistoryCatalogTests
 		fulfillment!.AggregateKeyPath.Should().Equal("OrderItem", "OrderId");
 		ModuleAssemblies.Value.Should().Contain(typeof(OrderHistoryConfiguration).Assembly);
 	}
-
-	private static IEnumerable<T> StaticValues<T>()
-		=> ModuleAssemblies.Value
-			.SelectMany(GetLoadableTypes)
-			.SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.Static))
-			.Where(field => field.FieldType == typeof(T))
-			.Select(field => (T)field.GetValue(null)!);
 
 	private static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
 	{

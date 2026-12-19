@@ -10,15 +10,10 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Application.Common.Services.History;
 
 public sealed class HistoryActivityRenderer(
-	IEnumerable<HistoryReason> reasons,
 	IServiceScopeFactory scopeFactory,
 	IContextualLocalizer localizer) : IHistoryActivityRenderer
 {
 	private const string EmptyValue = "—";
-
-	private readonly IReadOnlyDictionary<string, HistoryReason> _reasons = reasons
-		.GroupBy(reason => reason.Code)
-		.ToDictionary(group => group.Key, group => group.First());
 
 	public async Task<IReadOnlyList<HistoryActivityDto>> RenderAsync(
 		IReadOnlyList<HistoryActivityDto> activities,
@@ -33,11 +28,8 @@ public sealed class HistoryActivityRenderer(
 		EntityHistoryReason reason,
 		IReadOnlyDictionary<EntityHistoryReference, string> names)
 	{
-		if (!_reasons.TryGetValue(reason.Code, out var definition))
-			return reason.Code;
-
 		ILocalizableMessage message = new LocalizableMessage(
-			definition.Name.MessageKey,
+			reason.Code,
 			reason.Values.Count + reason.References.Count);
 
 		foreach (var (name, value) in reason.Values)

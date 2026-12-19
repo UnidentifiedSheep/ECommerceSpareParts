@@ -97,9 +97,9 @@ public class IssueOrderTests : IntegrationTest
 		var history = await Context.Set<EntityHistory>().AsNoTracking().ToListAsync(CancellationToken);
 		history.Select(x => x.ChangeSetId).Distinct().Should().ContainSingle();
 		history.Should().Contain(x => x.EntityType == nameof(OrderFulfillment) &&
-			x.Reasons.Any(reason => reason.Code == "order.issued"));
+			x.Reasons.Any(reason => reason.Code == "history.order.issued"));
 		history.Should().Contain(x => x.EntityType == "Order" &&
-			x.Reasons.Any(reason => reason.Code == "order.completed.auto"));
+			x.Reasons.Any(reason => reason.Code == "history.order.completed.auto"));
 	}
 
 	[Fact]
@@ -200,7 +200,7 @@ public class IssueOrderTests : IntegrationTest
 		(await Context.Set<EntityHistory>().AsNoTracking().ToListAsync(CancellationToken))
 			.Should()
 			.Contain(x => x.EntityType == nameof(OrderFulfillment) &&
-				x.Reasons.Any(reason => reason.Code == "order.returned"));
+				x.Reasons.Any(reason => reason.Code == "history.order.returned"));
 	}
 
 	[Fact]
@@ -266,11 +266,11 @@ public class IssueOrderTests : IntegrationTest
 			CancellationToken);
 
 		var issued = result.Activities[0];
-		issued.Reason.Code.Should().Be("order.issued");
+		issued.Reason.Code.Should().Be("history.order.issued");
 		issued.Text.Should().Contain(productName).And.Contain("1").And.NotContain("{");
 		result.Activities.Select(activity => activity.Reason.Code)
 			.Should()
-			.Contain(["order.created", "order.item.added", "order.confirmed"]);
+			.Contain(["history.order.created", "history.order.item.added", "history.order.confirmed"]);
 		result.Activities.Should().OnlyContain(activity => !activity.Text.Contains('{'));
 	}
 

@@ -133,7 +133,7 @@ public class OrderHistoryTests : IntegrationTest
 		var history = histories.Single(x => x.EntityType == nameof(OrderItem));
 		history.Operation.Should().Be(EntityHistoryOperation.Delete);
 		histories.Single(x => x.EntityType == nameof(Order)).Reasons.Should().ContainSingle()
-			.Which.Code.Should().Be("order.item.removed");
+			.Which.Code.Should().Be("history.order.item.removed");
 		history.EntityKey.Should().Be($"[{removedId}]");
 		Old(history, "productId").GetInt32().Should().Be(removedProductId);
 		Old(history, "count").GetInt32().Should().Be(removedCount);
@@ -195,9 +195,9 @@ public class OrderHistoryTests : IntegrationTest
 				CancellationToken))
 			.Activities;
 
-		activities[0].Reason.Code.Should().Be("order.currency.changed");
+		activities[0].Reason.Code.Should().Be("history.order.currency.changed");
 		activities[0].Text.Should().Contain(oldCurrency.Code).And.Contain(newCurrency.Code);
-		activities.Should().Contain(activity => activity.Reason.Code == "order.item.added");
+		activities.Should().Contain(activity => activity.Reason.Code == "history.order.item.added");
 		activities.Should().OnlyContain(activity => !activity.Text.Contains('#') && !activity.Text.Contains('{'));
 	}
 

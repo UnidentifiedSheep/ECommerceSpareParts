@@ -1,4 +1,5 @@
 using Domain.Keys;
+using Locan.Core.Interfaces;
 
 namespace Domain.CommonEntities.History;
 
@@ -18,6 +19,22 @@ public sealed record EntityHistoryReason
 	public string Code { get; }
 	public IReadOnlyDictionary<string, object?> Values { get; init; } = NoValues;
 	public IReadOnlyDictionary<string, EntityHistoryReference> References { get; init; } = NoReferences;
+
+	public static EntityHistoryReason From(ILocalizableMessage message)
+	{
+		ArgumentNullException.ThrowIfNull(message);
+		var values = new Dictionary<string, object?>();
+		var references = new Dictionary<string, EntityHistoryReference>();
+		foreach (var (name, value) in message.Values)
+		{
+			if (HistoryReference.TryParse(value.Value, out var reference))
+				references[name] = reference;
+			else
+				values[name] = value.Value is "" ? null : value.Value;
+		}
+
+		return new EntityHistoryReason(message.MessageKey) { Values = values, References = references };
+	}
 
 	public EntityHistoryReason With(string name, object? value)
 	{

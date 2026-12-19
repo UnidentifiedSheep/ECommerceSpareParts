@@ -28,7 +28,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		Source = source;
 		Status = OrderStatus.Pending;
 		FulfillmentStatus = OrderFulfillmentStatus.None;
-		AddHistoryReason(OrderHistoryReasons.Created);
+		AddHistoryReason(OrderHistoryReasons.Created());
 	}
 
 	public Guid Id { get; }
@@ -90,9 +90,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 
 		_items.Add(item);
 		RecalculateFulfillment();
-		AddHistoryReason(OrderHistoryReasons.ItemAdded.Create()
-			.With("Product", OrderHistorySources.Product, productId)
-			.With("Count", count));
+		AddHistoryReason(OrderHistoryReasons.ItemAdded(productId, count));
 
 		return item;
 	}
@@ -105,9 +103,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 
 		_items.Remove(item);
 		RecalculateFulfillment();
-		AddHistoryReason(OrderHistoryReasons.ItemRemoved.Create()
-			.With("Product", OrderHistorySources.Product, item.ProductId)
-			.With("Count", item.Count));
+		AddHistoryReason(OrderHistoryReasons.ItemRemoved(item.ProductId, item.Count));
 	}
 
 	public void ChangeItemPrice(OrderItem item, decimal? unitPrice, decimal? discountedPrice)
@@ -121,10 +117,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		var oldPrice = item.EffectivePrice;
 		item.SetPrice(unitPrice, discountedPrice);
 		if (oldPrice != item.EffectivePrice)
-			AddHistoryReason(OrderHistoryReasons.ItemPriceChanged.Create()
-				.With("Product", OrderHistorySources.Product, item.ProductId)
-				.With("OldPrice", oldPrice)
-				.With("NewPrice", item.EffectivePrice));
+			AddHistoryReason(OrderHistoryReasons.ItemPriceChanged(item.ProductId, oldPrice, item.EffectivePrice));
 	}
 
 	public void ChangeItemCount(OrderItem item, int count)
@@ -137,10 +130,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		var oldCount = item.Count;
 		item.SetCount(count);
 		RecalculateFulfillment();
-		AddHistoryReason(OrderHistoryReasons.ItemCountChanged.Create()
-			.With("Product", OrderHistorySources.Product, item.ProductId)
-			.With("OldCount", oldCount)
-			.With("NewCount", count));
+		AddHistoryReason(OrderHistoryReasons.ItemCountChanged(item.ProductId, oldCount, count));
 	}
 
 	public void ChangeItemProduct(OrderItem item, int productId)
@@ -152,9 +142,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		EnsureEditable();
 		var oldProductId = item.ProductId;
 		item.SetProductId(productId);
-		AddHistoryReason(OrderHistoryReasons.ItemProductChanged.Create()
-			.With("OldProduct", OrderHistorySources.Product, oldProductId)
-			.With("NewProduct", OrderHistorySources.Product, productId));
+		AddHistoryReason(OrderHistoryReasons.ItemProductChanged(oldProductId, productId));
 	}
 
 	public void ChangeCurrency(int currencyId)
@@ -167,9 +155,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 
 		var oldCurrencyId = CurrencyId;
 		CurrencyId = currencyId.EnsureGreaterThan(0, OrderInputInvalidMessage.Instance);
-		AddHistoryReason(OrderHistoryReasons.CurrencyChanged.Create()
-			.With("OldCurrency", OrderHistorySources.Currency, oldCurrencyId)
-			.With("NewCurrency", OrderHistorySources.Currency, CurrencyId));
+		AddHistoryReason(OrderHistoryReasons.CurrencyChanged(oldCurrencyId, CurrencyId));
 	}
 
 	public void ChangeStorage(string? storageCode)
@@ -181,9 +167,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		if (StorageCode == normalized) return;
 
 		EnsureEditable();
-		AddHistoryReason(OrderHistoryReasons.StorageChanged.Create()
-			.With("OldStorage", StorageCode)
-			.With("NewStorage", normalized));
+		AddHistoryReason(OrderHistoryReasons.StorageChanged(StorageCode, normalized));
 		StorageCode = normalized;
 	}
 
@@ -197,9 +181,7 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 
 		userId?.EnsureNotEqual(Guid.Empty, OrderChangeNotAllowedMessage.Instance);
 
-		AddHistoryReason(OrderHistoryReasons.UserChanged.Create()
-			.With("OldUser", OrderHistorySources.User, UserId)
-			.With("NewUser", OrderHistorySources.User, userId));
+		AddHistoryReason(OrderHistoryReasons.UserChanged(UserId, userId));
 		UserId = userId;
 	}
 
@@ -218,14 +200,14 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		ConfirmedAt = DateTime.UtcNow;
 		ConfirmedByUserId = confirmedBy;
 		RecalculateFulfillment();
-		AddHistoryReason(OrderHistoryReasons.Confirmed);
+		AddHistoryReason(OrderHistoryReasons.Confirmed());
 	}
 
 	public void Cancel()
 	{
 		EnsureEditable();
 		Status = OrderStatus.Cancelled;
-		AddHistoryReason(OrderHistoryReasons.Cancelled);
+		AddHistoryReason(OrderHistoryReasons.Cancelled());
 	}
 
 	public void EnsureCanIssue(OrderItem item, int quantity)
@@ -274,11 +256,11 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		{
 			case OrderStatus.Confirmed when FulfillmentStatus == OrderFulfillmentStatus.Full:
 				Status = OrderStatus.Completed;
-				AddHistoryReason(OrderHistoryReasons.CompletedAutomatically);
+				AddHistoryReason(OrderHistoryReasons.CompletedAutomatically());
 				break;
 			case OrderStatus.Completed when FulfillmentStatus != OrderFulfillmentStatus.Full:
 				Status = OrderStatus.Confirmed;
-				AddHistoryReason(OrderHistoryReasons.ReopenedAutomatically);
+				AddHistoryReason(OrderHistoryReasons.ReopenedAutomatically());
 				break;
 		}
 	}

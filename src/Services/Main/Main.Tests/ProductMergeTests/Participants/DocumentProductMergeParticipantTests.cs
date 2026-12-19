@@ -137,9 +137,7 @@ public sealed class OrderProductMergeParticipantTests : ProductMergeParticipantT
 			((JsonElement)history.Changes["productId"].New!).GetInt32().Should().Be(TargetId);
 			history.Reasons.Should()
 				.BeEquivalentTo([
-					new EntityHistoryReason("order.product.merged")
-						.With("OldProduct", OrderHistorySources.Product, SourceId)
-						.With("NewProduct", OrderHistorySources.Product, TargetId)
+					OrderHistoryReasons.ProductMerged(SourceId, TargetId)
 				]);
 		}
 	}

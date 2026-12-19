@@ -218,7 +218,7 @@ public class OrderTests
 
 		order.FulfillmentStatus.Should().Be(OrderFulfillmentStatus.Full);
 		order.Status.Should().Be(OrderStatus.Completed);
-		order.FlushHistoryReasons().Should().BeEquivalentTo([new EntityHistoryReason("order.completed.auto")]);
+		order.FlushHistoryReasons().Should().BeEquivalentTo([OrderHistoryReasons.CompletedAutomatically()]);
 	}
 
 	[Fact]
@@ -231,10 +231,7 @@ public class OrderTests
 		fulfillment.FlushHistoryReasons()
 			.Should()
 			.BeEquivalentTo([
-				new EntityHistoryReason("order.issued")
-					.With("SaleContent", OrderHistorySources.SaleContent, 10)
-					.With("Product", OrderHistorySources.Product, 1)
-					.With("Quantity", 1)
+				OrderHistoryReasons.Issued(10, 1, 1)
 			]);
 	}
 
@@ -338,14 +335,11 @@ public class OrderTests
 		item.Fulfillments.Should().BeEmpty();
 		order.Status.Should().Be(OrderStatus.Confirmed);
 		order.FulfillmentStatus.Should().Be(OrderFulfillmentStatus.None);
-		order.FlushHistoryReasons().Should().BeEquivalentTo([new EntityHistoryReason("order.reopened.auto")]);
+		order.FlushHistoryReasons().Should().BeEquivalentTo([OrderHistoryReasons.ReopenedAutomatically()]);
 		fulfillment.FlushHistoryReasons()
 			.Should()
 			.BeEquivalentTo([
-				new EntityHistoryReason("order.returned")
-					.With("SaleContent", OrderHistorySources.SaleContent, 10)
-					.With("Product", OrderHistorySources.Product, 1)
-					.With("Quantity", 1)
+				OrderHistoryReasons.Returned(10, 1, 1)
 			]);
 	}
 

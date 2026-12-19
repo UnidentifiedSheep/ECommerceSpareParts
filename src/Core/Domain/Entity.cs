@@ -75,12 +75,6 @@ public abstract class Entity<TModel, TKey> : IEntity<TKey>, IHasHistoryReasons
 		_historyReasons.Add(reason);
 	}
 
-	protected void AddHistoryReason(HistoryReason reason)
-	{
-		ArgumentNullException.ThrowIfNull(reason);
-		_historyReasons.Add(reason.Create());
-	}
-
 	protected void AddEntityCreateDomainEvent()
 		=> AddDomainEvent(new EntityCreatedDomainEvent<TModel>((TModel)this));
 
