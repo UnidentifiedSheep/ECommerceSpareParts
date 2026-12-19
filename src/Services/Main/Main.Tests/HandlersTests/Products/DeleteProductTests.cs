@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using System.Text.Json;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Contracts.ProductEnrichment;
 using Contracts.Products;
 using Domain.CommonEntities.Job;

@@ -1,6 +1,6 @@
-﻿using Application.Common.Interfaces.Cqrs;
+﻿using Application.Common.Attributes;
+using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Repositories;
-using Attributes;
 using Main.Entities.Cart.Exceptions;
 using MediatR;
 

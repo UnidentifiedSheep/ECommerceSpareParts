@@ -1,7 +1,7 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Repositories;
-using Attributes;
 using Main.Entities.Product.DomainEvents.Product;
 using Main.Entities.Product.Enums.Products;
 using Main.Entities.Product.Exceptions;

@@ -1,6 +1,6 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Repositories;
-using Attributes;
 using Enums;
 using Main.Entities.Logistics.Schedule;
 using Main.Modules.Logistics.Application.Extensions;

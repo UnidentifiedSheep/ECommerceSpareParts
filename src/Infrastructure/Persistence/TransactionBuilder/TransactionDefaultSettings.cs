@@ -1,5 +1,5 @@
 using System.Data;
-using Attributes;
+using Application.Common.Attributes;
 using Enums;
 
 namespace Persistence.TransactionBuilder;

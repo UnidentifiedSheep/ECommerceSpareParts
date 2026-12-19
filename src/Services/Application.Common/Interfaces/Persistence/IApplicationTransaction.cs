@@ -1,5 +1,5 @@
+using Application.Common.Attributes;
 using Application.Common.Models.Persistence;
-using Attributes;
 
 namespace Application.Common.Interfaces.Persistence;
 

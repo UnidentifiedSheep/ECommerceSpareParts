@@ -1,6 +1,6 @@
 using System.Data;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;

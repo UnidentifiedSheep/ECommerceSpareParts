@@ -1,6 +1,6 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Settings;
-using Attributes;
 using Main.Entities.Currency.Settings;
 using Main.Modules.Currency.Application.Interfaces;
 using MediatR;

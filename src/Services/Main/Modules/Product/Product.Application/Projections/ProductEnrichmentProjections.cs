@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Projections;
-using Attributes;
 using Contracts.Models.CatalogueCandidate;
 using LinqKit;
 using Main.Entities.Product.Product.Enrichment;

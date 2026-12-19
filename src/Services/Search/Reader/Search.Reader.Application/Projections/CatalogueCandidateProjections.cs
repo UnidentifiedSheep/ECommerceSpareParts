@@ -1,8 +1,8 @@
 using System.Linq.Expressions;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Projections;
-using Attributes;
-using Search.Reader.Application.Dtos.CatalogueCandidates;
 using Search.Entities;
+using Search.Reader.Application.Dtos.CatalogueCandidates;
 
 namespace Search.Reader.Application.Projections;
 

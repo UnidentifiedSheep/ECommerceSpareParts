@@ -1,10 +1,10 @@
 using System.Data;
 using Enums;
 
-namespace Attributes;
+namespace Application.Common.Attributes;
 
 [AttributeUsage(AttributeTargets.Class)]
-public partial class TransactionalAttribute : Attribute
+public class TransactionalAttribute : Attribute
 {
 	public const TransactionErrorKind DefaultRetryErrors =
 		TransactionErrorKind.ConcurrencyConflict | TransactionErrorKind.Deadlock |
@@ -48,4 +48,11 @@ public partial class TransactionalAttribute : Attribute
 			IsolationLevel.Serializable,
 			delay,
 			retryCount);
+
+	public static TransactionalAttribute RetryOnConflict(int delay, int retryCount)
+		=> new(
+			IsolationLevel.ReadCommitted,
+			delay,
+			retryCount,
+			TransactionErrorKind.UniqueConstraintViolation);
 }

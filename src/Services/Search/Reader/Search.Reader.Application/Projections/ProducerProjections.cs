@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Projections;
-using Attributes;
 using Search.Entities;
 using Search.Reader.Application.Dtos.Producers;
 

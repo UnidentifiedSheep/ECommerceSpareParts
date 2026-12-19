@@ -1,5 +1,5 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
-using Attributes;
 using Enums;
 using Integrations.Supplier.Models;
 using Main.Modules.Product.Abstractions;

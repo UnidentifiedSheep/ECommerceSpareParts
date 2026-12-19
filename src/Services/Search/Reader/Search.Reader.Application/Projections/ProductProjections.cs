@@ -1,9 +1,9 @@
 using System.Linq.Expressions;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Projections;
-using Attributes;
 using LinqKit;
-using Search.Reader.Application.Dtos.Products;
 using Search.Entities;
+using Search.Reader.Application.Dtos.Products;
 
 namespace Search.Reader.Application.Projections;
 

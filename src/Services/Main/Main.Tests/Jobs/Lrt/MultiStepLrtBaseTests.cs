@@ -1,11 +1,11 @@
 using Application.Common;
+using Application.Common.Attributes;
 using Application.Common.Interfaces;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Lrt;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.LRT;
-using Attributes;
 using Domain.CommonEntities.Job;
 using Domain.CommonEnums;
 using FluentAssertions;

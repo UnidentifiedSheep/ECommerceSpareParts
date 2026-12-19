@@ -1,7 +1,7 @@
 using System.Reflection;
+using Application.Common.Attributes;
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using MediatR;
 
 namespace Application.Common.Behaviors;

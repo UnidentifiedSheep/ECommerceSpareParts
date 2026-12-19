@@ -1,5 +1,5 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
-using Attributes;
 using Main.Entities.Product.Enums.Products;
 using Main.Entities.Product.Exceptions;
 using Main.Modules.Product.Application.Commands.Products.MakeLinkageBetweenArticles;

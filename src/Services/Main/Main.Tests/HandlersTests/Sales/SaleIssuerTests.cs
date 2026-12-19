@@ -1,5 +1,5 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using FluentAssertions;
 using Main.Entities.Sale.Sale;
 using Main.Modules.Sale.Abstractions.Interfaces;

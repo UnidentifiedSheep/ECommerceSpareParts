@@ -1,7 +1,7 @@
+using Application.Common.Attributes;
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using CsvHelper.Configuration.Attributes;
 using Enums;
 using Locan.Core.Interfaces;

@@ -1,7 +1,7 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.LRT;
-using Attributes;
 using Microsoft.Extensions.Logging;
 
 namespace Main.Modules.Product.Application.Lrts.Base.Synchronization;

@@ -1,4 +1,4 @@
-﻿namespace Attributes;
+﻿namespace Application.Common.Attributes;
 
 /// <summary>
 ///     Saves changes automatically after the command handler completes successfully.

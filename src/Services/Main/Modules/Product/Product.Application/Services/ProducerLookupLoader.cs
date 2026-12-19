@@ -1,7 +1,7 @@
 using System.Data;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
-using Attributes;
 using Main.Entities.Product.Producer;
 using Main.Modules.Product.Application.Interfaces.Services;
 using Main.Modules.Product.Application.Models.Producer;

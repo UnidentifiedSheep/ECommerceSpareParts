@@ -1,7 +1,7 @@
+using Application.Common.Attributes;
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
-using Attributes;
 using Domain.CommonEntities.Job;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;

@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Projections;
-using Attributes;
 using LinqKit;
 using Pricing.Application.Dtos.PriceApplier;
 using Pricing.Entities.Pricing;

@@ -1,8 +1,8 @@
 using System.Globalization;
 using Application.Common;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.LRT;
-using Attributes;
 using Locan.Core.Interfaces;
 using Main.Modules.Storage.Abstractions.Interfaces;
 using Microsoft.Extensions.Logging;

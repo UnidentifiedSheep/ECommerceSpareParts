@@ -1,5 +1,5 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Enums.Time;
 using FluentAssertions;
 using Main.Entities.Analytics;

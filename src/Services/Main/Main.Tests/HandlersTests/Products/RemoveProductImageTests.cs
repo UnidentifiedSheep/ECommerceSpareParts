@@ -1,7 +1,7 @@
 using System.Text.Json;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Domain.CommonEntities.Job;
 using Domain.CommonEnums;
 using FluentAssertions;

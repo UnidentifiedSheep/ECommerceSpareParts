@@ -1,11 +1,11 @@
 using System.Data;
 using System.Diagnostics.CodeAnalysis;
 using Application.Common;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Lrt;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Services;
-using Attributes;
 using Contracts.Models.Supplier;
 using Enums;
 using Main.Entities.Product.Product.Enrichment;

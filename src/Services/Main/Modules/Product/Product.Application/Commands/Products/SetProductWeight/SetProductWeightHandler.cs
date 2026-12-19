@@ -1,7 +1,7 @@
-﻿using Application.Common.Interfaces.Cqrs;
+﻿using Application.Common.Attributes;
+using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
-using Attributes;
 using Enums.Units;
 using Main.Entities.Product.Product;
 using MediatR;

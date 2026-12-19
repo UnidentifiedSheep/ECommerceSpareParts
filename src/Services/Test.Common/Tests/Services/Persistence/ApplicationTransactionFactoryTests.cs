@@ -1,10 +1,10 @@
+using Application.Common.Attributes;
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Services.Events;
 using Application.Common.Services.Persistence;
-using Attributes;
 using Domain.Interfaces.Events;
 using FluentAssertions;
 using MassTransit;

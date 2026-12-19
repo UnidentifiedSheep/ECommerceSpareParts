@@ -1,7 +1,7 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Main.Entities.Auth;
 using Main.Entities.Exceptions;
 using Main.Entities.User;

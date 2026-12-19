@@ -1,7 +1,7 @@
 using System.Data;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Enums;
 using Main.Entities.Purchase.Purchase;
 using Main.Modules.Balance.Abstractions;

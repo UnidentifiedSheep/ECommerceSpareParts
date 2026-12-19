@@ -1,5 +1,5 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Abstractions;
 using Main.Modules.Product.Abstractions.Dtos.Product;
