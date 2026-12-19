@@ -3,7 +3,7 @@ using Main.Modules.History.Abstractions.Interfaces;
 
 namespace Main.Modules.History.Persistence.Builders;
 
-internal sealed class EntityHistoryRegistry(IEnumerable<IEntityHistoryConfiguration> configurations)
+internal sealed class EntityHistoryRegistry(IEnumerable<IEntityHistoryConfiguration> configurations) : IEntityHistoryRegistry
 {
 	private readonly Lazy<IReadOnlyList<EntityHistoryOptions>> _options = new(() =>
 	{
@@ -18,6 +18,8 @@ internal sealed class EntityHistoryRegistry(IEnumerable<IEntityHistoryConfigurat
 	private IReadOnlyDictionary<Type, EntityHistoryOptions> ByType => field ??= _options.Value.ToDictionary(option => option.EntityType);
 
 	private IReadOnlyDictionary<string, EntityHistoryOptions> ByName => field ??= _options.Value.ToDictionary(option => option.EntityName);
+
+	public IReadOnlyCollection<Type> HistoryModels => field ??= _options.Value.Select(option => option.HistoryType).ToArray();
 
 	public bool TryGet(Type entityType, [NotNullWhen(true)] out EntityHistoryOptions? options)
 		=> ByType.TryGetValue(entityType, out options);

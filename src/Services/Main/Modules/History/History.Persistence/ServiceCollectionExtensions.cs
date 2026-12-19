@@ -20,6 +20,7 @@ public static class ServiceCollectionExtensions
 		services.AddDbContextModule<HistoryDbContextModule>();
 		services.TryAddSingleton(TimeProvider.System);
 		services.AddSingleton<EntityHistoryRegistry>();
+		services.AddSingleton<IEntityHistoryRegistry>(provider => provider.GetRequiredService<EntityHistoryRegistry>());
 		services.AddScoped<HistoryScope>();
 		services.AddScoped<IChangeSetRepository, ChangeSetRepository>();
 		services.AddScoped<IEntityHistoryWriter, EntityHistoryWriter>();

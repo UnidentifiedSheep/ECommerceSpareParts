@@ -1,11 +1,15 @@
+using GraphQL.Common.Types;
 using HotChocolate;
 using Main.Api.GraphQl.DataLoaders;
+using Main.Api.GraphQl.History;
 using Main.Api.GraphQl.Types.Organization;
 using Main.Api.GraphQl.Types.User;
 using Main.Entities.Currency;
 using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Exceptions;
 using Main.Modules.Order.Application.Orders.Dtos;
+using Main.Modules.Order.Application.Queries.Orders.GetOrderHistory;
+using MediatR;
 
 namespace Main.Api.GraphQl.Types.Order;
 
@@ -107,6 +111,16 @@ public sealed record GqlOrder
 		CancellationToken cancellationToken)
 		=> (await loader.LoadAsync(Id, cancellationToken) ?? [])
 			.Select(item => new GqlOrderItem(item))
+			.ToArray();
+
+	[GraphQLName("history")]
+	public async Task<IReadOnlyList<GqlHistoryChangeSet>> GetHistoryAsync(
+		GqlPagination pagination,
+		ISender sender,
+		CancellationToken cancellationToken)
+		=> (await sender.Send(new GetOrderHistoryQuery(Id, pagination), cancellationToken))
+			.ChangeSets
+			.Select(changeSet => new GqlHistoryChangeSet(changeSet))
 			.ToArray();
 
 	private async Task<OrderDto> GetOrderAsync(
