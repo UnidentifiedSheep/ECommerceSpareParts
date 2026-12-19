@@ -11,8 +11,6 @@ namespace Persistence.TransactionBuilder;
 public class TransactionConfig(DbContext context, ITransactionExceptionClassifier exceptionClassifier)
 	: ICustomTransaction
 {
-	private static readonly Dictionary<string, TransactionDefaultSettings> DefaultSettings = new();
-
 	private TransactionErrorKind _retryOn = TransactionalAttribute.DefaultRetryErrors;
 
 	public int RetriesCount { get; private set; }
@@ -40,16 +38,6 @@ public class TransactionConfig(DbContext context, ITransactionExceptionClassifie
 		if (isolationLevel == IsolationLevel.Unspecified)
 			throw new ArgumentException("Уровень изоляции не должен быть 'Unspecified'");
 		IsolationLevel = isolationLevel;
-		return this;
-	}
-
-	public ICustomTransaction WithDefaultSettings(string variant)
-	{
-		var defaultSettings = DefaultSettings[variant];
-		WithRetryDelay(defaultSettings.RetryDelay)
-			.WithIsolationLevel(defaultSettings.IsolationLevel)
-			.WithRetries(defaultSettings.RetriesCount)
-			.WithRetryOn(defaultSettings.RetryOn);
 		return this;
 	}
 
@@ -121,7 +109,4 @@ public class TransactionConfig(DbContext context, ITransactionExceptionClassifie
 
 	private bool IsRetryable(Exception exception)
 		=> (_retryOn & exceptionClassifier.Classify(exception).Kind) != TransactionErrorKind.None;
-
-	public static void AddDefaultSettings(string variant, TransactionDefaultSettings defaultSettings)
-		=> DefaultSettings.Add(variant, defaultSettings);
 }

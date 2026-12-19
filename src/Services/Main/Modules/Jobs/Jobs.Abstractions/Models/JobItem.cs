@@ -16,9 +16,3 @@ public sealed record JobItem(
 	string InputState,
 	int MaxAttempts,
 	string? NaturalKey = null) : IJobItem;
-
-public sealed record UniqJobItem(
-	string SystemName,
-	string InputState,
-	int MaxAttempts,
-	string NaturalKey) : IJobItem;

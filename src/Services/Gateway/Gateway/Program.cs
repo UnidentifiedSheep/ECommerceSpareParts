@@ -12,7 +12,6 @@ using Gateway.EventStreamBrokers;
 using Gateway.Extensions;
 using Gateway.Interceptors;
 using HotChocolate.Fusion.Subscriptions;
-using Internal.Integration.Di;
 using Locan.AspNetCore;
 using MassTransit;
 using OpenTelemetry.Metrics;
@@ -97,7 +96,6 @@ builder
 	.AddApplicationLayer(builder.Configuration)
 	.AddEComAuth(builder.Configuration)
 	.AddMinimalSecurityLayer()
-	.AddIntegrationClients()
 	.AddHttpContextAccessor()
 	.AddReverseProxy()
 	.LoadFromConfig(reverseProxySection)

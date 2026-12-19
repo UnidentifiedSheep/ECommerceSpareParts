@@ -3,27 +3,6 @@ using Exceptions.Base.Localized;
 
 namespace Main.Entities.Balance.Exceptions;
 
-public class BadTransactionStatusException(string status) : LocalizedBadRequestException(
-	new TransactionInvalidStatusForDeletionMessage().WithStatus(status),
-	new
-	{
-		Status = status
-	});
-
-public class EditingDeletedTransactionException(Guid transactionId) : LocalizedBadRequestException(
-	DeletedTransactionCannotBeEditedMessage.Instance,
-	new
-	{
-		TransactionId = transactionId
-	});
-
-public class TransactionAlreadyDeletedException(Guid transactionId) : LocalizedBadRequestException(
-	TransactionAlreadyDeletedMessage.Instance,
-	new
-	{
-		TransactionId = transactionId
-	});
-
 public class TransactionNotFoundException(Guid transactionId) : LocalizedNotFoundException(
 	TransactionNotFoundMessage.Instance,
 	new

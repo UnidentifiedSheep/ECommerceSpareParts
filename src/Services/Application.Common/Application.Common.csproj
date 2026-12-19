@@ -34,7 +34,6 @@
         <ProjectReference Include="..\..\Core\Enums\Enums.csproj"/>
         <ProjectReference Include="..\..\Core\Exceptions\Exceptions.csproj"/>
         <ProjectReference Include="..\..\Core\Extensions\Extensions.csproj"/>
-        <ProjectReference Include="..\..\Infrastructure\Integrations\Internal\Internal.Integration.Core\Internal.Integration.Core.csproj"/>
         <ProjectReference Include="..\..\Infrastructure\Integrations\Suppliers\Integrations.Supplier\Integrations.Supplier.csproj"/>
         <ProjectReference Include="..\..\Infrastructure\NamedObjects\NamedObject.Core\NamedObject.Core.csproj"/>
         <ProjectReference Include="..\..\Infrastructure\NamedObjects\NamedObject\NamedObject.csproj"/>

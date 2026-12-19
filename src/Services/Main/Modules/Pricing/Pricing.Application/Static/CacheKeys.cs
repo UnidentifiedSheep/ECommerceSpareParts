@@ -12,8 +12,6 @@ public static class CacheKeys
 		public static string BaseCurrencyId => "currency:base";
 
 		public static string CurrencyRate(int currencyId) => $"currency:{currencyId}:rate";
-
-		public static string CurrencyIdByCode(string code) => $"currency:code:{code}";
 	}
 
 	public static class Offer

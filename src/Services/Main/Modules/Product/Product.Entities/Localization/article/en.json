@@ -2,15 +2,12 @@
   "culture": "en",
   "messages": {
     "article.characteristics.not.found": "Article characteristics not found.",
-    "article.pair.not.found": "Article pair not found.",
     "article.content.not.found": "Article content not found.",
     "article.not.found": "Article not found.",
-    "article.id.greater.than.zero": "Article id must be greater than 0.",
     "articles.not.found": "Articles not found.",
     "article.weight.not.found": "Article weight not found.",
     "article.sizes.not.found": "Article sizes not found.",
     "article.characteristic.value.must.not.be.empty": "Article characteristic value must not be empty.",
-    "article.characteristic.value.min.length": "Article characteristic value must be at least 3 characters long.",
     "article.characteristic.value.max.length": "Article characteristic value must not exceed 128 characters.",
     "article.characteristic.name.max.length": "Article characteristic name must not exceed 128 characters.",
     "article.content.self.reference.not.allowed": "Article cannot reference itself as content.",
@@ -18,7 +15,6 @@
     "article.image.invalid.extension": "File must be a valid image.",
     "article.image.invalid.storage.key": "Specify a valid image file name or relative path. The length including the product folder prefix must not exceed 255 characters.",
     "article.images.must.not.be.empty": "Image list must not be empty.",
-    "article.pair.self.reference.not.allowed": "Article cannot be paired with itself.",
     "article.create.articles.must.have.at.least.one": "At least one article must be provided.",
     "article.create.articles.max.100.at.once": "Maximum 100 articles can be created at once.",
     "article.create.articles.duplicate": "A product with the same SKU and producer already exists.",
@@ -48,9 +44,7 @@
     "article.import.producer.not.found": "Producer or producer alias '{Producer|string}' was not found.",
     "article.cross.import.product.not.found": "Product with SKU '{ArticleNumber|string}' and producer '{Producer|string}' was not found.",
     "article.deletion.stock": "Cannot delete product: stock is not zero.",
-    "article.deletion.storage.content": "Cannot delete product: storage records exist.",
     "article.deletion.sale": "Cannot delete product: sales reference the product.",
-    "article.deletion.purchase": "Cannot delete product: purchases reference the product.",
     "article.deletion.composition": "Cannot delete product: another product contains it.",
     "article.pair.self.reference": "A product cannot be its own pair."
   }

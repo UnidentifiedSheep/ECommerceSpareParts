@@ -6,7 +6,6 @@
     "chart.data.point.reference.invalid": "Grafik veri noktası alanı {Field|string}, {EntityName|string} olarak çözümlenemez.",
     "lrt.markup.calculation.name": "Kâr marjı hesaplama",
     "lrt.markup.calculation.description": "Önerilen kâr marjı aralıklarını hesaplar.",
-    "markup.calculation.input.invalid": "Geçersiz kâr marjı hesaplama verileri sağlandı.",
     "markup.calculation.range.start.must.be.before.or.equal.end": "Kâr marjı hesaplama zaman aralığının başlangıcı, bitişinden önce veya bitişine eşit olmalıdır.",
     "markup.range.analyzer.description": "Benzer alış maliyetine ve dengeli kâr marjı davranışına sahip ürünleri gruplayarak tamamlanan satışlardan önerilen kâr marjı aralıkları oluşturur.",
     "markup.range.analyzer.name": "Kâr marjı aralığı analizörü",

@@ -2,15 +2,12 @@
   "culture": "ru",
   "messages": {
     "article.characteristics.not.found": "Характеристики артикула не найдены.",
-    "article.pair.not.found": "Пара артикулов не найдена.",
     "article.content.not.found": "Содержимое артикула не найдено.",
     "article.not.found": "Артикул не найден.",
-    "article.id.greater.than.zero": "Идентификатор артикула должен быть больше 0.",
     "articles.not.found": "Артикулы не найдены.",
     "article.weight.not.found": "Вес артикула не найден.",
     "article.sizes.not.found": "Размеры артикула не найдены.",
     "article.characteristic.value.must.not.be.empty": "Значение характеристики не может быть пустым.",
-    "article.characteristic.value.min.length": "Значение характеристики должно содержать минимум 3 символа.",
     "article.characteristic.value.max.length": "Значение характеристики не должно превышать 128 символов.",
     "article.characteristic.name.max.length": "Название характеристики не должно превышать 128 символов.",
     "article.content.self.reference.not.allowed": "Артикул не может ссылаться сам на себя.",
@@ -18,7 +15,6 @@
     "article.image.invalid.extension": "Файл должен быть изображением.",
     "article.image.invalid.storage.key": "Укажите корректное имя файла или относительный путь к изображению. Длина вместе с префиксом папки товара — не более 255 символов.",
     "article.images.must.not.be.empty": "Список изображений не может быть пустым.",
-    "article.pair.self.reference.not.allowed": "Артикул не может быть парой самому себе.",
     "article.create.articles.must.have.at.least.one": "Список артикулов не может быть пустым.",
     "article.create.articles.max.100.at.once": "Нельзя добавить более 100 артикулов за раз.",
     "article.create.articles.duplicate": "Товар с таким артикулом и производителем уже существует.",
@@ -48,9 +44,7 @@
     "article.import.producer.not.found": "Производитель или алиас производителя '{Producer}' не найден.",
     "article.cross.import.product.not.found": "Товар с артикулом '{ArticleNumber}' и производителем '{Producer}' не найден.",
     "article.deletion.stock": "Нельзя удалить товар: остаток не равен нулю.",
-    "article.deletion.storage.content": "Нельзя удалить товар: существуют складские записи.",
     "article.deletion.sale": "Нельзя удалить товар: товар используется в продажах.",
-    "article.deletion.purchase": "Нельзя удалить товар: товар используется в закупках.",
     "article.deletion.composition": "Нельзя удалить товар: товар входит в состав другого товара.",
     "article.pair.self.reference": "Товар не может быть парой самому себе."
   }

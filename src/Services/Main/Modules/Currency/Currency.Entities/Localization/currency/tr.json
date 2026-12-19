@@ -7,7 +7,6 @@
     "currency.name.already.take": "Adı '{Name}' olan para birimi zaten mevcut.",
     "currency.short.name.already.take": "Kısa adı '{ShortName}' olan para birimi zaten mevcut.",
     "currency.sign.already.take": "Simgesi '{Sign}' olan para birimi zaten mevcut.",
-    "currency.must.exist": "Belirtilen para birimi mevcut olmalıdır.",
     "currency.code.not.empty": "Para birimi kodu boş olmamalıdır.",
     "currency.code.max.length": "Para birimi kodu en fazla 26 karakter uzunluğunda olmalıdır.",
     "currency.code.min.length": "Para birimi kodu en az 2 karakter uzunluğunda olmalıdır.",

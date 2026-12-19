@@ -11,8 +11,6 @@ public interface ICustomTransaction
 
 	ICustomTransaction WithIsolationLevel(IsolationLevel isolationLevel);
 
-	ICustomTransaction WithDefaultSettings(string variant);
-
 	ICustomTransaction WithRetryOn(TransactionErrorKind errors);
 
 	Task<T> ExecuteWithTransaction<T>(Func<Task<T>> action, CancellationToken cancellationToken = default);

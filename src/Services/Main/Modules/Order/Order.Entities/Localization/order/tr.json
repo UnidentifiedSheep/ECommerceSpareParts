@@ -11,8 +11,6 @@
     "order.item.not.found": "Kalem bu siparişe ait değil.",
     "order.change.not.allowed": "Bu işlem mevcut sipariş durumunda kullanılamaz.",
     "order.row.version.required": "Güncelleme için sipariş sürümü gereklidir.",
-    "order.write.access.denied": "Bu siparişi değiştirme izniniz yok.",
-    "order.price.edit.access.denied": "Sipariş fiyatlarını değiştirme yetkiniz yok.",
     "order.item.price.required": "Onaylamadan önce tüm sipariş kalemleri için fiyat belirleyin.",
     "order.item.issued": "Kalem zaten teslim edildi, değiştirilemez veya silinemez.",
     "order.item.count.below.issued": "Kalem miktarı teslim edilen miktardan az olamaz.",

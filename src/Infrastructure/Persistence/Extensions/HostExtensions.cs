@@ -9,19 +9,6 @@ namespace Persistence.Extensions;
 
 public static class HostExtensions
 {
-	public static async Task<IHost> EnsureDbExists<TContext>(this IHost host) where TContext : DbContext
-	{
-		await using var scope = host.Services.CreateAsyncScope();
-		var logger = scope.ServiceProvider.GetRequiredService<ILogger<TContext>>();
-		DbContext context = scope.ServiceProvider.GetRequiredService<TContext>();
-		await context.Database.EnsureCreatedAsync();
-		DatabaseEvents.DatabaseEnsuredCreated(
-			logger,
-			typeof(TContext).Name,
-			null);
-		return host;
-	}
-
 	public static async Task SeedAsync<TContext>(this IServiceScope scope) where TContext : DbContext
 	{
 		var logger = scope.ServiceProvider.GetRequiredService<ILogger<TContext>>();

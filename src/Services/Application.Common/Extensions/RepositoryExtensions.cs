@@ -82,19 +82,6 @@ public static class RepositoryExtensions
 			criteriaBuilder?.Track().ForUpdate() ?? Criteria<TEntity>.New().Track().ForUpdate(),
 			ct);
 
-	public static async Task<TEntity> EnsureExistAsync<TEntity, TKey>(
-		this IRepository<TEntity, TKey> repository,
-		TKey key,
-		Func<TKey, Exception> errorFactory,
-		CriteriaBuilder<TEntity>? criteriaBuilder = null,
-		CancellationToken ct = default)
-		where TEntity : Entity<TEntity, TKey>, ILinqEntity<TEntity, TKey> where TKey : notnull
-		=> await repository.EnsureExistCoreAsync(
-			key,
-			errorFactory,
-			criteriaBuilder ?? Criteria<TEntity>.New(),
-			ct);
-
 	private static async Task<TEntity> EnsureExistCoreAsync<TEntity, TKey>(
 		this IRepository<TEntity, TKey> repository,
 		TKey key,
