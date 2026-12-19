@@ -1,16 +1,22 @@
-using System.Text.Json;
+using Application.Common.Models;
 using Domain.CommonEnums;
+using Enums;
 using FluentAssertions;
+using Main.Entities.Auth;
 using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Order;
 using Main.Modules.Order.Application.Commands.Orders.ChangeOrderStatus;
 using Main.Modules.Order.Application.Commands.Orders.UpsertOrder;
 using Main.Modules.Order.Application.Orders.Dtos;
+using Main.Modules.Order.Application.Queries.Orders;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.History;
 using Security.Core.Interfaces;
+using System.Text.Json;
+using Tests.Stubs;
 using Tests.TestContainers.Combined;
+using Tests.TestContexts.Currency;
 using Tests.TestContexts.Order;
 
 namespace Tests.HandlersTests.Orders;
@@ -123,9 +129,11 @@ public class OrderHistoryTests : IntegrationTest
 			}),
 			CancellationToken);
 
-		var history = (await LoadAsync()).Single();
-		history.EntityType.Should().Be(nameof(OrderItem));
+		var histories = await LoadAsync();
+		var history = histories.Single(x => x.EntityType == nameof(OrderItem));
 		history.Operation.Should().Be(EntityHistoryOperation.Delete);
+		histories.Single(x => x.EntityType == nameof(Order)).Reasons.Should().ContainSingle()
+			.Which.Code.Should().Be("order.item.removed");
 		history.EntityKey.Should().Be($"[{removedId}]");
 		Old(history, "productId").GetInt32().Should().Be(removedProductId);
 		Old(history, "count").GetInt32().Should().Be(removedCount);
@@ -154,6 +162,43 @@ public class OrderHistoryTests : IntegrationTest
 		New(history, "status").GetString().Should().Be(nameof(OrderStatus.Confirmed));
 		New(history, "confirmedByUserId").GetGuid().Should().Be(ActorId);
 		history.ActorId.Should().Be(ActorId);
+	}
+
+	[Fact]
+	public async Task Activity_ResolvesReferencesOfDifferentTypes()
+	{
+		var order = Orders.ManualOrder;
+		var item = order.Items[0];
+		var currencies = GetContext<CurrencyTestContext>().Currencies;
+		var newCurrency = currencies.First(currency => currency.Id != order.CurrencyId);
+		var oldCurrency = currencies.Single(currency => currency.Id == order.CurrencyId);
+		((UserContextMock)Scope.ServiceProvider.GetRequiredService<IUserContext>())
+			.SetPermissions([Permission.ToNormalizedPermission(PermissionCodes.ORDERS_GET)]);
+
+		await Mediator.Send(
+			new UpsertOrderCommand(new UpsertOrderDto
+			{
+				Id = order.Id, RowVersion = order.RowVersion, OrganizationId = order.OrganizationId,
+				UserId = order.UserId, CurrencyId = newCurrency.Id,
+				Items =
+				[
+					new UpsertOrderItemDto
+					{
+						Id = item.Id, ProductId = item.ProductId, Count = item.Count, UnitPrice = item.UnitPrice
+					}
+				]
+			}),
+			CancellationToken);
+
+		var activities = (await Mediator.Send(
+				new GetOrderActivityQuery(order.Id, new Pagination(0, 10)),
+				CancellationToken))
+			.Activities;
+
+		activities[0].Reason.Code.Should().Be("order.currency.changed");
+		activities[0].Text.Should().Contain(oldCurrency.Code).And.Contain(newCurrency.Code);
+		activities.Should().Contain(activity => activity.Reason.Code == "order.item.added");
+		activities.Should().OnlyContain(activity => !activity.Text.Contains('#') && !activity.Text.Contains('{'));
 	}
 
 	private Task ClearHistoryAsync()

@@ -19,7 +19,7 @@ public static class EntityHistoryExtensions
 		services.TryAddScoped<IEntityHistoryScope, EntityHistoryScope>();
 		services.TryAddSingleton<IEntityHistoryRegistry, EntityHistoryRegistry>();
 		services.TryAddScoped<Func<TContext>>(provider => provider.GetRequiredService<TContext>);
-		services.TryAddScoped<IEntityHistoryStore, EntityHistoryStore<TContext>>();
+		services.TryAddScoped<IEntityHistoryReader, EntityHistoryReader<TContext>>();
 		services.TryAddScoped<EntityHistorySaveChangesInterceptor>();
 		services.TryAddScoped<IEntityHistoryWriter, EntityHistoryWriter<TContext>>();
 		return services;

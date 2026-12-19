@@ -1,3 +1,4 @@
+using Application.Common.Models;
 using DomainOrder = Main.Entities.Order.Order.Order;
 using Enums;
 using Exceptions;
@@ -6,7 +7,9 @@ using FluentValidation.TestHelper;
 using Main.Entities;
 using Main.Entities.Auth;
 using Main.Entities.Order.Enums.Orders;
+using Main.Entities.Order.Exceptions;
 using Main.Entities.Order.Order;
+using Main.Entities.Product.Product;
 using Main.Entities.Product.Stock;
 using Main.Entities.Sale.Sale;
 using Main.Entities.Storage.Enums;
@@ -245,6 +248,40 @@ public class IssueOrderTests : IntegrationTest
 			CancellationToken);
 
 		fulfillments.Fulfillments.Should().BeEmpty();
+	}
+
+	[Fact]
+	public async Task Activity_RendersEventsNewestFirstWithResolvedNames()
+	{
+		var order = Orders.ConfirmedOrder;
+		var item = order.Items[0];
+		await SeedStockAsync(item.ProductId, 10);
+		await IssueAsync(order, item, 1);
+		GrantReadPermission(PermissionCodes.ORDERS_GET);
+		var productName = (await Context.Set<Product>().AsNoTracking()
+			.SingleAsync(product => product.Id == item.ProductId, CancellationToken)).Name.Value;
+
+		var result = await Mediator.Send(
+			new GetOrderActivityQuery(order.Id, new Pagination(0, 10)),
+			CancellationToken);
+
+		var issued = result.Activities[0];
+		issued.Reason.Code.Should().Be("order.issued");
+		issued.Text.Should().Contain(productName).And.Contain("1").And.NotContain("{");
+		result.Activities.Select(activity => activity.Reason.Code)
+			.Should()
+			.Contain(["order.created", "order.item.added", "order.confirmed"]);
+		result.Activities.Should().OnlyContain(activity => !activity.Text.Contains('{'));
+	}
+
+	[Fact]
+	public async Task Activity_ForUnreadableOrder_IsNotFound()
+	{
+		GrantReadPermission(PermissionCodes.ORDERS_GET_OWN);
+
+		await Assert.ThrowsAsync<OrderNotFoundException>(() => Mediator.Send(
+			new GetOrderActivityQuery(Orders.ConfirmedOrder.Id, new Pagination(0, 10)),
+			CancellationToken));
 	}
 
 	private void GrantReadPermission(PermissionCodes permission)

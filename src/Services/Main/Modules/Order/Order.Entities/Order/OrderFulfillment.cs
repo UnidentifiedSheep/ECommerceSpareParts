@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Domain;
+using Domain.CommonEntities.History;
 using Domain.Interfaces;
 using Domain.Validation;
 using Main.Entities.Order.History;
@@ -22,7 +23,7 @@ public sealed class OrderFulfillment : Entity<OrderFulfillment, OrderFulfillment
 			0,
 			() => new InvalidOperationException("Issued quantity must be greater than 0."));
 
-		AddHistoryReason(OrderHistoryReasons.Issued.From(OrderHistorySources.SaleContent, SaleContentId));
+		AddHistoryReason(Reason(OrderHistoryReasons.Issued, orderItem.ProductId));
 	}
 
 	public int OrderItemId { get; private set; }
@@ -40,8 +41,13 @@ public sealed class OrderFulfillment : Entity<OrderFulfillment, OrderFulfillment
 	internal static OrderFulfillment Create(OrderItem orderItem, int saleContentId, int quantity)
 		=> new(orderItem, saleContentId, quantity);
 
-	internal void MarkReturned()
-		=> AddHistoryReason(OrderHistoryReasons.Returned.From(OrderHistorySources.SaleContent, SaleContentId));
+	internal void MarkReturned() => AddHistoryReason(Reason(OrderHistoryReasons.Returned, OrderItem.ProductId));
+
+	private EntityHistoryReason Reason(HistoryReason reason, int productId)
+		=> reason.Create()
+			.With("SaleContent", OrderHistorySources.SaleContent, SaleContentId)
+			.With("Product", OrderHistorySources.Product, productId)
+			.With("Quantity", Quantity);
 
 	public override OrderFulfillmentKey GetId() => new(OrderItemId, SaleContentId);
 }

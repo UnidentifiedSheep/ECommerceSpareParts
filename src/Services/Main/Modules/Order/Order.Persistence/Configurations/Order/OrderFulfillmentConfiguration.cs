@@ -1,4 +1,3 @@
-using Main.Entities;
 using Main.Entities.Order.Order;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -30,7 +29,5 @@ public sealed class OrderFulfillmentHistoryConfiguration : IEntityHistoryConfigu
 {
 	public void Configure(EntityHistoryTypeBuilder<OrderFulfillment> builder)
 		=> builder
-			.HasDisplayName(HistoryEntityOrderFulfillmentMessage.Instance)
-			.BelongsTo<Entities.Order.Order.Order>(x => x.OrderItem.OrderId)
-			.Property(x => x.Quantity, HistoryFieldOrderFulfillmentQuantityMessage.Instance);
+			.BelongsTo<Entities.Order.Order.Order>(x => x.OrderItem.OrderId);
 }

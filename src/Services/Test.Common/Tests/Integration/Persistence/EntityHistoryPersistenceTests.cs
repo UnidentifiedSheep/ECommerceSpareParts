@@ -14,58 +14,50 @@ namespace Tests.Tests.Integration.Persistence;
 public sealed class EntityHistoryPersistenceTests(CombinedContainerFixture fixture)
 	: CommonLayerIntegrationTest(fixture)
 {
-	private IEntityHistoryStore Store => Scope.ServiceProvider.GetRequiredService<IEntityHistoryStore>();
+	private static readonly HistorySource<int> Sale = new("Sale");
 
 	[Fact]
-	public async Task Store_InsertsChangesAndDistinctReasonsAsJsonb()
+	public async Task Writer_PersistsChangesAndReasonsAsJsonb()
 	{
-		var history = new EntityHistoryBuilder()
+		var entry = new EntityHistoryBuilder()
 			.WithChanges(new Dictionary<string, EntityPropertyChange> { ["count"] = new(15, 10) })
 			.WithReasons(
-				new EntityHistoryReason("sale", "Sale", "[10]"),
-				new EntityHistoryReason("sale", "Sale", "[10]"),
-				new EntityHistoryReason("sale", "Sale", "[11]"),
+				new EntityHistoryReason("sale").With("Sale", Sale, 10).With("Quantity", 2),
 				new EntityHistoryReason("inventory-correction"))
-			.Build();
+			.BuildEntry();
 
-		await Store.InsertAsync([history], CancellationToken);
+		await WriteAsync(entry);
 
 		var loaded = await Context.Set<EntityHistory>().SingleAsync(CancellationToken);
-		loaded.Should()
-			.BeEquivalentTo(
-				history,
-				options => options
-					.Excluding(item => item.Changes)
-					.Excluding(item => item.OccurredAt));
-		loaded.OccurredAt.Should().BeCloseTo(history.OccurredAt, TimeSpan.FromMicroseconds(1));
 		var count = loaded.Changes["count"];
 		((JsonElement)count.Old!).GetInt32().Should().Be(15);
 		((JsonElement)count.New!).GetInt32().Should().Be(10);
-		loaded.Reasons
-			.Should()
-			.Equal(
-				new EntityHistoryReason("sale", "Sale", "[10]"),
-				new EntityHistoryReason("sale", "Sale", "[11]"),
-				new EntityHistoryReason("inventory-correction"));
+		loaded.Reasons.Select(reason => reason.Code).Should().Equal("sale", "inventory-correction");
+		loaded.Reasons[0].References["Sale"].Should().Be(new EntityHistoryReference("Sale", "[10]"));
+		((JsonElement)loaded.Reasons[0].Values["Quantity"]!).GetInt32().Should().Be(2);
 
 		var columnTypes = await Context.Database
 			.SqlQuery<string>(
-				$"SELECT pg_typeof(changes)::text || ',' || pg_typeof(reasons)::text AS \"Value\" FROM audit.entity_history WHERE id = {history.Id}")
+				$"SELECT pg_typeof(changes)::text || ',' || pg_typeof(reasons)::text AS \"Value\" FROM audit.entity_history WHERE id = {loaded.Id}")
 			.SingleAsync(CancellationToken);
 		columnTypes.Should().Be("jsonb,jsonb");
 	}
 
 	[Fact]
-	public async Task Store_WithoutReason_PersistsEmptyArray()
+	public async Task Writer_WithoutReason_PersistsEmptyArray()
 	{
-		var history = new EntityHistoryBuilder().Build();
-
-		await Store.InsertAsync([history], CancellationToken);
+		await WriteAsync(new EntityHistoryBuilder().BuildEntry());
 
 		var reasons = await Context.Database
-			.SqlQuery<string>(
-				$"SELECT reasons::text AS \"Value\" FROM audit.entity_history WHERE id = {history.Id}")
+			.SqlQuery<string>($"SELECT reasons::text AS \"Value\" FROM audit.entity_history")
 			.SingleAsync(CancellationToken);
 		reasons.Should().Be("[]");
+	}
+
+	private async Task WriteAsync(EntityHistoryEntry entry)
+	{
+		await using var transaction = await Context.Database.BeginTransactionAsync(CancellationToken);
+		await Scope.ServiceProvider.GetRequiredService<IEntityHistoryWriter>().WriteAsync([entry], CancellationToken);
+		await transaction.CommitAsync(CancellationToken);
 	}
 }

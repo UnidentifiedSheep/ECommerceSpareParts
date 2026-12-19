@@ -4,38 +4,43 @@ namespace Domain.CommonEntities.History;
 
 public sealed record EntityHistoryReason
 {
-	public EntityHistoryReason(string code, string? sourceType = null, string? sourceKey = null)
+	private static readonly IReadOnlyDictionary<string, object?> NoValues = new Dictionary<string, object?>();
+
+	private static readonly IReadOnlyDictionary<string, EntityHistoryReference> NoReferences =
+		new Dictionary<string, EntityHistoryReference>();
+
+	public EntityHistoryReason(string code)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(code);
-		if (sourceType is not null || sourceKey is not null)
-		{
-			ArgumentException.ThrowIfNullOrWhiteSpace(sourceType);
-			ArgumentException.ThrowIfNullOrWhiteSpace(sourceKey);
-		}
-
 		Code = code;
-		SourceType = sourceType;
-		SourceKey = sourceKey;
 	}
 
 	public string Code { get; }
-	public string? SourceType { get; }
-	public string? SourceKey { get; }
+	public IReadOnlyDictionary<string, object?> Values { get; init; } = NoValues;
+	public IReadOnlyDictionary<string, EntityHistoryReference> References { get; init; } = NoReferences;
 
-	public static EntityHistoryReason ForSource<TEntity, TKey>(string code, TKey id)
-		where TEntity : Entity<TEntity, TKey> where TKey : notnull
+	public EntityHistoryReason With(string name, object? value)
 	{
-		ArgumentNullException.ThrowIfNull(id);
-		return new EntityHistoryReason(
-			code,
-			typeof(TEntity).Name,
-			EntityKey.Format(id));
+		ArgumentException.ThrowIfNullOrWhiteSpace(name);
+		return this with { Values = new Dictionary<string, object?>(Values) { [name] = value } };
 	}
 
-	public static EntityHistoryReason ForSource<TEntity, TKey>(string code, Entity<TEntity, TKey> source)
-		where TEntity : Entity<TEntity, TKey> where TKey : notnull
+	public EntityHistoryReason With<TKey>(string name, HistorySource<TKey> source, TKey? key) where TKey : struct
+		=> key.HasValue ? With(name, source, key.Value) : With(name, null);
+
+	public EntityHistoryReason With<TKey>(string name, HistorySource<TKey> source, TKey key) where TKey : notnull
 	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(name);
 		ArgumentNullException.ThrowIfNull(source);
-		return ForSource<TEntity, TKey>(code, source.GetId());
+
+		return this with
+		{
+			References = new Dictionary<string, EntityHistoryReference>(References)
+			{
+				[name] = new(source.Code, EntityKey.Format(key))
+			}
+		};
 	}
 }
+
+public sealed record EntityHistoryReference(string Type, string Key);

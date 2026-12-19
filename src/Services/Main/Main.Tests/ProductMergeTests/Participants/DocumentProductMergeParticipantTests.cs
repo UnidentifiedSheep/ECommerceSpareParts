@@ -1,6 +1,7 @@
 using Domain.CommonEntities.History;
 using Domain.CommonEnums;
 using FluentAssertions;
+using Main.Entities.Order.History;
 using Main.Entities.Order.Order;
 using Main.Entities.Purchase.Purchase;
 using Main.Entities.Sale.Sale;
@@ -134,7 +135,12 @@ public sealed class OrderProductMergeParticipantTests : ProductMergeParticipantT
 			history.Changes.Keys.Should().Equal("productId");
 			((JsonElement)history.Changes["productId"].Old!).GetInt32().Should().Be(SourceId);
 			((JsonElement)history.Changes["productId"].New!).GetInt32().Should().Be(TargetId);
-			history.Reasons.Should().Equal(new EntityHistoryReason("order.product.merged", "Product", $"[{SourceId}]"));
+			history.Reasons.Should()
+				.BeEquivalentTo([
+					new EntityHistoryReason("order.product.merged")
+						.With("OldProduct", OrderHistorySources.Product, SourceId)
+						.With("NewProduct", OrderHistorySources.Product, TargetId)
+				]);
 		}
 	}
 

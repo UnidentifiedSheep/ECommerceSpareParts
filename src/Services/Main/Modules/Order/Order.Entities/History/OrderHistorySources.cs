@@ -4,8 +4,11 @@ namespace Main.Entities.Order.History;
 
 public static class OrderHistorySources
 {
-	public static readonly HistorySource<int> SaleContent =
-		new("SaleContent", HistorySourceSaleContentMessage.Instance);
+	public static readonly HistorySource<int> SaleContent = new("SaleContent");
 
-	public static readonly HistorySource<int> Product = new("Product", HistorySourceProductMessage.Instance);
+	public static readonly HistorySource<int> Product = new("Product");
+
+	public static readonly HistorySource<Guid> User = new("User");
+
+	public static readonly HistorySource<int> Currency = new("Currency");
 }

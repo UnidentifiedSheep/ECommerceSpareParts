@@ -88,12 +88,12 @@ public sealed class EntityHistoryInterceptorTests(CombinedContainerFixture fixtu
 	public async Task Reason_IsAttachedToChange()
 	{
 		var parent = await CreateParentAsync();
-		var reason = new EntityHistoryReason("confirmed", "Sale", "[10]");
+		var reason = new EntityHistoryReason("confirmed").With("Sale", new HistorySource<int>("Sale"), 10);
 
 		await SaveInTransactionAsync(() => parent.Confirm(reason));
 
 		var history = (await LoadAsync()).Single();
-		history.Reasons.Should().Equal(reason);
+		history.Reasons.Should().BeEquivalentTo([reason]);
 		New(history, "status").GetString().Should().Be(nameof(HistoryTestStatus.Confirmed));
 	}
 
@@ -107,7 +107,7 @@ public sealed class EntityHistoryInterceptorTests(CombinedContainerFixture fixtu
 		var history = (await LoadAsync()).Single();
 		history.Operation.Should().Be(EntityHistoryOperation.Update);
 		history.Changes.Should().BeEmpty();
-		history.Reasons.Should().Equal(new EntityHistoryReason("child-added"));
+		history.Reasons.Should().BeEquivalentTo([new EntityHistoryReason("child-added")]);
 	}
 
 	[Fact]
@@ -174,7 +174,7 @@ public sealed class EntityHistoryInterceptorTests(CombinedContainerFixture fixtu
 			"[2]",
 			EntityHistoryOperation.Update,
 			new Dictionary<string, EntityPropertyChange> { ["value"] = new(1, 2) },
-			[new EntityHistoryReason("product.merged", "Product", "[3]")]);
+			[new EntityHistoryReason("product.merged").With("Product", new HistorySource<int>("Product"), 3)]);
 
 		await using (var transaction = await Context.Database.BeginTransactionAsync(CancellationToken))
 		{
@@ -185,7 +185,7 @@ public sealed class EntityHistoryInterceptorTests(CombinedContainerFixture fixtu
 		var history = (await LoadAsync()).Single();
 		history.ChangeSetId.Should().Be(scope.ChangeSetId);
 		history.ActorId.Should().Be(_userId);
-		history.Reasons.Should().Equal(entry.Reasons);
+		history.Reasons.Should().BeEquivalentTo(entry.Reasons);
 		New(history, "value").GetInt32().Should().Be(2);
 	}
 

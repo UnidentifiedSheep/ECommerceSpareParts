@@ -30,25 +30,28 @@ public sealed class EntityHistorySaveChangesInterceptor(
 		InterceptionResult<int> result)
 		=> throw new NotSupportedException("Use SaveChangesAsync instead of SaveChanges.");
 
-	public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+	public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
 		DbContextEventData eventData,
 		InterceptionResult<int> result,
 		CancellationToken cancellationToken = default)
 	{
 		_pending = null;
 		if (eventData.Context is not { } context)
-			return ValueTask.FromResult(result);
+			return result;
 
 		var pending = Collect(context);
 		if (pending.Count == 0)
-			return ValueTask.FromResult(result);
+			return result;
 
 		if (context.Database.CurrentTransaction is null)
 			throw new InvalidOperationException(
 				$"Entity history requires an explicit transaction. Changed: {string.Join(", ", pending.Select(x => x.Options.EntityType).Distinct())}.");
 
+		foreach (var item in pending)
+			await item.CaptureKeysAsync(cancellationToken);
+
 		_pending = pending;
-		return ValueTask.FromResult(result);
+		return result;
 	}
 
 	public override async ValueTask<int> SavedChangesAsync(
@@ -61,7 +64,11 @@ public sealed class EntityHistorySaveChangesInterceptor(
 		if (pending is null)
 			return result;
 
-		await writer.WriteAsync(pending.Select(item => item.ToEntry()).ToArray(), cancellationToken);
+		var entries = new List<EntityHistoryEntry>(pending.Count);
+		foreach (var item in pending)
+			entries.Add(await item.ToEntryAsync(cancellationToken));
+
+		await writer.WriteAsync(entries, cancellationToken);
 		return result;
 	}
 
@@ -149,20 +156,26 @@ public sealed class EntityHistorySaveChangesInterceptor(
 		IReadOnlyDictionary<string, EntityPropertyChange> changes,
 		IReadOnlyCollection<EntityHistoryReason> reasons)
 	{
-		private readonly string? _entityKey = operation == EntityHistoryOperation.Create ? null : FormatKey(entry);
-
-		private readonly string? _aggregateKey = operation == EntityHistoryOperation.Create
-			? null
-			: FormatAggregateKey(entry, options);
+		private string? _aggregateKey;
+		private string? _entityKey;
 
 		public EntityHistoryTypeOptions Options => options;
 
-		public EntityHistoryEntry ToEntry()
+		public async Task CaptureKeysAsync(CancellationToken cancellationToken)
+		{
+			if (operation == EntityHistoryOperation.Create)
+				return;
+
+			_entityKey = FormatKey(entry);
+			_aggregateKey = await FormatAggregateKeyAsync(entry, options, cancellationToken);
+		}
+
+		public async Task<EntityHistoryEntry> ToEntryAsync(CancellationToken cancellationToken)
 			=> new(
 				options.EntityType,
 				_entityKey ?? FormatKey(entry),
 				options.AggregateType,
-				_aggregateKey ?? FormatAggregateKey(entry, options),
+				_aggregateKey ?? await FormatAggregateKeyAsync(entry, options, cancellationToken),
 				operation,
 				changes,
 				reasons);
@@ -176,41 +189,44 @@ public sealed class EntityHistorySaveChangesInterceptor(
 			return EntityKey.FormatValues(key.Properties.Select(property => GetValue(entry, property.Name)).ToArray());
 		}
 
-		private static string FormatAggregateKey(EntityEntry entry, EntityHistoryTypeOptions options)
-			=> options.AggregateKeyPath is { } path
-				? EntityKey.FormatValues([GetValue(entry, path)])
-				: FormatKey(entry);
-
-		private static object GetValue(EntityEntry entry, IReadOnlyList<string> path)
+		private static async Task<string> FormatAggregateKeyAsync(
+			EntityEntry entry,
+			EntityHistoryTypeOptions options,
+			CancellationToken cancellationToken)
 		{
+			if (options.AggregateKeyPath is not { } path)
+				return FormatKey(entry);
+
 			var current = entry;
 			for (var i = 0; i < path.Count - 1; i++)
 			{
 				var reference = current.Reference(path[i]);
 				current = reference.TargetEntry
-					?? FindPrincipal(current, reference)
+					?? await FindPrincipalAsync(current, reference, cancellationToken)
 					?? throw new InvalidOperationException(
-						$"Entity history aggregate reference {entry.Metadata.ClrType.Name}.{path[i]} is not loaded.");
+						$"Entity history aggregate reference {entry.Metadata.ClrType.Name}.{path[i]} was not found.");
 			}
 
-			return GetValue(current, path[^1]);
+			return EntityKey.FormatValues([GetValue(current, path[^1])]);
 		}
 
-		private static EntityEntry? FindPrincipal(EntityEntry dependent, ReferenceEntry reference)
+		private static async Task<EntityEntry?> FindPrincipalAsync(
+			EntityEntry dependent,
+			ReferenceEntry reference,
+			CancellationToken cancellationToken)
 		{
-			if (reference.Metadata is not INavigation { IsOnDependent: true } navigation)
+			if (reference.Metadata is not INavigation { IsOnDependent: true } navigation ||
+				!navigation.ForeignKey.PrincipalKey.IsPrimaryKey())
 				return null;
 
-			var foreignKey = navigation.ForeignKey;
-			var values = foreignKey.Properties
-				.Select(property => dependent.State == EntityState.Deleted
-					? dependent.Property(property.Name).OriginalValue
-					: dependent.Property(property.Name).CurrentValue)
+			var values = navigation.ForeignKey.Properties
+				.Select(property => GetValue(dependent, property.Name))
 				.ToArray();
-			if (values.Any(value => value is null) || !foreignKey.PrincipalKey.IsPrimaryKey())
-				return null;
+			var principal = await dependent.Context.FindAsync(
+				navigation.ForeignKey.PrincipalEntityType.ClrType,
+				values,
+				cancellationToken);
 
-			var principal = dependent.Context.Find(foreignKey.PrincipalEntityType.ClrType, values);
 			return principal is null ? null : dependent.Context.Entry(principal);
 		}
 

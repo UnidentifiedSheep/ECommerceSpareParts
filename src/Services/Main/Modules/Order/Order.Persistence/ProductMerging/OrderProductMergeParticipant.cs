@@ -44,7 +44,9 @@ public sealed class OrderProductMergeParticipant(
 		{
 			[EntityHistorySerializer.PropertyName(nameof(OrderItem.ProductId))] = new(sourceId, targetId)
 		};
-		var reason = OrderHistoryReasons.ProductMerged.From(OrderHistorySources.Product, sourceId);
+		var reason = OrderHistoryReasons.ProductMerged.Create()
+			.With("OldProduct", OrderHistorySources.Product, sourceId)
+			.With("NewProduct", OrderHistorySources.Product, targetId);
 
 		await historyWriter.WriteAsync(
 			moved

@@ -1,4 +1,5 @@
 using Application.Common.Interfaces.History;
+using EFCore.BulkExtensions;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Interfaces;
 using Security.Core.Interfaces;
@@ -9,18 +10,18 @@ public sealed class EntityHistoryWriter<TContext>(
 	Func<TContext> contextFactory,
 	IUserContext userContext,
 	IEntityHistoryScope historyScope,
-	IEntityHistoryStore store,
 	TimeProvider timeProvider) : IEntityHistoryWriter where TContext : DbContext
 {
-	public Task WriteAsync(
+	public async Task WriteAsync(
 		IReadOnlyCollection<EntityHistoryEntry> entries,
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(entries);
 		if (entries.Count == 0)
-			return Task.CompletedTask;
+			return;
 
-		if (contextFactory().Database.CurrentTransaction is null)
+		var context = contextFactory();
+		if (context.Database.CurrentTransaction is null)
 			throw new InvalidOperationException("Entity history must be written inside a transaction.");
 
 		var occurredAt = timeProvider.GetUtcNow().UtcDateTime;
@@ -32,6 +33,6 @@ public sealed class EntityHistoryWriter<TContext>(
 				userContext.UserIdOrNull))
 			.ToArray();
 
-		return store.InsertAsync(histories, cancellationToken);
+		await context.BulkInsertAsync(histories, cancellationToken: cancellationToken);
 	}
 }

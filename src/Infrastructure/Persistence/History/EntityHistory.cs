@@ -47,7 +47,7 @@ public sealed class EntityHistory
 			AggregateKey = entry.AggregateKey,
 			Operation = entry.Operation,
 			Changes = entry.Changes,
-			Reasons = entry.Reasons?.Distinct().ToArray() ?? [],
+			Reasons = entry.Reasons?.ToArray() ?? [],
 			ChangeSetId = changeSetId,
 			OccurredAt = occurredAt,
 			ActorId = actorId

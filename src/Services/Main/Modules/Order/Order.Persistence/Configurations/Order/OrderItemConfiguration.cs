@@ -1,4 +1,3 @@
-using Main.Entities;
 using Main.Entities.Order.Order;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -55,13 +54,7 @@ public sealed class OrderItemHistoryConfiguration : IEntityHistoryConfiguration<
 {
 	public void Configure(EntityHistoryTypeBuilder<OrderItem> builder)
 		=> builder
-			.HasDisplayName(HistoryEntityOrderItemMessage.Instance)
 			.BelongsTo<Entities.Order.Order.Order>(x => x.OrderId)
 			.Ignore(x => x.OrderId)
-			.Ignore(x => x.SignedPrice)
-			.Property(x => x.ProductId, HistoryFieldOrderItemProductMessage.Instance)
-			.Property(x => x.Count, HistoryFieldOrderItemCountMessage.Instance)
-			.Property(x => x.UnitPrice, HistoryFieldOrderItemUnitPriceMessage.Instance)
-			.Property(x => x.DiscountedPrice, HistoryFieldOrderItemDiscountedPriceMessage.Instance)
-			.Property(x => x.PriceOrigin, HistoryFieldOrderItemPriceOriginMessage.Instance);
+			.Ignore(x => x.SignedPrice);
 }

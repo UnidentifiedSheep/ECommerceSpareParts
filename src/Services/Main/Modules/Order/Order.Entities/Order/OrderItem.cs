@@ -102,8 +102,7 @@ public class OrderItem : Entity<OrderItem, int>, ILinqEntity<OrderItem, int>
 			return false;
 
 		fulfillment.MarkReturned();
-		_fulfillments.Remove(fulfillment);
-		return true;
+		return _fulfillments.Remove(fulfillment);
 	}
 
 	public override int GetId() => Id;

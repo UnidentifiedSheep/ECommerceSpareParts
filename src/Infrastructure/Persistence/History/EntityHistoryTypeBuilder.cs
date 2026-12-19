@@ -1,50 +1,16 @@
 using System.Linq.Expressions;
-using Locan.Core.Interfaces;
 
 namespace Persistence.History;
 
 public sealed class EntityHistoryTypeBuilder<TEntity> where TEntity : class
 {
 	private readonly HashSet<string> _ignoredProperties = [];
-	private readonly Dictionary<string, ILocalizableMessage> _propertyNames = [];
-	private ILocalizableMessage? _displayName;
 	private IReadOnlyList<string>? _aggregateKeyPath;
 	private string? _aggregateType;
-	private string _entityType = typeof(TEntity).Name;
 
-	public EntityHistoryTypeBuilder<TEntity> HasName(string entityType)
+	public EntityHistoryTypeBuilder<TEntity> BelongsTo<TAggregate>(Expression<Func<TEntity, object?>> aggregateKey)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(entityType);
-		_entityType = entityType;
-		return this;
-	}
-
-	public EntityHistoryTypeBuilder<TEntity> HasDisplayName(ILocalizableMessage displayName)
-	{
-		ArgumentNullException.ThrowIfNull(displayName);
-		_displayName = displayName;
-		return this;
-	}
-
-	public EntityHistoryTypeBuilder<TEntity> Property(
-		Expression<Func<TEntity, object?>> property,
-		ILocalizableMessage displayName)
-	{
-		ArgumentNullException.ThrowIfNull(displayName);
-		_propertyNames[GetPropertyName(property)] = displayName;
-		return this;
-	}
-
-	public EntityHistoryTypeBuilder<TEntity> BelongsTo<TAggregate>(
-		Expression<Func<TEntity, object?>> aggregateKey)
-		=> BelongsTo(typeof(TAggregate).Name, aggregateKey);
-
-	public EntityHistoryTypeBuilder<TEntity> BelongsTo(
-		string aggregateType,
-		Expression<Func<TEntity, object?>> aggregateKey)
-	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(aggregateType);
-		_aggregateType = aggregateType;
+		_aggregateType = typeof(TAggregate).Name;
 		_aggregateKeyPath = GetMemberPath(aggregateKey);
 		return this;
 	}
@@ -58,12 +24,10 @@ public sealed class EntityHistoryTypeBuilder<TEntity> where TEntity : class
 	internal EntityHistoryTypeOptions Build()
 		=> new(
 			typeof(TEntity),
-			_entityType,
-			_displayName,
-			_aggregateType ?? _entityType,
+			typeof(TEntity).Name,
+			_aggregateType ?? typeof(TEntity).Name,
 			_aggregateKeyPath,
-			_ignoredProperties.ToHashSet(),
-			new Dictionary<string, ILocalizableMessage>(_propertyNames));
+			_ignoredProperties.ToHashSet());
 
 	private static string GetPropertyName(Expression<Func<TEntity, object?>> expression)
 	{

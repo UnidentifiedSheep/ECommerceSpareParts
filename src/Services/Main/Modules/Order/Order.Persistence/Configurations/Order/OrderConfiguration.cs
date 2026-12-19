@@ -1,5 +1,4 @@
-﻿using Main.Entities;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Persistence.History;
 using Persistence.Interfaces;
@@ -62,16 +61,5 @@ public class OrderConfiguration : IEntityTypeConfiguration<Entities.Order.Order.
 
 public sealed class OrderHistoryConfiguration : IEntityHistoryConfiguration<Entities.Order.Order.Order>
 {
-	public void Configure(EntityHistoryTypeBuilder<Entities.Order.Order.Order> builder)
-		=> builder
-			.HasDisplayName(HistoryEntityOrderMessage.Instance)
-			.Property(x => x.OrganizationId, HistoryFieldOrderOrganizationMessage.Instance)
-			.Property(x => x.UserId, HistoryFieldOrderUserMessage.Instance)
-			.Property(x => x.CurrencyId, HistoryFieldOrderCurrencyMessage.Instance)
-			.Property(x => x.StorageCode, HistoryFieldOrderStorageMessage.Instance)
-			.Property(x => x.Source, HistoryFieldOrderSourceMessage.Instance)
-			.Property(x => x.Status, HistoryFieldOrderStatusMessage.Instance)
-			.Property(x => x.FulfillmentStatus, HistoryFieldOrderFulfillmentStatusMessage.Instance)
-			.Property(x => x.ConfirmedByUserId, HistoryFieldOrderConfirmedByMessage.Instance)
-			.Property(x => x.ConfirmedAt, HistoryFieldOrderConfirmedAtMessage.Instance);
+	public void Configure(EntityHistoryTypeBuilder<Entities.Order.Order.Order> builder) { }
 }

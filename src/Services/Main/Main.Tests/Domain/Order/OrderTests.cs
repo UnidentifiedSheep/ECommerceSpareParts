@@ -1,9 +1,10 @@
 using Domain.CommonEntities.History;
+using DomainOrder = Main.Entities.Order.Order.Order;
 using Exceptions;
 using FluentAssertions;
 using Main.Entities.Order.Enums.Orders;
+using Main.Entities.Order.History;
 using Main.Entities.Order.Order;
-using DomainOrder = Main.Entities.Order.Order.Order;
 
 namespace Tests.Domain.Order;
 
@@ -217,7 +218,7 @@ public class OrderTests
 
 		order.FulfillmentStatus.Should().Be(OrderFulfillmentStatus.Full);
 		order.Status.Should().Be(OrderStatus.Completed);
-		order.FlushHistoryReasons().Should().Equal(new EntityHistoryReason("order.completed.auto"));
+		order.FlushHistoryReasons().Should().BeEquivalentTo([new EntityHistoryReason("order.completed.auto")]);
 	}
 
 	[Fact]
@@ -229,7 +230,12 @@ public class OrderTests
 
 		fulfillment.FlushHistoryReasons()
 			.Should()
-			.Equal(new EntityHistoryReason("order.issued", "SaleContent", "[10]"));
+			.BeEquivalentTo([
+				new EntityHistoryReason("order.issued")
+					.With("SaleContent", OrderHistorySources.SaleContent, 10)
+					.With("Product", OrderHistorySources.Product, 1)
+					.With("Quantity", 1)
+			]);
 	}
 
 	[Fact]
@@ -327,15 +333,20 @@ public class OrderTests
 		fulfillment.FlushHistoryReasons();
 		order.FlushHistoryReasons();
 
-		order.Return(10).Should().BeTrue();
+		order.Return(10);
 
 		item.Fulfillments.Should().BeEmpty();
 		order.Status.Should().Be(OrderStatus.Confirmed);
 		order.FulfillmentStatus.Should().Be(OrderFulfillmentStatus.None);
-		order.FlushHistoryReasons().Should().Equal(new EntityHistoryReason("order.reopened.auto"));
+		order.FlushHistoryReasons().Should().BeEquivalentTo([new EntityHistoryReason("order.reopened.auto")]);
 		fulfillment.FlushHistoryReasons()
 			.Should()
-			.Equal(new EntityHistoryReason("order.returned", "SaleContent", "[10]"));
+			.BeEquivalentTo([
+				new EntityHistoryReason("order.returned")
+					.With("SaleContent", OrderHistorySources.SaleContent, 10)
+					.With("Product", OrderHistorySources.Product, 1)
+					.With("Quantity", 1)
+			]);
 	}
 
 	[Fact]
@@ -345,8 +356,9 @@ public class OrderTests
 		order.Issue(item, 10, 1);
 		order.Cancel();
 
-		order.Return(10).Should().BeTrue();
+		order.Return(10);
 
+		item.Fulfillments.Should().BeEmpty();
 		order.Status.Should().Be(OrderStatus.Cancelled);
 		order.FulfillmentStatus.Should().Be(OrderFulfillmentStatus.None);
 	}
@@ -357,8 +369,9 @@ public class OrderTests
 		var order = Confirmed(out var item, 1);
 		order.Issue(item, 10, 1);
 
-		order.Return(11).Should().BeFalse();
+		order.Return(11);
 
+		item.Fulfillments.Should().ContainSingle();
 		order.Status.Should().Be(OrderStatus.Completed);
 	}
 

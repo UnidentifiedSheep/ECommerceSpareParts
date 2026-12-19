@@ -12,7 +12,7 @@ public abstract class Entity<TModel, TKey> : IEntity<TKey>, IHasHistoryReasons
 
 	private readonly Dictionary<string, IDomainEvent> _keyedDomainEvents = [];
 
-	private readonly HashSet<EntityHistoryReason> _historyReasons = [];
+	private readonly List<EntityHistoryReason> _historyReasons = [];
 
 	public abstract TKey GetId();
 

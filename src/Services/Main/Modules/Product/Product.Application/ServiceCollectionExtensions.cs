@@ -40,6 +40,7 @@ public static class ServiceCollectionExtensions
 		services.AddScoped<IProductCrosses, ProductCrosses>();
 		services.AddScoped<IProductSearch, ProductSearch>();
 		services.AddScoped<IDisplay<int, ProductDisplayInfo>, ProductDisplay>();
+		services.AddHistoryReferenceResolver<int, ProductDisplayInfo>("Product", info => info.Name);
 		services.AddScoped<IProductEventPublisher, ProductEventPublisher>();
 		services.AddScoped<IProductEventProvider, ProductEventProvider>();
 		services.AddScoped<IProductEventPartProvider, ProductCoreEventPartProvider>();
