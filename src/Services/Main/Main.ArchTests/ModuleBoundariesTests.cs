@@ -35,6 +35,7 @@ public class ModuleBoundariesTests
 		["Platform"] = [],
 		["Suppliers"] = ["Platform"],
 		["Uploads"] = [],
+		["History"] = [],
 		["Documents"] = ["Identity", "Jobs", "Notifications", "Platform"],
 		["Cart"] = ["Identity", "Product"],
 		["Notifications"] = ["Identity"],

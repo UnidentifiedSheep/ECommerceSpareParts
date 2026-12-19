@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using System.Text.Json;
 using FluentAssertions;
 using Locan;
@@ -8,6 +7,7 @@ using Locan.Core.Interfaces;
 using Locan.Core.LocalizableMessages;
 using Locan.TemplateRenderers;
 using Main.Entities;
+using Main.Entities.History.Serialization;
 
 namespace Tests.History;
 
@@ -17,6 +17,8 @@ public sealed class LocalizableMessageContractTests
 	private const string ValueName = "Value";
 
 	private static readonly string[] Cultures = ["en", "ru", "tr"];
+
+	private static readonly JsonSerializerOptions JsonOptions = new() { Converters = { new LocalizableMessageJsonConverter() } };
 
 	private static readonly Localizer Localizer = CreateLocalizer($"Value: {{{ValueName}}}");
 
@@ -50,7 +52,7 @@ public sealed class LocalizableMessageContractTests
 		var (value, format) = SampleValues[sample];
 		var original = new LocalizableMessage(Key).WithValue(ValueName, value, format);
 
-		var restored = StoredMessage.Read(StoredMessage.Write(original));
+		var restored = Read(Write(original));
 
 		restored.MessageKey.Should().Be(Key);
 		restored.Values[ValueName].Format.Should().Be(format);
@@ -92,7 +94,7 @@ public sealed class LocalizableMessageContractTests
 	[Fact]
 	public void TryGet_WithUnknownKey_ReturnsFalse()
 	{
-		var message = new LocalizableMessage("history.contract.renamed").WithValue(ValueName, 1, null);
+		var message = new LocalizableMessage("history.contract.renamed").WithValue(ValueName, 1);
 
 		Localizer.TryGet(message, CultureInfo.GetCultureInfo("en"), out _).Should().BeFalse();
 	}
@@ -107,7 +109,7 @@ public sealed class LocalizableMessageContractTests
 		message.Values["Field"].Value.Should().BeOfType<string>().Which.Should().Be("name");
 		message.Values["MaxLength"].Value.Should().BeOfType<int>().Which.Should().Be(4);
 
-		var restored = StoredMessage.Read(StoredMessage.Write(message));
+		var restored = Read(Write(message));
 		restored.MessageKey.Should().Be(message.MessageKey);
 		restored.Values.Should().BeEquivalentTo(message.Values);
 	}
@@ -115,9 +117,9 @@ public sealed class LocalizableMessageContractTests
 	[Fact]
 	public void Write_UnsupportedValueType_Throws()
 	{
-		var message = new LocalizableMessage(Key).WithValue(ValueName, Guid.NewGuid(), null);
+		var message = new LocalizableMessage(Key).WithValue(ValueName, Guid.NewGuid());
 
-		var act = () => StoredMessage.Write(message);
+		var act = () => Write(message);
 
 		act.Should().Throw<NotSupportedException>();
 	}
@@ -133,99 +135,9 @@ public sealed class LocalizableMessageContractTests
 		return new Localizer(provider, new SegmentedMessageTemplateRenderer());
 	}
 
-	private static class StoredMessage
-	{
-		public static string Write(ILocalizableMessage message)
-		{
-			using var stream = new MemoryStream();
-			using (var writer = new Utf8JsonWriter(stream))
-			{
-				writer.WriteStartObject();
-				writer.WriteString("key", message.MessageKey);
-				writer.WriteStartObject("values");
-				foreach (var (name, value) in message.Values)
-				{
-					writer.WriteStartObject(name);
-					WriteValue(writer, value.Value);
-					if (value.Format is not null)
-						writer.WriteString("format", value.Format);
-					writer.WriteEndObject();
-				}
+	private static string Write(ILocalizableMessage message)
+		=> JsonSerializer.Serialize(message, JsonOptions);
 
-				writer.WriteEndObject();
-				writer.WriteEndObject();
-			}
-
-			return Encoding.UTF8.GetString(stream.ToArray());
-		}
-
-		public static ILocalizableMessage Read(string json)
-		{
-			using var document = JsonDocument.Parse(json);
-			var root = document.RootElement;
-			var message = new LocalizableMessage(root.GetProperty("key").GetString()!);
-			foreach (var property in root.GetProperty("values").EnumerateObject())
-			{
-				var format = property.Value.TryGetProperty("format", out var f) ? f.GetString() : null;
-				message.WithValue(property.Name, ReadValue(property.Value), format);
-			}
-
-			return message;
-		}
-
-		private static void WriteValue(Utf8JsonWriter writer, object? value)
-		{
-			var code = value is null ? TypeCode.Empty : Type.GetTypeCode(value.GetType());
-			writer.WriteString("type", code.ToString());
-			writer.WritePropertyName("value");
-			switch (value)
-			{
-				case null: writer.WriteNullValue(); break;
-				case bool v: writer.WriteBooleanValue(v); break;
-				case byte v: writer.WriteNumberValue(v); break;
-				case sbyte v: writer.WriteNumberValue(v); break;
-				case short v: writer.WriteNumberValue(v); break;
-				case ushort v: writer.WriteNumberValue(v); break;
-				case int v: writer.WriteNumberValue(v); break;
-				case uint v: writer.WriteNumberValue(v); break;
-				case long v: writer.WriteNumberValue(v); break;
-				case ulong v: writer.WriteNumberValue(v); break;
-				case float v: writer.WriteNumberValue(v); break;
-				case double v: writer.WriteNumberValue(v); break;
-				case decimal v: writer.WriteNumberValue(v); break;
-				case char v: writer.WriteStringValue(v.ToString()); break;
-				case string v: writer.WriteStringValue(v); break;
-				case DateTime v: writer.WriteStringValue(v.ToString("O", CultureInfo.InvariantCulture)); break;
-				default: throw new NotSupportedException($"Value type '{value.GetType()}' is not supported.");
-			}
-		}
-
-		private static object? ReadValue(JsonElement element)
-		{
-			var value = element.GetProperty("value");
-			return Enum.Parse<TypeCode>(element.GetProperty("type").GetString()!) switch
-			{
-				TypeCode.Empty => null,
-				TypeCode.Boolean => value.GetBoolean(),
-				TypeCode.Byte => value.GetByte(),
-				TypeCode.SByte => value.GetSByte(),
-				TypeCode.Int16 => value.GetInt16(),
-				TypeCode.UInt16 => value.GetUInt16(),
-				TypeCode.Int32 => value.GetInt32(),
-				TypeCode.UInt32 => value.GetUInt32(),
-				TypeCode.Int64 => value.GetInt64(),
-				TypeCode.UInt64 => value.GetUInt64(),
-				TypeCode.Single => value.GetSingle(),
-				TypeCode.Double => value.GetDouble(),
-				TypeCode.Decimal => value.GetDecimal(),
-				TypeCode.Char => value.GetString()![0],
-				TypeCode.String => value.GetString(),
-				TypeCode.DateTime => DateTime.Parse(
-					value.GetString()!,
-					CultureInfo.InvariantCulture,
-					DateTimeStyles.RoundtripKind),
-				var code => throw new NotSupportedException($"Value type '{code}' is not supported.")
-			};
-		}
-	}
+	private static ILocalizableMessage Read(string json)
+		=> JsonSerializer.Deserialize<ILocalizableMessage>(json, JsonOptions)!;
 }
