@@ -23,7 +23,7 @@ public sealed class EntityChangeData
 	public JsonElement Fields => Json.GetProperty(FieldsProperty);
 
 	public IReadOnlyList<ILocalizableMessage> Reasons
-		=> field ??= Json.GetProperty(ReasonsProperty).Deserialize<ILocalizableMessage[]>(Options)!;
+		=> field ??= ReadReasons(Json);
 
 	public static EntityChangeData Create<THistory>(THistory fields, IReadOnlyList<ILocalizableMessage> reasons)
 		where THistory : class
@@ -40,4 +40,11 @@ public sealed class EntityChangeData
 	}
 
 	internal static EntityChangeData Restore(JsonElement json) => new(json);
+
+	internal static THistory ReadFields<THistory>(JsonElement json)
+		where THistory : class
+		=> json.GetProperty(FieldsProperty).Deserialize<THistory>(Options)!;
+
+	private static IReadOnlyList<ILocalizableMessage> ReadReasons(JsonElement json)
+		=> json.GetProperty(ReasonsProperty).Deserialize<ILocalizableMessage[]>(Options)!;
 }

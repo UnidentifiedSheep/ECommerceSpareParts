@@ -5,14 +5,23 @@ namespace Main.Modules.History.Persistence.Builders;
 
 internal sealed class EntityHistoryRegistry(IEnumerable<IEntityHistoryConfiguration> configurations)
 {
-	private readonly Lazy<IReadOnlyDictionary<Type, EntityHistoryOptions>> _options = new(() =>
+	private readonly Lazy<IReadOnlyList<EntityHistoryOptions>> _options = new(() =>
 	{
 		var factory = new EntityHistoryOptionsFactory();
-		return configurations
-			.Select(configuration => configuration.Accept(factory))
-			.ToDictionary(options => options.EntityType);
+		var options = configurations.Select(configuration => configuration.Accept(factory)).ToArray();
+		var shared = options.GroupBy(option => option.HistoryType).FirstOrDefault(group => group.Count() > 1);
+		if (shared is not null)
+			throw new InvalidOperationException($"History model '{shared.Key.Name}' is configured for several entities.");
+		return options;
 	});
 
+	private IReadOnlyDictionary<Type, EntityHistoryOptions> ByType => field ??= _options.Value.ToDictionary(option => option.EntityType);
+
+	private IReadOnlyDictionary<string, EntityHistoryOptions> ByName => field ??= _options.Value.ToDictionary(option => option.EntityName);
+
 	public bool TryGet(Type entityType, [NotNullWhen(true)] out EntityHistoryOptions? options)
-		=> _options.Value.TryGetValue(entityType, out options);
+		=> ByType.TryGetValue(entityType, out options);
+
+	public bool TryGet(string entityName, [NotNullWhen(true)] out EntityHistoryOptions? options)
+		=> ByName.TryGetValue(entityName, out options);
 }

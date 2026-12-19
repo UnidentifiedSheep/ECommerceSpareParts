@@ -5,7 +5,7 @@ namespace Main.Modules.History.Abstractions.Interfaces;
 
 public interface IEntityHistoryBuilder<TEntity, THistory>
 	where TEntity : class
-	where THistory : class, new()
+	where THistory : class, IHistoryModel, new()
 {
 	IEntityHistoryBuilder<TEntity, THistory> BelongsTo<TAggregate>(Expression<Func<TEntity, object?>> keySelector)
 		where TAggregate : class;

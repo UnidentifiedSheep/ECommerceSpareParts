@@ -10,19 +10,19 @@ public interface IEntityHistoryWriter
 		EntityReference aggregate,
 		THistory fields,
 		params IReadOnlyList<ILocalizableMessage> reasons)
-		where THistory : class;
+		where THistory : class, IHistoryModel;
 
 	void Updated<THistory>(
 		EntityReference entity,
 		EntityReference aggregate,
 		THistory fields,
 		params IReadOnlyList<ILocalizableMessage> reasons)
-		where THistory : class;
+		where THistory : class, IHistoryModel;
 
 	void Deleted<THistory>(
 		EntityReference entity,
 		EntityReference aggregate,
 		THistory fields,
 		params IReadOnlyList<ILocalizableMessage> reasons)
-		where THistory : class;
+		where THistory : class, IHistoryModel;
 }

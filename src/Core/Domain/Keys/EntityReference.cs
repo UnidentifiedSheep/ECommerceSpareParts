@@ -33,7 +33,13 @@ public sealed record EntityReference
 		ArgumentNullException.ThrowIfNull(entityType);
 		if (IsEmpty(key))
 			throw new ArgumentException($"Key of '{entityType.Name}' is not assigned.", nameof(key));
-		return new EntityReference(entityType.Name, EntityKey.Format(key!));
+		return new EntityReference(NameOf(entityType), EntityKey.Format(key!));
+	}
+
+	public static string NameOf(Type entityType)
+	{
+		ArgumentNullException.ThrowIfNull(entityType);
+		return entityType.Name;
 	}
 
 	public static EntityReference Restore(string type, string key) => new(type, key);

@@ -1,9 +1,10 @@
 using Main.Entities.Order.Enums.Orders;
+using Main.Modules.History.Abstractions.Interfaces;
 using Main.Modules.History.Abstractions.Models;
 
 namespace Main.Entities.Order.History;
 
-public sealed class OrderItemHistory
+public sealed class OrderItemHistory : IHistoryModel
 {
 	public int ProductId { get; set; }
 	public Diff<int?>? Product { get; set; }

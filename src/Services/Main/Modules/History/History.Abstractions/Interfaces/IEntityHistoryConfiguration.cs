@@ -7,7 +7,7 @@ public interface IEntityHistoryConfiguration
 
 public interface IEntityHistoryConfiguration<TEntity, THistory> : IEntityHistoryConfiguration
 	where TEntity : class
-	where THistory : class, new()
+	where THistory : class, IHistoryModel, new()
 {
 	void Configure(IEntityHistoryBuilder<TEntity, THistory> builder);
 

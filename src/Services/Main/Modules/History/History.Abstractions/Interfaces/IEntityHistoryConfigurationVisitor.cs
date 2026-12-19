@@ -4,5 +4,5 @@ public interface IEntityHistoryConfigurationVisitor<out TResult>
 {
 	TResult Visit<TEntity, THistory>(IEntityHistoryConfiguration<TEntity, THistory> configuration)
 		where TEntity : class
-		where THistory : class, new();
+		where THistory : class, IHistoryModel, new();
 }

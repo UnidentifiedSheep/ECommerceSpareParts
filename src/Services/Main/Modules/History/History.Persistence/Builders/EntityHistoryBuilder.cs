@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Domain.Keys;
 using Main.Entities.History;
 using Main.Modules.History.Abstractions.Interfaces;
 using Main.Modules.History.Abstractions.Models;
@@ -7,7 +8,7 @@ namespace Main.Modules.History.Persistence.Builders;
 
 internal sealed class EntityHistoryBuilder<TEntity, THistory> : IEntityHistoryBuilder<TEntity, THistory>
 	where TEntity : class
-	where THistory : class, new()
+	where THistory : class, IHistoryModel, new()
 {
 	private readonly List<HistoryFieldDefinition> _fields = [];
 
@@ -43,6 +44,9 @@ internal sealed class EntityHistoryBuilder<TEntity, THistory> : IEntityHistoryBu
 		return new EntityHistoryOptions
 		{
 			EntityType = typeof(TEntity),
+			EntityName = EntityReference.NameOf(typeof(TEntity)),
+			HistoryType = typeof(THistory),
+			ReadFields = json => EntityChangeData.ReadFields<THistory>(json),
 			AggregateType = AggregateType ?? typeof(TEntity),
 			AggregateKeyPath = AggregateKeyPath,
 			Snapshot = (entry, operation, reasons) =>

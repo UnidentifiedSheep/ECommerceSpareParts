@@ -7,7 +7,7 @@ internal sealed class EntityHistoryOptionsFactory : IEntityHistoryConfigurationV
 {
 	public EntityHistoryOptions Visit<TEntity, THistory>(IEntityHistoryConfiguration<TEntity, THistory> configuration)
 		where TEntity : class
-		where THistory : class, new()
+		where THistory : class, IHistoryModel, new()
 	{
 		if (!typeof(IEntity).IsAssignableFrom(typeof(TEntity)))
 			throw new InvalidOperationException($"History entity '{typeof(TEntity).Name}' must implement {nameof(IEntity)}.");

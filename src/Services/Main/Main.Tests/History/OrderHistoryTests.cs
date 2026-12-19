@@ -6,11 +6,13 @@ using FluentAssertions;
 using Main.Entities;
 using Main.Entities.History;
 using Main.Entities.Order.Enums.Orders;
+using Main.Entities.Order.History;
 using Main.Entities.Order.Order;
 using Main.Entities.Product.Stock;
 using Main.Entities.Sale.Sale;
 using Main.Entities.Storage.Enums;
 using Main.Modules.History.Abstractions.Interfaces;
+using Main.Modules.History.Abstractions.Models;
 using Main.Modules.Order.Application.Commands.Orders.IssueOrder;
 using Main.Modules.Order.Application.Orders.Dtos;
 using Main.Modules.Sale.Application.Commands.Sales;
@@ -264,14 +266,18 @@ public sealed class OrderHistoryTests : IntegrationTest
 		{
 			order.ChangeItemCount(item, item.Count + 1);
 			await Context.SaveChangesAsync(CancellationToken);
-			writer.Updated(item, order, new { Note = 1 }, HistoryOrderProductMergedMessage.Instance);
+			writer.Updated(
+				item,
+				order,
+				new OrderItemHistory { ProductId = item.ProductId, Product = new Diff<int?>(1, item.ProductId) },
+				HistoryOrderProductMergedMessage.Instance);
 			await transaction.CommitAsync(CancellationToken);
 		}
 
 		var changeSet = (await LoadAsync()).Should().ContainSingle().Subject;
 		changeSet.Changes.Should().HaveCount(2);
 		changeSet.Changes.Should().ContainSingle(change => change.Data.Reasons.Count == 1)
-			.Which.Data.Fields.GetProperty("note").GetInt32().Should().Be(1);
+			.Which.Data.Fields.GetProperty("product").GetProperty("prev").GetInt32().Should().Be(1);
 	}
 
 	[Fact]
@@ -280,7 +286,19 @@ public sealed class OrderHistoryTests : IntegrationTest
 		var order = Orders.ManualOrder;
 		var writer = Scope.ServiceProvider.GetRequiredService<IEntityHistoryWriter>();
 
-		var act = () => writer.Updated(order.Items[0], order, new { Note = 1 });
+		var act = () => writer.Updated(order.Items[0], order, new OrderItemHistory());
+
+		act.Should().Throw<InvalidOperationException>();
+	}
+
+	[Fact]
+	public async Task Writer_WithForeignModel_Throws()
+	{
+		var order = Orders.ManualOrder;
+		var writer = Scope.ServiceProvider.GetRequiredService<IEntityHistoryWriter>();
+		await using var transaction = await Context.Database.BeginTransactionAsync(CancellationToken);
+
+		var act = () => writer.Updated(order.Items[0], order, new OrderHistory());
 
 		act.Should().Throw<InvalidOperationException>();
 	}

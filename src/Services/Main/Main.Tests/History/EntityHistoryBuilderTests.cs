@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Main.Modules.History.Abstractions.Interfaces;
 using Main.Modules.History.Abstractions.Models;
 using Main.Modules.History.Persistence.Builders;
 
@@ -83,7 +84,7 @@ public sealed class EntityHistoryBuilderTests
 		public int? Count { get; init; }
 	}
 
-	private sealed class ChildHistory
+	private sealed class ChildHistory : IHistoryModel
 	{
 		public string ParentName { get; set; } = "";
 		public Diff<int?>? Count { get; set; }
