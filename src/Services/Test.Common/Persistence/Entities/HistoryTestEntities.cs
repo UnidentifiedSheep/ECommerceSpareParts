@@ -56,14 +56,31 @@ internal sealed class HistoryTestChild : Entity<HistoryTestChild, int>
 	public override int GetId() => Id;
 }
 
-internal sealed class HistoryTestParentHistoryConfiguration : IEntityHistoryConfiguration<HistoryTestParent>
+internal sealed class HistoryTestParentHistory
 {
-	public void Configure(EntityHistoryTypeBuilder<HistoryTestParent> builder)
-		=> builder.Ignore(x => x.Secret);
+	public Diff<string?>? Name { get; set; }
+	public Diff<HistoryTestStatus?>? Status { get; set; }
 }
 
-internal sealed class HistoryTestChildHistoryConfiguration : IEntityHistoryConfiguration<HistoryTestChild>
+internal sealed class HistoryTestChildHistory
 {
-	public void Configure(EntityHistoryTypeBuilder<HistoryTestChild> builder)
-		=> builder.BelongsTo<HistoryTestParent>(x => x.ParentId);
+	public Diff<int?>? Value { get; set; }
+}
+
+internal sealed class HistoryTestParentHistoryConfiguration
+	: IEntityHistoryConfiguration<HistoryTestParent, HistoryTestParentHistory>
+{
+	public void Configure(EntityHistoryBuilder<HistoryTestParent, HistoryTestParentHistory> builder)
+		=> builder
+			.Track(h => h.Name, e => e.Name)
+			.Track(h => h.Status, e => e.Status);
+}
+
+internal sealed class HistoryTestChildHistoryConfiguration
+	: IEntityHistoryConfiguration<HistoryTestChild, HistoryTestChildHistory>
+{
+	public void Configure(EntityHistoryBuilder<HistoryTestChild, HistoryTestChildHistory> builder)
+		=> builder
+			.BelongsTo<HistoryTestParent>(x => x.ParentId)
+			.Track(h => h.Value, e => e.Value);
 }

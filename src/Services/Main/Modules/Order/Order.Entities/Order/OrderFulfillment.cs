@@ -2,7 +2,6 @@ using System.Linq.Expressions;
 using Domain;
 using Domain.Interfaces;
 using Domain.Validation;
-using Main.Entities.Order.History;
 
 namespace Main.Entities.Order.Order;
 
@@ -21,8 +20,6 @@ public sealed class OrderFulfillment : Entity<OrderFulfillment, OrderFulfillment
 		Quantity = quantity.EnsureGreaterThan(
 			0,
 			() => new InvalidOperationException("Issued quantity must be greater than 0."));
-
-		AddHistoryReason(OrderHistoryReasons.Issued(SaleContentId, orderItem.ProductId, Quantity));
 	}
 
 	public int OrderItemId { get; private set; }
@@ -39,9 +36,6 @@ public sealed class OrderFulfillment : Entity<OrderFulfillment, OrderFulfillment
 
 	internal static OrderFulfillment Create(OrderItem orderItem, int saleContentId, int quantity)
 		=> new(orderItem, saleContentId, quantity);
-
-	internal void MarkReturned()
-		=> AddHistoryReason(OrderHistoryReasons.Returned(SaleContentId, OrderItem.ProductId, Quantity));
 
 	public override OrderFulfillmentKey GetId() => new(OrderItemId, SaleContentId);
 }

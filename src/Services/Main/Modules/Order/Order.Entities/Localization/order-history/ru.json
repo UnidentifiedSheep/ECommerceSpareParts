@@ -1,21 +1,8 @@
 {
   "culture": "ru",
   "messages": {
-    "history.order.issued": "Выдано «{Product}» × {Quantity}",
-    "history.order.returned": "Возврат «{Product}» × {Quantity}",
     "history.order.completed.auto": "Заказ завершён автоматически",
     "history.order.reopened.auto": "Заказ возвращён в работу",
-    "history.order.product.merged": "Товар «{OldProduct}» объединён с «{NewProduct}»",
-    "history.order.created": "Заказ создан",
-    "history.order.confirmed": "Заказ подтверждён",
-    "history.order.cancelled": "Заказ отменён",
-    "history.order.item.added": "Добавлена позиция «{Product}» × {Count}",
-    "history.order.item.removed": "Удалена позиция «{Product}» × {Count}",
-    "history.order.item.count.changed": "Количество «{Product}»: {OldCount} → {NewCount}",
-    "history.order.item.price.changed": "Цена «{Product}»: {OldPrice} → {NewPrice}",
-    "history.order.item.product.changed": "Товар позиции заменён: «{OldProduct}» → «{NewProduct}»",
-    "history.order.currency.changed": "Валюта: {OldCurrency} → {NewCurrency}",
-    "history.order.storage.changed": "Склад по умолчанию: {OldStorage} → {NewStorage}",
-    "history.order.user.changed": "Покупатель: {OldUser} → {NewUser}"
+    "history.order.product.merged": "Товар объединён"
   }
 }

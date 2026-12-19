@@ -15,14 +15,6 @@ public sealed class EntityHistorySaveChangesInterceptor(
 	IEntityHistoryRegistry registry,
 	IEntityHistoryWriter writer) : SaveChangesInterceptor
 {
-	private static readonly HashSet<string> AuditableProperties =
-	[
-		nameof(IAuditable.CreatedAt),
-		nameof(IAuditable.UpdatedAt),
-		nameof(IAuditable.WhoCreated),
-		nameof(IAuditable.WhoUpdated)
-	];
-
 	private List<PendingHistory>? _pending;
 
 	public override InterceptionResult<int> SavingChanges(
@@ -104,56 +96,21 @@ public sealed class EntityHistorySaveChangesInterceptor(
 			if (operation is null)
 				continue;
 
-			var changes = CollectChanges(entry, options, operation.Value);
-			if (operation == EntityHistoryOperation.Update && changes.Count == 0 && reasons.Count == 0)
+			var snapshot = options.Snapshot(entry);
+			if (!snapshot.HasChanges && reasons.Count == 0)
 				continue;
 
-			pending.Add(new PendingHistory(entry, options, operation.Value, changes, reasons));
+			pending.Add(new PendingHistory(entry, options, operation.Value, snapshot.Changes, reasons));
 		}
 
 		return pending;
-	}
-
-	private static Dictionary<string, EntityPropertyChange> CollectChanges(
-		EntityEntry entry,
-		EntityHistoryTypeOptions options,
-		EntityHistoryOperation operation)
-	{
-		var auditable = entry.Entity is IAuditable;
-		var changes = new Dictionary<string, EntityPropertyChange>();
-
-		foreach (var property in entry.Properties)
-		{
-			var metadata = property.Metadata;
-			if (metadata.IsShadowProperty() ||
-				metadata.IsPrimaryKey() ||
-				metadata.IsConcurrencyToken ||
-				options.IgnoredProperties.Contains(metadata.Name) ||
-				auditable && AuditableProperties.Contains(metadata.Name))
-				continue;
-
-			EntityPropertyChange? change = operation switch
-			{
-				EntityHistoryOperation.Create => new EntityPropertyChange(null, property.CurrentValue),
-				EntityHistoryOperation.Delete => new EntityPropertyChange(property.OriginalValue, null),
-				_ when property.IsModified &&
-						!metadata.GetValueComparer().Equals(property.OriginalValue, property.CurrentValue)
-					=> new EntityPropertyChange(property.OriginalValue, property.CurrentValue),
-				_ => null
-			};
-
-			if (change is not null)
-				changes[EntityHistorySerializer.PropertyName(metadata.Name)] = change;
-		}
-
-		return changes;
 	}
 
 	private sealed class PendingHistory(
 		EntityEntry entry,
 		EntityHistoryTypeOptions options,
 		EntityHistoryOperation operation,
-		IReadOnlyDictionary<string, EntityPropertyChange> changes,
+		object changes,
 		IReadOnlyCollection<EntityHistoryReason> reasons)
 	{
 		private string? _aggregateKey;

@@ -1,21 +1,8 @@
 {
   "culture": "tr",
   "messages": {
-    "history.order.issued": "«{Product}» × {Quantity} teslim edildi",
-    "history.order.returned": "«{Product}» × {Quantity} iade edildi",
     "history.order.completed.auto": "Sipariş otomatik olarak tamamlandı",
     "history.order.reopened.auto": "Sipariş yeniden açıldı",
-    "history.order.product.merged": "«{OldProduct}» ürünü «{NewProduct}» ile birleştirildi",
-    "history.order.created": "Sipariş oluşturuldu",
-    "history.order.confirmed": "Sipariş onaylandı",
-    "history.order.cancelled": "Sipariş iptal edildi",
-    "history.order.item.added": "«{Product}» × {Count} kalemi eklendi",
-    "history.order.item.removed": "«{Product}» × {Count} kalemi silindi",
-    "history.order.item.count.changed": "«{Product}» miktarı: {OldCount} → {NewCount}",
-    "history.order.item.price.changed": "«{Product}» fiyatı: {OldPrice} → {NewPrice}",
-    "history.order.item.product.changed": "Kalemin ürünü değiştirildi: «{OldProduct}» → «{NewProduct}»",
-    "history.order.currency.changed": "Para birimi: {OldCurrency} → {NewCurrency}",
-    "history.order.storage.changed": "Varsayılan depo: {OldStorage} → {NewStorage}",
-    "history.order.user.changed": "Müşteri: {OldUser} → {NewUser}"
+    "history.order.product.merged": "Ürün birleştirildi"
   }
 }

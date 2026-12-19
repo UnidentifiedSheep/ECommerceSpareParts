@@ -29,7 +29,6 @@ public static class ServiceCollectionExtensions
 		services.AddScoped<ICurrencyChecks, CurrencyChecks>();
 		services.AddScoped<ICurrencyLookup, CurrencyLookup>();
 		services.AddScoped<IDisplay<int, CurrencyDisplayInfo>, CurrencyDisplay>();
-		services.AddHistoryReferenceResolver<int, CurrencyDisplayInfo>("Currency", info => info.Code);
 		services.AddScoped<ICurrencyConverter, CurrencyConverter>();
 		services.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
 		services.AddScoped<ICurrencyRateUpdater, CurrencyRateUpdater>();

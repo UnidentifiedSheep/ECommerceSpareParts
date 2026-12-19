@@ -2,6 +2,7 @@
 using Domain.Events;
 using Domain.Interfaces;
 using Domain.Interfaces.Events;
+using Locan.Core.Interfaces;
 
 namespace Domain;
 
@@ -74,6 +75,8 @@ public abstract class Entity<TModel, TKey> : IEntity<TKey>, IHasHistoryReasons
 		ArgumentNullException.ThrowIfNull(reason);
 		_historyReasons.Add(reason);
 	}
+
+	protected void AddHistoryReason(ILocalizableMessage reason) => AddHistoryReason(EntityHistoryReason.From(reason));
 
 	protected void AddEntityCreateDomainEvent()
 		=> AddDomainEvent(new EntityCreatedDomainEvent<TModel>((TModel)this));

@@ -46,7 +46,7 @@ public sealed class EntityHistoryInterceptorTests(CombinedContainerFixture fixtu
 
 		var parentHistory = histories.Single(history => history.EntityType == nameof(HistoryTestParent));
 		parentHistory.EntityKey.Should().Be($"[{parent.Id}]");
-		parentHistory.Changes.Keys.Should().BeEquivalentTo("name", "status");
+		Keys(parentHistory).Should().BeEquivalentTo("name", "status");
 		New(parentHistory, "name").GetString().Should().Be("first");
 		New(parentHistory, "status").GetString().Should().Be(nameof(HistoryTestStatus.Draft));
 
@@ -69,7 +69,7 @@ public sealed class EntityHistoryInterceptorTests(CombinedContainerFixture fixtu
 
 		var history = (await LoadAsync()).Single();
 		history.Operation.Should().Be(EntityHistoryOperation.Update);
-		history.Changes.Keys.Should().Equal("name");
+		Keys(history).Should().Equal("name");
 		Old(history, "name").GetString().Should().Be("first");
 		New(history, "name").GetString().Should().Be("second");
 	}
@@ -88,12 +88,13 @@ public sealed class EntityHistoryInterceptorTests(CombinedContainerFixture fixtu
 	public async Task Reason_IsAttachedToChange()
 	{
 		var parent = await CreateParentAsync();
-		var reason = new EntityHistoryReason("confirmed").With("Sale", new HistorySource<int>("Sale"), 10);
+		var reason = new EntityHistoryReason("confirmed") { Values = new Dictionary<string, object?> { ["Quantity"] = 10 } };
 
 		await SaveInTransactionAsync(() => parent.Confirm(reason));
 
 		var history = (await LoadAsync()).Single();
-		history.Reasons.Should().BeEquivalentTo([reason]);
+		history.Reasons.Should().ContainSingle().Which.Code.Should().Be(reason.Code);
+		((JsonElement)history.Reasons[0].Values["Quantity"]!).GetInt32().Should().Be(10);
 		New(history, "status").GetString().Should().Be(nameof(HistoryTestStatus.Confirmed));
 	}
 
@@ -106,7 +107,7 @@ public sealed class EntityHistoryInterceptorTests(CombinedContainerFixture fixtu
 
 		var history = (await LoadAsync()).Single();
 		history.Operation.Should().Be(EntityHistoryOperation.Update);
-		history.Changes.Should().BeEmpty();
+		Keys(history).Should().BeEmpty();
 		history.Reasons.Should().BeEquivalentTo([new EntityHistoryReason("child-added")]);
 	}
 
@@ -123,7 +124,7 @@ public sealed class EntityHistoryInterceptorTests(CombinedContainerFixture fixtu
 		history.EntityKey.Should().Be($"[{child.Id}]");
 		history.AggregateKey.Should().Be($"[{parent.Id}]");
 		Old(history, "value").GetInt32().Should().Be(3);
-		history.Changes["value"].New.Should().BeNull();
+		Diff(history, "value").TryGetProperty("new", out _).Should().BeFalse();
 	}
 
 	[Fact]
@@ -173,8 +174,8 @@ public sealed class EntityHistoryInterceptorTests(CombinedContainerFixture fixtu
 			nameof(HistoryTestParent),
 			"[2]",
 			EntityHistoryOperation.Update,
-			new Dictionary<string, EntityPropertyChange> { ["value"] = new(1, 2) },
-			[new EntityHistoryReason("product.merged").With("Product", new HistorySource<int>("Product"), 3)]);
+			new HistoryTestChildHistory { Value = new Diff<int?>(1, 2) },
+			[new EntityHistoryReason("product.merged")]);
 
 		await using (var transaction = await Context.Database.BeginTransactionAsync(CancellationToken))
 		{
@@ -211,9 +212,13 @@ public sealed class EntityHistoryInterceptorTests(CombinedContainerFixture fixtu
 	private Task<List<EntityHistory>> LoadAsync()
 		=> Context.Set<EntityHistory>().AsNoTracking().ToListAsync(CancellationToken);
 
-	private static JsonElement Old(EntityHistory history, string property)
-		=> (JsonElement)history.Changes[property].Old!;
+	private static JsonElement Diff(EntityHistory history, string property)
+		=> ((JsonElement)history.Changes).GetProperty(property);
 
-	private static JsonElement New(EntityHistory history, string property)
-		=> (JsonElement)history.Changes[property].New!;
+	private static JsonElement Old(EntityHistory history, string property) => Diff(history, property).GetProperty("prev");
+
+	private static JsonElement New(EntityHistory history, string property) => Diff(history, property).GetProperty("new");
+
+	private static IEnumerable<string> Keys(EntityHistory history)
+		=> ((JsonElement)history.Changes).EnumerateObject().Select(property => property.Name);
 }

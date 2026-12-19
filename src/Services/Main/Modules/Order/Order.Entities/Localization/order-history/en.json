@@ -1,21 +1,8 @@
 {
   "culture": "en",
   "messages": {
-    "history.order.issued": "Issued «{Product}» × {Quantity|int}",
-    "history.order.returned": "Returned «{Product}» × {Quantity|int}",
     "history.order.completed.auto": "Order completed automatically",
     "history.order.reopened.auto": "Order reopened automatically",
-    "history.order.product.merged": "Product «{OldProduct}» merged into «{NewProduct}»",
-    "history.order.created": "Order created",
-    "history.order.confirmed": "Order confirmed",
-    "history.order.cancelled": "Order cancelled",
-    "history.order.item.added": "Item «{Product}» × {Count|int} added",
-    "history.order.item.removed": "Item «{Product}» × {Count|int} removed",
-    "history.order.item.count.changed": "Quantity of «{Product}»: {OldCount|int} → {NewCount|int}",
-    "history.order.item.price.changed": "Price of «{Product}»: {OldPrice} → {NewPrice}",
-    "history.order.item.product.changed": "Item product replaced: «{OldProduct}» → «{NewProduct}»",
-    "history.order.currency.changed": "Currency: {OldCurrency} → {NewCurrency}",
-    "history.order.storage.changed": "Default storage: {OldStorage} → {NewStorage}",
-    "history.order.user.changed": "Customer: {OldUser} → {NewUser}"
+    "history.order.product.merged": "Product merged"
   }
 }

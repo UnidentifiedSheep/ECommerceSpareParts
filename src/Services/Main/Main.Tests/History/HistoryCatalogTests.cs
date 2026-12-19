@@ -14,25 +14,6 @@ public sealed class HistoryCatalogTests
 	private static readonly Lazy<IReadOnlyList<Assembly>> ModuleAssemblies = new(LoadModuleAssemblies);
 
 	[Fact]
-	public void SourceCodes_UseOneKeyType()
-	{
-		var conflicts = ModuleAssemblies.Value
-			.SelectMany(GetLoadableTypes)
-			.SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.Static))
-			.Where(field => field.FieldType.IsGenericType &&
-				field.FieldType.GetGenericTypeDefinition() == typeof(HistorySource<>))
-			.Select(field => (
-				Code: (string)field.FieldType.GetProperty(nameof(HistorySource<int>.Code))!
-					.GetValue(field.GetValue(null))!,
-				KeyType: field.FieldType.GetGenericArguments()[0]))
-			.GroupBy(source => source.Code)
-			.Where(group => group.Select(source => source.KeyType).Distinct().Count() > 1)
-			.Select(group => group.Key);
-
-		conflicts.Should().BeEmpty();
-	}
-
-	[Fact]
 	public void HistoryConfigurations_Build()
 	{
 		var services = new ServiceCollection();

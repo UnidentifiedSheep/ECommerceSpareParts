@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Domain.CommonEntities.History;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -23,13 +24,14 @@ public sealed class EntityHistoryConfiguration : IEntityTypeConfiguration<Entity
 			.HasColumnType("jsonb")
 			.IsRequired()
 			.HasConversion(
-				changes => EntityHistorySerializer.Serialize(changes),
-				json => EntityHistorySerializer.Deserialize<Dictionary<string, EntityPropertyChange>>(json))
+				changes => EntityHistorySerializer.SerializeObject(changes),
+				json => JsonSerializer.Deserialize<JsonElement>(json, EntityHistorySerializer.Options))
 			.Metadata
 			.SetValueComparer(
-				new ValueComparer<IReadOnlyDictionary<string, EntityPropertyChange>>(
-					(left, right) => EntityHistorySerializer.Serialize(left) == EntityHistorySerializer.Serialize(right),
-					changes => EntityHistorySerializer.Serialize(changes).GetHashCode(),
+				new ValueComparer<object>(
+					(left, right) => EntityHistorySerializer.SerializeObject(left!) ==
+						EntityHistorySerializer.SerializeObject(right!),
+					changes => EntityHistorySerializer.SerializeObject(changes).GetHashCode(),
 					changes => changes));
 		builder.Property(history => history.Reasons)
 			.HasColumnName("reasons")

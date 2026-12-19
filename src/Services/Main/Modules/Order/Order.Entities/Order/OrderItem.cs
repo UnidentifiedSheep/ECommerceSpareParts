@@ -101,7 +101,6 @@ public class OrderItem : Entity<OrderItem, int>, ILinqEntity<OrderItem, int>
 		if (fulfillment is null)
 			return false;
 
-		fulfillment.MarkReturned();
 		return _fulfillments.Remove(fulfillment);
 	}
 

@@ -6,12 +6,11 @@ namespace Tests.DataBuilders;
 
 internal sealed class EntityHistoryBuilder
 {
-	private IReadOnlyDictionary<string, EntityPropertyChange> _changes =
-		new Dictionary<string, EntityPropertyChange> { ["state"] = new("Draft", "Confirmed") };
+	private object _changes = new Dictionary<string, object> { ["state"] = new Diff<string>("Draft", "Confirmed") };
 
 	private EntityHistoryReason[] _reasons = [];
 
-	public EntityHistoryBuilder WithChanges(IReadOnlyDictionary<string, EntityPropertyChange> changes)
+	public EntityHistoryBuilder WithChanges(object changes)
 	{
 		_changes = changes;
 		return this;

@@ -1,22 +1,16 @@
-using Application.Common.Models;
 using Domain.CommonEnums;
-using Enums;
 using FluentAssertions;
-using Main.Entities.Auth;
 using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Order;
 using Main.Modules.Order.Application.Commands.Orders.ChangeOrderStatus;
 using Main.Modules.Order.Application.Commands.Orders.UpsertOrder;
 using Main.Modules.Order.Application.Orders.Dtos;
-using Main.Modules.Order.Application.Queries.Orders;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.History;
 using Security.Core.Interfaces;
 using System.Text.Json;
-using Tests.Stubs;
 using Tests.TestContainers.Combined;
-using Tests.TestContexts.Currency;
 using Tests.TestContexts.Order;
 
 namespace Tests.HandlersTests.Orders;
@@ -62,9 +56,11 @@ public class OrderHistoryTests : IntegrationTest
 
 		var item = histories.Single(history =>
 			history.EntityType == nameof(OrderItem) && New(history, "count").GetInt32() == 2);
-		New(item, "productId").GetInt32().Should().Be(productId);
+		New(item, "product").GetInt32().Should().Be(productId);
+		ContextValue(item, "productId").GetInt32().Should().Be(productId);
 		New(item, "unitPrice").GetDecimal().Should().Be(10m);
-		item.Changes.Keys.Should().NotContain("orderId").And.NotContain("signedPrice");
+		Keys(item).Should().NotContain("orderId").And.NotContain("signedPrice");
+		Diff(item, "count").TryGetProperty("prev", out _).Should().BeFalse();
 	}
 
 	[Fact]
@@ -95,11 +91,12 @@ public class OrderHistoryTests : IntegrationTest
 		itemHistory.Operation.Should().Be(EntityHistoryOperation.Update);
 		itemHistory.EntityKey.Should().Be($"[{item.Id}]");
 		itemHistory.AggregateKey.Should().Be($"[\"{order.Id}\"]");
-		itemHistory.Changes.Keys.Should().BeEquivalentTo("count", "unitPrice");
+		Keys(itemHistory).Should().BeEquivalentTo("productId", "count", "unitPrice");
+		ContextValue(itemHistory, "productId").GetInt32().Should().Be(item.ProductId);
 		Old(itemHistory, "count").GetInt32().Should().Be(originalCount);
 		New(itemHistory, "count").GetInt32().Should().Be(originalCount + 1);
 		New(itemHistory, "unitPrice").GetDecimal().Should().Be(95m);
-		histories.SelectMany(history => history.Changes.Keys).Should().NotContain(ServiceFields);
+		histories.SelectMany(Keys).Should().NotContain(ServiceFields);
 	}
 
 	[Fact]
@@ -132,12 +129,10 @@ public class OrderHistoryTests : IntegrationTest
 		var histories = await LoadAsync();
 		var history = histories.Single(x => x.EntityType == nameof(OrderItem));
 		history.Operation.Should().Be(EntityHistoryOperation.Delete);
-		histories.Single(x => x.EntityType == nameof(Order)).Reasons.Should().ContainSingle()
-			.Which.Code.Should().Be("history.order.item.removed");
 		history.EntityKey.Should().Be($"[{removedId}]");
-		Old(history, "productId").GetInt32().Should().Be(removedProductId);
+		Old(history, "product").GetInt32().Should().Be(removedProductId);
 		Old(history, "count").GetInt32().Should().Be(removedCount);
-		history.Changes["count"].New.Should().BeNull();
+		Diff(history, "count").TryGetProperty("new", out _).Should().BeFalse();
 	}
 
 	[Fact]
@@ -157,48 +152,11 @@ public class OrderHistoryTests : IntegrationTest
 		var history = (await LoadAsync()).Single();
 		history.EntityType.Should().Be(nameof(Order));
 		history.Operation.Should().Be(EntityHistoryOperation.Update);
-		history.Changes.Keys.Should().BeEquivalentTo("status", "confirmedAt", "confirmedByUserId");
+		Keys(history).Should().BeEquivalentTo("status", "confirmedByUserId");
 		Old(history, "status").GetString().Should().Be(nameof(OrderStatus.Pending));
 		New(history, "status").GetString().Should().Be(nameof(OrderStatus.Confirmed));
 		New(history, "confirmedByUserId").GetGuid().Should().Be(ActorId);
 		history.ActorId.Should().Be(ActorId);
-	}
-
-	[Fact]
-	public async Task Activity_ResolvesReferencesOfDifferentTypes()
-	{
-		var order = Orders.ManualOrder;
-		var item = order.Items[0];
-		var currencies = GetContext<CurrencyTestContext>().Currencies;
-		var newCurrency = currencies.First(currency => currency.Id != order.CurrencyId);
-		var oldCurrency = currencies.Single(currency => currency.Id == order.CurrencyId);
-		((UserContextMock)Scope.ServiceProvider.GetRequiredService<IUserContext>())
-			.SetPermissions([Permission.ToNormalizedPermission(PermissionCodes.ORDERS_GET)]);
-
-		await Mediator.Send(
-			new UpsertOrderCommand(new UpsertOrderDto
-			{
-				Id = order.Id, RowVersion = order.RowVersion, OrganizationId = order.OrganizationId,
-				UserId = order.UserId, CurrencyId = newCurrency.Id,
-				Items =
-				[
-					new UpsertOrderItemDto
-					{
-						Id = item.Id, ProductId = item.ProductId, Count = item.Count, UnitPrice = item.UnitPrice
-					}
-				]
-			}),
-			CancellationToken);
-
-		var activities = (await Mediator.Send(
-				new GetOrderActivityQuery(order.Id, new Pagination(0, 10)),
-				CancellationToken))
-			.Activities;
-
-		activities[0].Reason.Code.Should().Be("history.order.currency.changed");
-		activities[0].Text.Should().Contain(oldCurrency.Code).And.Contain(newCurrency.Code);
-		activities.Should().Contain(activity => activity.Reason.Code == "history.order.item.added");
-		activities.Should().OnlyContain(activity => !activity.Text.Contains('#') && !activity.Text.Contains('{'));
 	}
 
 	private Task ClearHistoryAsync()
@@ -207,9 +165,15 @@ public class OrderHistoryTests : IntegrationTest
 	private Task<List<EntityHistory>> LoadAsync()
 		=> Context.Set<EntityHistory>().AsNoTracking().ToListAsync(CancellationToken);
 
-	private static JsonElement Old(EntityHistory history, string property)
-		=> (JsonElement)history.Changes[property].Old!;
+	private static JsonElement Diff(EntityHistory history, string property)
+		=> ((JsonElement)history.Changes).GetProperty(property);
 
-	private static JsonElement New(EntityHistory history, string property)
-		=> (JsonElement)history.Changes[property].New!;
+	private static JsonElement ContextValue(EntityHistory history, string property) => Diff(history, property);
+
+	private static JsonElement Old(EntityHistory history, string property) => Diff(history, property).GetProperty("prev");
+
+	private static JsonElement New(EntityHistory history, string property) => Diff(history, property).GetProperty("new");
+
+	private static IEnumerable<string> Keys(EntityHistory history)
+		=> ((JsonElement)history.Changes).EnumerateObject().Select(property => property.Name);
 }

@@ -60,7 +60,6 @@ public static class ServiceCollectionExtensions
 		services.AddScoped<IUserEmailLookup, UserEmailLookup>();
 		services.AddScoped<IUserSearch, UserSearch>();
 		services.AddScoped<IDisplay<Guid, UserDisplayInfo>, UserDisplay>();
-		services.AddHistoryReferenceResolver<Guid, UserDisplayInfo>("User", info => info.FullName);
 		services.AddSingleton<IJwtGenerator, JwtGenerator>();
 		services.AddSingleton<IEmailValidator, EmailValidator>();
 		services.AddScoped<IResetPayloadProvider, ResetPayloadProvider>();

@@ -1,3 +1,4 @@
+using Domain.CommonEntities.History;
 using Domain.CommonEnums;
 using Domain.Keys;
 using Locan.Core.Interfaces;
@@ -40,11 +41,12 @@ public sealed class OrderProductMergeParticipant(
 		if (moved.Count == 0 || !historyRegistry.TryGet(typeof(OrderItem), out var history))
 			return;
 
-		var changes = new Dictionary<string, EntityPropertyChange>
+		var changes = new OrderItemHistory
 		{
-			[EntityHistorySerializer.PropertyName(nameof(OrderItem.ProductId))] = new(sourceId, targetId)
+			ProductId = targetId,
+			Product = new Diff<int?>(sourceId, targetId)
 		};
-		var reason = OrderHistoryReasons.ProductMerged(sourceId, targetId);
+		var reason = EntityHistoryReason.From(HistoryOrderProductMergedMessage.Instance);
 
 		await historyWriter.WriteAsync(
 			moved

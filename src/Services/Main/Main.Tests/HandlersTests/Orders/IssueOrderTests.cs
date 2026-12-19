@@ -1,4 +1,5 @@
 using Application.Common.Models;
+using Domain.CommonEnums;
 using DomainOrder = Main.Entities.Order.Order.Order;
 using Enums;
 using Exceptions;
@@ -8,8 +9,8 @@ using Main.Entities;
 using Main.Entities.Auth;
 using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Exceptions;
+using Main.Entities.Order.History;
 using Main.Entities.Order.Order;
-using Main.Entities.Product.Product;
 using Main.Entities.Product.Stock;
 using Main.Entities.Sale.Sale;
 using Main.Entities.Storage.Enums;
@@ -97,9 +98,9 @@ public class IssueOrderTests : IntegrationTest
 		var history = await Context.Set<EntityHistory>().AsNoTracking().ToListAsync(CancellationToken);
 		history.Select(x => x.ChangeSetId).Distinct().Should().ContainSingle();
 		history.Should().Contain(x => x.EntityType == nameof(OrderFulfillment) &&
-			x.Reasons.Any(reason => reason.Code == "history.order.issued"));
+			x.Operation == EntityHistoryOperation.Create);
 		history.Should().Contain(x => x.EntityType == "Order" &&
-			x.Reasons.Any(reason => reason.Code == "history.order.completed.auto"));
+			x.Reasons.Any(reason => reason.Code == HistoryOrderCompletedAutoMessage.Key));
 	}
 
 	[Fact]
@@ -200,7 +201,7 @@ public class IssueOrderTests : IntegrationTest
 		(await Context.Set<EntityHistory>().AsNoTracking().ToListAsync(CancellationToken))
 			.Should()
 			.Contain(x => x.EntityType == nameof(OrderFulfillment) &&
-				x.Reasons.Any(reason => reason.Code == "history.order.returned"));
+				x.Operation == EntityHistoryOperation.Delete);
 	}
 
 	[Fact]
@@ -248,40 +249,6 @@ public class IssueOrderTests : IntegrationTest
 			CancellationToken);
 
 		fulfillments.Fulfillments.Should().BeEmpty();
-	}
-
-	[Fact]
-	public async Task Activity_RendersEventsNewestFirstWithResolvedNames()
-	{
-		var order = Orders.ConfirmedOrder;
-		var item = order.Items[0];
-		await SeedStockAsync(item.ProductId, 10);
-		await IssueAsync(order, item, 1);
-		GrantReadPermission(PermissionCodes.ORDERS_GET);
-		var productName = (await Context.Set<Product>().AsNoTracking()
-			.SingleAsync(product => product.Id == item.ProductId, CancellationToken)).Name.Value;
-
-		var result = await Mediator.Send(
-			new GetOrderActivityQuery(order.Id, new Pagination(0, 10)),
-			CancellationToken);
-
-		var issued = result.Activities[0];
-		issued.Reason.Code.Should().Be("history.order.issued");
-		issued.Text.Should().Contain(productName).And.Contain("1").And.NotContain("{");
-		result.Activities.Select(activity => activity.Reason.Code)
-			.Should()
-			.Contain(["history.order.created", "history.order.item.added", "history.order.confirmed"]);
-		result.Activities.Should().OnlyContain(activity => !activity.Text.Contains('{'));
-	}
-
-	[Fact]
-	public async Task Activity_ForUnreadableOrder_IsNotFound()
-	{
-		GrantReadPermission(PermissionCodes.ORDERS_GET_OWN);
-
-		await Assert.ThrowsAsync<OrderNotFoundException>(() => Mediator.Send(
-			new GetOrderActivityQuery(Orders.ConfirmedOrder.Id, new Pagination(0, 10)),
-			CancellationToken));
 	}
 
 	private void GrantReadPermission(PermissionCodes permission)

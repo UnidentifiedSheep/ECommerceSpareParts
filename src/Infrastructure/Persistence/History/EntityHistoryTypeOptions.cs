@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+
 namespace Persistence.History;
 
 public sealed record EntityHistoryTypeOptions(
@@ -5,4 +7,7 @@ public sealed record EntityHistoryTypeOptions(
 	string EntityType,
 	string AggregateType,
 	IReadOnlyList<string>? AggregateKeyPath,
-	IReadOnlySet<string> IgnoredProperties);
+	Type HistoryType,
+	Func<EntityEntry, EntityHistorySnapshot> Snapshot);
+
+public sealed record EntityHistorySnapshot(object Changes, bool HasChanges);

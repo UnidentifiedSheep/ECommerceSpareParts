@@ -1,3 +1,4 @@
+using Main.Entities.Order.History;
 using Main.Entities.Order.Order;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -25,9 +26,12 @@ public sealed class OrderFulfillmentConfiguration : IEntityTypeConfiguration<Ord
 	}
 }
 
-public sealed class OrderFulfillmentHistoryConfiguration : IEntityHistoryConfiguration<OrderFulfillment>
+public sealed class OrderFulfillmentHistoryConfiguration
+	: IEntityHistoryConfiguration<OrderFulfillment, OrderFulfillmentHistory>
 {
-	public void Configure(EntityHistoryTypeBuilder<OrderFulfillment> builder)
+	public void Configure(EntityHistoryBuilder<OrderFulfillment, OrderFulfillmentHistory> builder)
 		=> builder
-			.BelongsTo<Entities.Order.Order.Order>(x => x.OrderItem.OrderId);
+			.BelongsTo<Entities.Order.Order.Order>(x => x.OrderItem.OrderId)
+			.Context(h => h.SaleContentId, e => e.SaleContentId)
+			.Track(h => h.Quantity, e => e.Quantity);
 }

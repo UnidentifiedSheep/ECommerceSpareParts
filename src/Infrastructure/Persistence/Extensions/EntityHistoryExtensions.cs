@@ -19,7 +19,6 @@ public static class EntityHistoryExtensions
 		services.TryAddScoped<IEntityHistoryScope, EntityHistoryScope>();
 		services.TryAddSingleton<IEntityHistoryRegistry, EntityHistoryRegistry>();
 		services.TryAddScoped<Func<TContext>>(provider => provider.GetRequiredService<TContext>);
-		services.TryAddScoped<IEntityHistoryReader, EntityHistoryReader<TContext>>();
 		services.TryAddScoped<EntityHistorySaveChangesInterceptor>();
 		services.TryAddScoped<IEntityHistoryWriter, EntityHistoryWriter<TContext>>();
 		return services;
@@ -42,11 +41,11 @@ public static class EntityHistoryExtensions
 			foreach (var contract in type.GetInterfaces())
 			{
 				if (!contract.IsGenericType ||
-					contract.GetGenericTypeDefinition() != typeof(IEntityHistoryConfiguration<>))
+					contract.GetGenericTypeDefinition() != typeof(IEntityHistoryConfiguration<,>))
 					continue;
 
 				var options = (EntityHistoryTypeOptions)build
-					.MakeGenericMethod(contract.GetGenericArguments()[0])
+					.MakeGenericMethod(contract.GetGenericArguments())
 					.Invoke(null, [Activator.CreateInstance(type)])!;
 				services.AddSingleton(options);
 			}
@@ -55,10 +54,12 @@ public static class EntityHistoryExtensions
 		return services;
 	}
 
-	private static EntityHistoryTypeOptions BuildOptions<TEntity>(IEntityHistoryConfiguration<TEntity> configuration)
+	private static EntityHistoryTypeOptions BuildOptions<TEntity, THistory>(
+		IEntityHistoryConfiguration<TEntity, THistory> configuration)
 		where TEntity : class
+		where THistory : class, new()
 	{
-		var builder = new EntityHistoryTypeBuilder<TEntity>();
+		var builder = new EntityHistoryBuilder<TEntity, THistory>();
 		configuration.Configure(builder);
 		return builder.Build();
 	}

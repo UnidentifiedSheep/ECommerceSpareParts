@@ -9,5 +9,5 @@ public sealed record EntityHistoryEntry(
 	string AggregateType,
 	string AggregateKey,
 	EntityHistoryOperation Operation,
-	IReadOnlyDictionary<string, EntityPropertyChange> Changes,
+	object Changes,
 	IReadOnlyCollection<EntityHistoryReason>? Reasons = null);

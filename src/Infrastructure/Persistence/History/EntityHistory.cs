@@ -13,7 +13,7 @@ public sealed class EntityHistory
 	public string AggregateType { get; private set; } = null!;
 	public string AggregateKey { get; private set; } = null!;
 	public EntityHistoryOperation Operation { get; private set; }
-	public IReadOnlyDictionary<string, EntityPropertyChange> Changes { get; private set; } = null!;
+	public object Changes { get; private set; } = null!;
 	public IReadOnlyList<EntityHistoryReason> Reasons { get; private set; } = [];
 	public Guid? ActorId { get; private set; }
 	public DateTime OccurredAt { get; private set; }

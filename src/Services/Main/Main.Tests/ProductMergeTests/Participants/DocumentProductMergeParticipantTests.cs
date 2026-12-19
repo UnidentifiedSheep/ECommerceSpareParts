@@ -1,6 +1,7 @@
 using Domain.CommonEntities.History;
 using Domain.CommonEnums;
 using FluentAssertions;
+using Main.Entities;
 using Main.Entities.Order.History;
 using Main.Entities.Order.Order;
 using Main.Entities.Purchase.Purchase;
@@ -132,13 +133,12 @@ public sealed class OrderProductMergeParticipantTests : ProductMergeParticipantT
 			history.AggregateType.Should().Be(nameof(Order));
 			history.AggregateKey.Should().Be($"[\"{item.OrderId}\"]");
 			history.Operation.Should().Be(EntityHistoryOperation.Update);
-			history.Changes.Keys.Should().Equal("productId");
-			((JsonElement)history.Changes["productId"].Old!).GetInt32().Should().Be(SourceId);
-			((JsonElement)history.Changes["productId"].New!).GetInt32().Should().Be(TargetId);
-			history.Reasons.Should()
-				.BeEquivalentTo([
-					OrderHistoryReasons.ProductMerged(SourceId, TargetId)
-				]);
+			var changes = (JsonElement)history.Changes;
+			changes.EnumerateObject().Select(property => property.Name).Should().BeEquivalentTo("productId", "product");
+			changes.GetProperty("productId").GetInt32().Should().Be(TargetId);
+			changes.GetProperty("product").GetProperty("prev").GetInt32().Should().Be(SourceId);
+			changes.GetProperty("product").GetProperty("new").GetInt32().Should().Be(TargetId);
+			history.Reasons.Select(reason => reason.Code).Should().Equal(HistoryOrderProductMergedMessage.Key);
 		}
 	}
 
