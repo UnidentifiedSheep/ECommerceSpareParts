@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Main.Entities.History;
 using Main.Modules.History.Abstractions.Interfaces;
 using Main.Modules.History.Abstractions.Models;
 
@@ -35,6 +36,45 @@ internal sealed class EntityHistoryBuilder<TEntity, THistory> : IEntityHistoryBu
 		Expression<Func<THistory, TValue>> target,
 		Expression<Func<TEntity, TValue>> source)
 		=> Add(target, source, typeof(TValue), false);
+
+	public EntityHistoryOptions Build()
+	{
+		var fields = _fields.Select(CompileField).ToArray();
+		return new EntityHistoryOptions
+		{
+			EntityType = typeof(TEntity),
+			AggregateType = AggregateType ?? typeof(TEntity),
+			AggregateKeyPath = AggregateKeyPath,
+			Snapshot = (entry, operation, reasons) =>
+			{
+				var history = new THistory();
+				var changed = false;
+				foreach (var field in fields)
+					changed |= field.Apply(history, entry, operation);
+
+				return changed || reasons.Count > 0 || operation != EntityChangeOperation.Update
+					? EntityChangeData.Create(history, reasons)
+					: null;
+			}
+		};
+	}
+
+	private static IHistoryField<THistory> CompileField(HistoryFieldDefinition definition)
+	{
+		var member = (MemberExpression)Unwrap(definition.Target.Body);
+		var history = definition.Target.Parameters[0];
+		var value = Expression.Parameter(member.Type, "value");
+		var setter = Expression.Lambda(
+				typeof(Action<,>).MakeGenericType(typeof(THistory), member.Type),
+				Expression.Assign(member, value),
+				history,
+				value)
+			.Compile();
+		var fieldType = definition.IsTracked
+			? typeof(TrackedHistoryField<,>).MakeGenericType(typeof(THistory), definition.ValueType)
+			: typeof(ContextHistoryField<,>).MakeGenericType(typeof(THistory), definition.ValueType);
+		return (IHistoryField<THistory>)Activator.CreateInstance(fieldType, definition.SourceProperty, setter)!;
+	}
 
 	private IEntityHistoryBuilder<TEntity, THistory> Add(
 		LambdaExpression target,
