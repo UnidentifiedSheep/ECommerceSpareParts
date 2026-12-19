@@ -1,3 +1,5 @@
+using Domain.Keys;
+
 namespace Main.Entities.History;
 
 public sealed class ChangeSet

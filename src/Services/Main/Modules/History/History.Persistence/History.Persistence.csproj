@@ -11,6 +11,7 @@
     <ItemGroup>
         <ProjectReference Include="..\..\..\..\..\Infrastructure\Persistence\Persistence.csproj"/>
         <ProjectReference Include="..\..\..\..\Persistence.Common\Persistence.Common.csproj"/>
+        <ProjectReference Include="..\History.Abstractions\History.Abstractions.csproj"/>
         <ProjectReference Include="..\History.Entities\History.Entities.csproj"/>
     </ItemGroup>
 

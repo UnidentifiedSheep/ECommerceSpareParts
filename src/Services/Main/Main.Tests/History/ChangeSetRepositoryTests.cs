@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Locan.Core.LocalizableMessages;
 using Main.Entities;
+using Domain.Keys;
 using Main.Entities.History;
 using Main.Entities.Order.Order;
 using Main.Modules.History.Persistence.Interfaces;
