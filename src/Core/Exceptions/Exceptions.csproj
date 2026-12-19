@@ -8,7 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Abstractions\Abstractions.csproj"/>
+        <PackageReference Include="Locan.Core" Version="1.0.7"/>
     </ItemGroup>
 
 </Project>

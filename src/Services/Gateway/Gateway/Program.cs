@@ -1,12 +1,12 @@
 using System.Text.Json.Nodes;
-using Abstractions;
-using Abstractions.Models.Options;
 using Api.Common;
 using Api.Common.Extensions;
 using Api.Common.Models;
 using Application.Common.Backplane;
 using Application.Common.Diagnostics;
 using Cache;
+using Contracts;
+using Extensions.Options;
 using Gateway.Application;
 using Gateway.EventStreamBrokers;
 using Gateway.Extensions;

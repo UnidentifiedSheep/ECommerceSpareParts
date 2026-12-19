@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Abstractions.Models.Options;
+namespace Security.Core.Models;
 
 public sealed class SystemOptions
 {

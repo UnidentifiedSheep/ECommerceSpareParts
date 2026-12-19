@@ -1,5 +1,5 @@
-using Abstractions.Models.Options;
 using Microsoft.Extensions.Options;
+using Security.Core.Models;
 
 namespace Tests.Stubs;
 

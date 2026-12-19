@@ -1,5 +1,5 @@
 using System.Collections.Frozen;
-using Abstractions.Interfaces;
+using Contracts.Interfaces;
 
 namespace Gateway.EventStreamBrokers;
 

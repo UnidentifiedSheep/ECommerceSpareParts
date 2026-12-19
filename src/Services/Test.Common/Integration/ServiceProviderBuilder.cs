@@ -1,7 +1,7 @@
-using Abstractions.Interfaces;
 using Application.Common;
 using Application.Common.Behaviors;
 using Application.Common.Interfaces.Repositories;
+using Contracts.Interfaces;
 using Locan.Hosting;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;

@@ -1,5 +1,5 @@
-using Abstractions.Interfaces;
 using Application.Common.Services.Events;
+using Contracts.Interfaces;
 using Contracts.Settings;
 using Domain.CommonEntities.Events;
 using FluentAssertions;

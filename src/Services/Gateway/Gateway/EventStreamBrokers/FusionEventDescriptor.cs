@@ -1,4 +1,4 @@
-using Abstractions.Interfaces;
+using Contracts.Interfaces;
 
 namespace Gateway.EventStreamBrokers;
 

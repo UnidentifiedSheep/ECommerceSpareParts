@@ -1,4 +1,4 @@
-using Abstractions.Models.Options;
+using Extensions.Options;
 using Microsoft.Extensions.Options;
 using Security;
 using Security.Services;

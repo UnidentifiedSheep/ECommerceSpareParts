@@ -2,8 +2,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Abstractions.Models.Options;
 using Extensions;
+using Extensions.Options;
 using Microsoft.Extensions.Options;
 using Security.Core.Interfaces;
 

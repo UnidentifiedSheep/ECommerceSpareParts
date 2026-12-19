@@ -1,5 +1,5 @@
 using System.Text;
-using Abstractions.Models.Options;
+using Extensions.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;

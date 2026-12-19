@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
-using Abstractions.Models.Options;
 using Enums;
+using Extensions.Options;
 using Integrations.Armtek;
 using Integrations.Armtek.Requests;
 using Integrations.Common;

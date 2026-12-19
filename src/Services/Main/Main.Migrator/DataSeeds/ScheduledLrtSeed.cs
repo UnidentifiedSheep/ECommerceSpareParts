@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Abstractions;
 using Application.Common;
 using Application.Common.Interfaces;
+using Contracts;
 using Cronos;
 using Domain.CommonEntities.Job;
 using Main.Modules.Analytics.Application.Lrts.RemoveOldAnalyticsRuns;

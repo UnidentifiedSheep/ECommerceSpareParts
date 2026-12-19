@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Abstractions.Models.Options;
+namespace Extensions.Options;
 
 public sealed class ProjectJsonOptions
 {

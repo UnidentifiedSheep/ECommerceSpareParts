@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
-using Abstractions.Models.Options;
 using Enums;
+using Extensions.Options;
 using Integrations.Armtek.Interfaces;
 using Integrations.Armtek.Models;
 using Integrations.Armtek.Requests;

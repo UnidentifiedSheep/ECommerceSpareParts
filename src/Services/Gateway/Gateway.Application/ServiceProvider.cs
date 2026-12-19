@@ -1,6 +1,6 @@
-using Abstractions;
 using Application.Common;
 using Application.Common.Behaviors;
+using Contracts;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ZiggyCreatures.Caching.Fusion;

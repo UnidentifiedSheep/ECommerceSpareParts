@@ -1,4 +1,3 @@
-using Abstractions.Models.Options;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
 using Main.Entities.Balance.Balance;
@@ -6,6 +5,7 @@ using Main.Modules.Balance.Application.Interfaces;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Organization.Abstractions;
 using Microsoft.Extensions.Options;
+using Security.Core.Models;
 
 namespace Main.Modules.Balance.Application.Services;
 

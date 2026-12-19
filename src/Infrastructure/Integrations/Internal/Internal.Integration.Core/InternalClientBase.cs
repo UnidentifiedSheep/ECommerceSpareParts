@@ -1,5 +1,5 @@
 ﻿using System.Net.Http.Headers;
-using Abstractions.Models.Options;
+using Extensions.Options;
 using Integrations.Client.Core;
 using Internal.Integration.Core.Interfaces;
 using Microsoft.Extensions.Options;

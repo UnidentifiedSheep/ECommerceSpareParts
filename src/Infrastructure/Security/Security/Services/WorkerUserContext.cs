@@ -1,6 +1,6 @@
-﻿using Abstractions.Models.Options;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using Security.Core.Interfaces;
+using Security.Core.Models;
 
 namespace Security.Services;
 

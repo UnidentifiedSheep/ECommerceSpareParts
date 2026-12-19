@@ -1,8 +1,8 @@
-﻿using Abstractions;
-using Api.Common;
+﻿using Api.Common;
 using Api.Common.Extensions;
 using Api.Common.Middleware;
 using Application.Common.Consumer;
+using Contracts;
 using Contracts.Tasks;
 using MassTransit;
 using RabbitMq.Extensions;

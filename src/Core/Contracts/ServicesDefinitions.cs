@@ -1,6 +1,6 @@
-using Abstractions.Interfaces;
+using Contracts.Interfaces;
 
-namespace Abstractions;
+namespace Contracts;
 
 public static class ServicesDefinitions
 {

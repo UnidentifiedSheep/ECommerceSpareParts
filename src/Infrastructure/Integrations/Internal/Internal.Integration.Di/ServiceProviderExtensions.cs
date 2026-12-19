@@ -1,4 +1,4 @@
-﻿using Abstractions.Models.Options;
+﻿using Extensions.Options;
 using Integrations.Common;
 using Internal.Integration.Auth;
 using Internal.Integration.Core;

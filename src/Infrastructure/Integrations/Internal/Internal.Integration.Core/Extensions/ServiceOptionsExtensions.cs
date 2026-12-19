@@ -1,5 +1,5 @@
-using Abstractions;
-using Abstractions.Interfaces;
+using Contracts;
+using Contracts.Interfaces;
 
 namespace Internal.Integration.Core.Extensions;
 

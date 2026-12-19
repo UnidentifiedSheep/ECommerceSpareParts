@@ -1,7 +1,7 @@
-using Abstractions.Interfaces;
 using Application.Common.Abstractions;
 using Application.Common.Interfaces.Events;
 using Application.Common.Services.Events;
+using Contracts.Interfaces;
 using Contracts.Job;
 using Domain.CommonEntities.Job.Events;
 using Domain.CommonEnums;

@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text;
-using Abstractions.Models.Options;
+using Extensions.Options;
 using Integrations.Client.Core;
 using Integrations.Common;
 using Integrations.Tmtr.Enums;

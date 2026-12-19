@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Abstractions.Models.Options;
+using Extensions.Options;
 using Integrations.Common;
 using Microsoft.AspNetCore.WebUtilities;
 

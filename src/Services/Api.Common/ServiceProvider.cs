@@ -1,14 +1,15 @@
 using System.Text.Json;
-using Abstractions.Models.Options;
 using Api.Common.ExceptionHandlers;
 using Api.Common.Models.Options;
 using Cache;
+using Extensions.Options;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Persistence;
 using RabbitMq;
 using S3;
 using S3.Core.Options;
 using Security;
+using Security.Core.Models;
 
 namespace Api.Common;
 

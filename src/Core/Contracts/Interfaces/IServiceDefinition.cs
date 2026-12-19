@@ -1,4 +1,4 @@
-namespace Abstractions.Interfaces;
+namespace Contracts.Interfaces;
 
 public interface IServiceDefinition
 {
