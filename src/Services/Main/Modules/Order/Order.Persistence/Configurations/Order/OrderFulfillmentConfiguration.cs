@@ -1,9 +1,6 @@
-using Main.Entities.Order.History;
 using Main.Entities.Order.Order;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Persistence.History;
-using Persistence.Interfaces;
 
 namespace Main.Modules.Order.Persistence.Configurations.Order;
 
@@ -24,14 +21,4 @@ public sealed class OrderFulfillmentConfiguration : IEntityTypeConfiguration<Ord
 			.OnDelete(DeleteBehavior.Cascade)
 			.HasConstraintName("order_fulfillments_order_item_id_fk");
 	}
-}
-
-public sealed class OrderFulfillmentHistoryConfiguration
-	: IEntityHistoryConfiguration<OrderFulfillment, OrderFulfillmentHistory>
-{
-	public void Configure(EntityHistoryBuilder<OrderFulfillment, OrderFulfillmentHistory> builder)
-		=> builder
-			.BelongsTo<Entities.Order.Order.Order>(x => x.OrderItem.OrderId)
-			.Context(h => h.SaleContentId, e => e.SaleContentId)
-			.Track(h => h.Quantity, e => e.Quantity);
 }

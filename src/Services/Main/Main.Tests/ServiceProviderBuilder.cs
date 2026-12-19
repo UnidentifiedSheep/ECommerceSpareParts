@@ -1,4 +1,3 @@
-using System.Globalization;
 using Api.Common;
 using Application.Common.Extensions;
 using Application.Common.Host;
@@ -44,6 +43,7 @@ using Security.Core.Interfaces;
 using Security.Extensions;
 using Security.Models;
 using Serilog;
+using System.Globalization;
 using Tests.Abstractions.Test;
 using Tests.Extensions;
 using Tests.Interfaces.ServiceProvider;

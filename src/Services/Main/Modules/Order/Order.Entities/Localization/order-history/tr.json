@@ -1,8 +1,0 @@
-{
-  "culture": "tr",
-  "messages": {
-    "history.order.completed.auto": "Sipariş otomatik olarak tamamlandı",
-    "history.order.reopened.auto": "Sipariş yeniden açıldı",
-    "history.order.product.merged": "Ürün birleştirildi"
-  }
-}

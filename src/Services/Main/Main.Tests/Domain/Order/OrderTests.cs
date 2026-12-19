@@ -1,10 +1,7 @@
-using Domain.CommonEntities.History;
 using DomainOrder = Main.Entities.Order.Order.Order;
 using Exceptions;
 using FluentAssertions;
-using Main.Entities;
 using Main.Entities.Order.Enums.Orders;
-using Main.Entities.Order.History;
 using Main.Entities.Order.Order;
 
 namespace Tests.Domain.Order;
@@ -212,14 +209,12 @@ public class OrderTests
 	public void Issue_Everything_CompletesOrder()
 	{
 		var order = Confirmed(out var item, 3);
-		order.FlushHistoryReasons();
 
 		order.Issue(item, 10, 1);
 		order.Issue(item, 11, 2);
 
 		order.FulfillmentStatus.Should().Be(OrderFulfillmentStatus.Full);
 		order.Status.Should().Be(OrderStatus.Completed);
-		order.FlushHistoryReasons().Should().BeEquivalentTo([EntityHistoryReason.From(HistoryOrderCompletedAutoMessage.Instance)]);
 	}
 
 	[Fact]
@@ -314,14 +309,12 @@ public class OrderTests
 	{
 		var order = Confirmed(out var item, 1);
 		order.Issue(item, 10, 1);
-		order.FlushHistoryReasons();
 
 		order.Return(10);
 
 		item.Fulfillments.Should().BeEmpty();
 		order.Status.Should().Be(OrderStatus.Confirmed);
 		order.FulfillmentStatus.Should().Be(OrderFulfillmentStatus.None);
-		order.FlushHistoryReasons().Should().BeEquivalentTo([EntityHistoryReason.From(HistoryOrderReopenedAutoMessage.Instance)]);
 	}
 
 	[Fact]

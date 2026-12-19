@@ -1,8 +1,0 @@
-{
-  "culture": "ru",
-  "messages": {
-    "history.order.completed.auto": "Заказ завершён автоматически",
-    "history.order.reopened.auto": "Заказ возвращён в работу",
-    "history.order.product.merged": "Товар объединён"
-  }
-}

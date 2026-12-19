@@ -1,8 +1,5 @@
-﻿using Main.Entities.Order.History;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Persistence.History;
-using Persistence.Interfaces;
 
 namespace Main.Modules.Order.Persistence.Configurations.Order;
 
@@ -58,17 +55,4 @@ public class OrderConfiguration : IEntityTypeConfiguration<Entities.Order.Order.
 			.HasField("_items")
 			.UsePropertyAccessMode(PropertyAccessMode.Field);
 	}
-}
-
-public sealed class OrderHistoryConfiguration
-	: IEntityHistoryConfiguration<Entities.Order.Order.Order, OrderHistory>
-{
-	public void Configure(EntityHistoryBuilder<Entities.Order.Order.Order, OrderHistory> builder)
-		=> builder
-			.Track(h => h.Status, e => e.Status)
-			.Track(h => h.FulfillmentStatus, e => e.FulfillmentStatus)
-			.Track(h => h.UserId, e => e.UserId)
-			.Track(h => h.CurrencyId, e => e.CurrencyId)
-			.Track(h => h.StorageCode, e => e.StorageCode)
-			.Track(h => h.ConfirmedByUserId, e => e.ConfirmedByUserId);
 }

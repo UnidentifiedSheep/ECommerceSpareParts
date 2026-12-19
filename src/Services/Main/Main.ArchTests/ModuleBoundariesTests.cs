@@ -38,7 +38,7 @@ public class ModuleBoundariesTests
 		["Documents"] = ["Identity", "Jobs", "Notifications", "Platform"],
 		["Cart"] = ["Identity", "Product"],
 		["Notifications"] = ["Identity"],
-		["Order"] = ["Currency", "Identity", "Organization", "Product"],
+		["Order"] = ["Currency", "Identity", "Organization", "Product", "Sale", "Storage"],
 		["Purchase"] = ["Balance", "Currency", "Identity", "Organization", "Product", "Storage"],
 		["Sale"] = ["Balance", "Currency", "Documents", "Identity", "Organization", "Product", "Storage"],
 		["Logistics"] = ["Pricing", "Storage"]

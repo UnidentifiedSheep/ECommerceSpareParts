@@ -3,13 +3,11 @@ using Application.Common.Abstractions;
 using Application.Common.Interfaces;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Events;
-using Application.Common.Interfaces.History;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Models;
 using Application.Common.Services;
 using Application.Common.Services.Events;
-using Application.Common.Services.History;
 using Application.Common.Services.Persistence;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -87,7 +85,6 @@ public static class ServiceCollectionExtensions
 
 	public static IServiceCollection RegisterApplicationTransactions(this IServiceCollection services)
 	{
-		services.AddScoped<IEntityHistoryScope, EntityHistoryScope>();
 		services.AddScoped<IRepositoryProvider, RepositoryProvider>();
 		services.AddScoped<IApplicationTransactionContext, ApplicationTransactionContext>();
 		services.AddScoped<ApplicationTransaction>();

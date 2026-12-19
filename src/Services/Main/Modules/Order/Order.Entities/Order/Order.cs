@@ -239,11 +239,9 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		{
 			case OrderStatus.Confirmed when FulfillmentStatus == OrderFulfillmentStatus.Full:
 				Status = OrderStatus.Completed;
-				AddHistoryReason(HistoryOrderCompletedAutoMessage.Instance);
 				break;
 			case OrderStatus.Completed when FulfillmentStatus != OrderFulfillmentStatus.Full:
 				Status = OrderStatus.Confirmed;
-				AddHistoryReason(HistoryOrderReopenedAutoMessage.Instance);
 				break;
 		}
 	}

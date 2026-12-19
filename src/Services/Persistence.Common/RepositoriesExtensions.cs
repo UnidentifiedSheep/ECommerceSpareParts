@@ -47,7 +47,6 @@ public static class RepositoriesExtensions
 		{
 			services.AddScoped<AuditableEntitySaveChangesInterceptor>();
 			services.AddScoped<DomainEventFlusherSaveChangesInterceptor>();
-			services.AddEntityHistory<TContext>();
 
 			services.AddDbContext<TContext>((serviceProvider, options) =>
 			{
@@ -60,9 +59,6 @@ public static class RepositoriesExtensions
 
 				options.AddInterceptors(
 					serviceProvider.GetRequiredService<DomainEventFlusherSaveChangesInterceptor>());
-
-				options.AddInterceptors(
-					serviceProvider.GetRequiredService<EntityHistorySaveChangesInterceptor>());
 
 				options.AddInterceptors(serviceProvider.GetServices<IInterceptor>());
 			});

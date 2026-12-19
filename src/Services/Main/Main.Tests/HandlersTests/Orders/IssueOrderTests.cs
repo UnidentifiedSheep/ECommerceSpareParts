@@ -1,5 +1,4 @@
 using Application.Common.Models;
-using Domain.CommonEnums;
 using DomainOrder = Main.Entities.Order.Order.Order;
 using Enums;
 using Exceptions;
@@ -9,7 +8,6 @@ using Main.Entities;
 using Main.Entities.Auth;
 using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Exceptions;
-using Main.Entities.Order.History;
 using Main.Entities.Order.Order;
 using Main.Entities.Product.Stock;
 using Main.Entities.Sale.Sale;
@@ -24,7 +22,6 @@ using Main.Modules.Sale.Application.Queries.Sales;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Persistence.History;
 using Security.Core.Interfaces;
 using Tests.Abstractions.Test;
 using Tests.DataBuilders.Storage;
@@ -82,25 +79,17 @@ public class IssueOrderTests : IntegrationTest
 	}
 
 	[Fact]
-	public async Task FullIssue_CompletesOrderAndWritesHistory()
+	public async Task FullIssue_CompletesOrder()
 	{
 		var order = Orders.ConfirmedOrder;
 		var item = order.Items[0];
 		await SeedStockAsync(item.ProductId, 10);
-		await Context.Set<EntityHistory>().ExecuteDeleteAsync(CancellationToken);
 
 		await IssueAsync(order, item, item.Count);
 
 		var saved = await LoadOrderAsync(order.Id);
 		saved.Status.Should().Be(OrderStatus.Completed);
 		saved.FulfillmentStatus.Should().Be(OrderFulfillmentStatus.Full);
-
-		var history = await Context.Set<EntityHistory>().AsNoTracking().ToListAsync(CancellationToken);
-		history.Select(x => x.ChangeSetId).Distinct().Should().ContainSingle();
-		history.Should().Contain(x => x.EntityType == nameof(OrderFulfillment) &&
-			x.Operation == EntityHistoryOperation.Create);
-		history.Should().Contain(x => x.EntityType == "Order" &&
-			x.Reasons.Any(reason => reason.Code == HistoryOrderCompletedAutoMessage.Key));
 	}
 
 	[Fact]
@@ -198,10 +187,6 @@ public class IssueOrderTests : IntegrationTest
 		saved.Status.Should().Be(OrderStatus.Confirmed);
 		saved.FulfillmentStatus.Should().Be(OrderFulfillmentStatus.None);
 		saved.Items[0].Fulfillments.Should().BeEmpty();
-		(await Context.Set<EntityHistory>().AsNoTracking().ToListAsync(CancellationToken))
-			.Should()
-			.Contain(x => x.EntityType == nameof(OrderFulfillment) &&
-				x.Operation == EntityHistoryOperation.Delete);
 	}
 
 	[Fact]
