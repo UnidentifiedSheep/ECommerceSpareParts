@@ -1,8 +1,7 @@
 ﻿using Api.Common.Logging;
 using Api.Common.Models;
 using Serilog;
-using Serilog.Sinks.Loki;
-using Serilog.Sinks.Loki.Labels;
+using Serilog.Sinks.Grafana.Loki;
 
 namespace Api.Common.Extensions;
 
@@ -71,12 +70,12 @@ public static class HostBuilderExtensions
 			.ToMaximumCollectionCount(MaxDestructuredCollectionCount);
 
 		if (!string.IsNullOrWhiteSpace(lokiUrl))
-			loggerConfiguration.WriteTo.LokiHttp(() => new LokiSinkConfiguration
-			{
-				LokiUrl = lokiUrl,
-				LogLabelProvider = new CustomLogLabelProvider(
-					[new LokiLabel("service", serviceName), new LokiLabel("env", environment)])
-			});
+			loggerConfiguration.WriteTo.GrafanaLoki(
+				lokiUrl,
+				[
+					new LokiLabel { Key = "service", Value = serviceName },
+					new LokiLabel { Key = "env", Value = environment }
+				]);
 
 		return loggerConfiguration;
 	}

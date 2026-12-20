@@ -17,7 +17,6 @@
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.12"/>
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9"/>
         <PackageReference Include="prometheus-net.AspNetCore" Version="8.2.1"/>
-        <PackageReference Include="Serilog.Sinks.Loki" Version="4.0.0-beta3"/>
         <PackageReference Include="Swashbuckle.AspNetCore.Swagger" Version="10.0.1"/>
         <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.0.1"/>
         <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.0.1"/>

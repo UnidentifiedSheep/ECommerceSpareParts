@@ -7,6 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16"/>
         <PackageReference Include="Locan.Core" Version="1.0.7"/>
         <PackageReference Include="BCrypt.Net-Next" Version="4.2.0"/>
         <PackageReference Include="Microsoft.AspNetCore.Authorization" Version="10.0.12"/>
