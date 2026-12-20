@@ -3,6 +3,7 @@ using GraphQL.Common.Attributes;
 using HotChocolate;
 using Main.Api.GraphQl.Types.Inputs.Order;
 using Main.Api.GraphQl.Types.Order;
+using Main.Api.GraphQl.Types.Sale;
 using Main.Entities.Order.Enums.Orders;
 using Main.Modules.Order.Application.Commands.Orders.ChangeOrderStatus;
 using Main.Modules.Order.Application.Commands.Orders.UpsertOrder;
@@ -29,14 +30,11 @@ public sealed class OrderMutations
 
 	[GraphQLName("issue")]
 	[RequireAllPermissions(PermissionCodes.ORDERS_EDIT, PermissionCodes.SALES_CREATE)]
-	public async Task<GqlOrder> IssueAsync(
-		GqlIssueOrderInput input,
+	public async Task<GqlSale> IssueAsync(
+		GqlIssueOrdersInput input,
 		ISender sender,
 		CancellationToken cancellationToken)
-	{
-		await sender.Send(input.ToCommand(), cancellationToken);
-		return new GqlOrder(input.OrderId);
-	}
+		=> new((await sender.Send(input.ToCommand(), cancellationToken)).SaleId);
 
 	[GraphQLName("confirm")]
 	[RequireAllPermissions(PermissionCodes.ORDERS_CONFIRM)]

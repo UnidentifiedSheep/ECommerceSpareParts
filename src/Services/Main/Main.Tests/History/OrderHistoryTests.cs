@@ -13,7 +13,7 @@ using Main.Entities.Sale.Sale;
 using Main.Entities.Storage.Enums;
 using Main.Modules.History.Abstractions.Interfaces;
 using Main.Modules.History.Abstractions.Models;
-using Main.Modules.Order.Application.Commands.Orders.IssueOrder;
+using Main.Modules.Order.Application.Commands.Orders.IssueOrders;
 using Main.Modules.Order.Application.Orders.Dtos;
 using Main.Modules.Sale.Application.Commands.Sales;
 using Microsoft.EntityFrameworkCore;
@@ -323,15 +323,15 @@ public sealed class OrderHistoryTests : IntegrationTest
 		await transaction.CommitAsync(CancellationToken);
 	}
 
-	private Task<IssueOrderResult> IssueAsync(DomainOrder order, OrderItem item, int quantity)
+	private Task<IssueOrdersResult> IssueAsync(DomainOrder order, OrderItem item, int quantity)
 		=> Mediator.Send(
-			new IssueOrderCommand(
-				order.Id,
-				order.RowVersion,
+			new IssueOrdersCommand(
+				order.OrganizationId,
 				Orders.OtherUser.Id,
 				Warehouse,
 				DateTime.UtcNow,
-				[new IssueOrderItemDto { OrderItemId = item.Id, Quantity = quantity }],
+				[new IssueOrderDto { OrderId = order.Id, RowVersion = order.RowVersion, Items = [new IssueOrderItemDto { OrderItemId = item.Id, Quantity = quantity }] }],
+				[],
 				ForcePayment: true),
 			CancellationToken);
 

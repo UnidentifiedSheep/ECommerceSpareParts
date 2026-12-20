@@ -4,7 +4,7 @@ using Main.Entities.Auth;
 using Main.Entities.Product.Stock;
 using Main.Entities.Sale.Sale;
 using Main.Entities.Storage.Enums;
-using Main.Modules.Order.Application.Commands.Orders.IssueOrder;
+using Main.Modules.Order.Application.Commands.Orders.IssueOrders;
 using Main.Modules.Order.Application.Orders.Dtos;
 using Main.Modules.Order.Application.Queries.Orders;
 using MediatR;
@@ -102,13 +102,13 @@ public sealed class GetFulfillmentsTests(
 			await Context.SaveChangesInTransactionAsync(CancellationToken);
 
 			var result = await Scope.ServiceProvider.GetRequiredService<IMediator>().Send(
-				new IssueOrderCommand(
-					order.Id,
-					order.RowVersion,
+				new IssueOrdersCommand(
+					order.OrganizationId,
 					Get<OrderTestContext>().OtherUser.Id,
 					warehouse,
 					DateTime.UtcNow,
-					[new IssueOrderItemDto { OrderItemId = item.Id, Quantity = 1 }],
+					[new IssueOrderDto { OrderId = order.Id, RowVersion = order.RowVersion, Items = [new IssueOrderItemDto { OrderItemId = item.Id, Quantity = 1 }] }],
+					[],
 					ForcePayment: true),
 				CancellationToken);
 			SaleContentId = await Context.Set<SaleContent>()

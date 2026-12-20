@@ -17,6 +17,8 @@
     "order.issue.quantity.exceeded": "The issued quantity exceeds the remaining item quantity.",
     "order.sale.content.issued": "This sale line was issued for an order. Return it and issue again instead of editing.",
     "order.storage.required": "Specify the storage to issue the order from.",
-    "order.issue.buyer.required": "Specify who receives the issued items."
+    "order.issue.buyer.required": "Specify who receives the issued items.",
+    "order.issue.organization.mismatch": "All issued orders must belong to the sale's organization.",
+    "order.issue.currency.mismatch": "Orders in different currencies cannot be issued in one sale."
   }
 }

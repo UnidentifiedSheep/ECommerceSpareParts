@@ -17,6 +17,8 @@
     "order.issue.quantity.exceeded": "Teslim edilen miktar kalan kalem miktarını aşıyor.",
     "order.sale.content.issued": "Bu satış satırı bir sipariş için teslim edildi. Düzenlemek yerine iade edip yeniden teslim edin.",
     "order.storage.required": "Siparişin teslim edileceği depoyu belirtin.",
-    "order.issue.buyer.required": "Teslim edilen kalemleri kimin aldığını belirtin."
+    "order.issue.buyer.required": "Teslim edilen kalemleri kimin aldığını belirtin.",
+    "order.issue.organization.mismatch": "Teslim edilen tüm siparişler satışın kuruluşuna ait olmalıdır.",
+    "order.issue.currency.mismatch": "Farklı para birimlerindeki siparişler tek bir satışla teslim edilemez."
   }
 }

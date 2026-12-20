@@ -1,5 +1,4 @@
 using Application.Common.Models;
-using DomainOrder = Main.Entities.Order.Order.Order;
 using Enums;
 using Exceptions;
 using FluentAssertions;
@@ -9,12 +8,14 @@ using Main.Entities.Auth;
 using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Exceptions;
 using Main.Entities.Order.Order;
+using DomainOrder = Main.Entities.Order.Order.Order;
 using Main.Entities.Product.Stock;
 using Main.Entities.Sale.Sale;
 using Main.Entities.Storage.Enums;
-using Main.Modules.Order.Application.Commands.Orders.IssueOrder;
+using Main.Modules.Order.Application.Commands.Orders.IssueOrders;
 using Main.Modules.Order.Application.Orders.Dtos;
 using Main.Modules.Order.Application.Queries.Orders;
+using Main.Modules.Sale.Abstractions.Models;
 using Main.Modules.Sale.Application.Commands.Sales;
 using Main.Modules.Sale.Application.Commands.Sales.EditSale;
 using Main.Modules.Sale.Application.Dtos.Sale;
@@ -35,9 +36,9 @@ using Tests.TestContexts.Storage;
 
 namespace Tests.HandlersTests.Orders;
 
-public class IssueOrderTests : IntegrationTest
+public class IssueOrdersTests : IntegrationTest
 {
-	public IssueOrderTests(CombinedContainerFixture fixture) : base(fixture)
+	public IssueOrdersTests(CombinedContainerFixture fixture) : base(fixture)
 	{
 		RegisterBasicContext<OrderTestContext>();
 		RegisterBasicContext<StorageTestContext>();
@@ -116,17 +117,9 @@ public class IssueOrderTests : IntegrationTest
 
 		await Assert.ThrowsAsync<InvalidInputException>(() => scope.ServiceProvider
 			.GetRequiredService<IMediator>()
-			.Send(Command(order, item, 2) with { RowVersion = rowVersion }, CancellationToken));
-	}
-
-	[Fact]
-	public async Task WithoutStorage_IsRejected()
-	{
-		var order = Orders.ConfirmedOrder;
-
-		await Assert.ThrowsAsync<InvalidInputException>(() => Mediator.Send(
-			Command(order, order.Items[0], 1) with { StorageCode = null },
-			CancellationToken));
+			.Send(
+				Command(order.OrganizationId, [Issue(order, (item, 2)) with { RowVersion = rowVersion }]),
+				CancellationToken));
 	}
 
 	[Fact]
@@ -259,19 +252,101 @@ public class IssueOrderTests : IntegrationTest
 		fulfillments.Fulfillments.Should().BeEmpty();
 	}
 
+	[Fact]
+	public async Task TwoOrders_AreIssuedInOneSale()
+	{
+		var first = Orders.ConfirmedOrder;
+		var firstItem = first.Items[0];
+		var second = await CreateConfirmedOrderAsync(firstItem.ProductId, first.CurrencyId);
+		await SeedStockAsync(firstItem.ProductId, 10);
+
+		var result = await Mediator.Send(
+			Command(first.OrganizationId, [Issue(first, (firstItem, 1)), Issue(second, (second.Items[0], 2))]),
+			CancellationToken);
+
+		(await LoadSaleAsync(result.SaleId)).Contents.Should().HaveCount(2);
+		(await LoadOrderAsync(first.Id)).Items[0].Fulfillments.Single().Quantity.Should().Be(1);
+		var saved = await LoadOrderAsync(second.Id);
+		saved.Items[0].Fulfillments.Single().Quantity.Should().Be(2);
+		saved.Status.Should().Be(OrderStatus.Completed);
+	}
+
+	[Fact]
+	public async Task ExtraLines_AreAddedToTheSameSaleWithoutFulfillments()
+	{
+		var order = Orders.ConfirmedOrder;
+		var item = order.Items[0];
+		var extraProduct = Orders.ManualOrder.Items[0].ProductId;
+		await SeedStockAsync(item.ProductId, 10);
+		await SeedStockAsync(extraProduct, 10);
+
+		var result = await Mediator.Send(
+			Command(
+				order.OrganizationId,
+				[Issue(order, (item, 1))],
+				new NewSaleContentDto { ProductId = extraProduct, Count = 3, OriginalPrice = 15m, DiscountedPrice = 12m }),
+			CancellationToken);
+
+		var sale = await LoadSaleAsync(result.SaleId);
+		sale.Contents.Should().HaveCount(2);
+		sale.Contents.Should().ContainSingle(content => content.ProductId == extraProduct && content.Count == 3);
+		(await LoadOrderAsync(order.Id)).Items[0].Fulfillments.Should().ContainSingle();
+	}
+
+	[Fact]
+	public async Task OrdersInDifferentCurrencies_AreRejected()
+	{
+		var first = Orders.ConfirmedOrder;
+		var otherCurrency = GetContext<CurrencyTestContext>().Currencies.First(x => x.Id != first.CurrencyId).Id;
+		var second = await CreateConfirmedOrderAsync(first.Items[0].ProductId, otherCurrency);
+		await SeedStockAsync(first.Items[0].ProductId, 10);
+
+		await Assert.ThrowsAsync<InvalidInputException>(() => Mediator.Send(
+			Command(first.OrganizationId, [Issue(first, (first.Items[0], 1)), Issue(second, (second.Items[0], 1))]),
+			CancellationToken));
+	}
+
+	[Fact]
+	public async Task OrderOfAnotherOrganization_IsRejected()
+	{
+		var order = Orders.ConfirmedOrder;
+		await SeedStockAsync(order.Items[0].ProductId, 10);
+
+		await Assert.ThrowsAsync<InvalidInputException>(() => Mediator.Send(
+			Command(Guid.NewGuid(), [Issue(order, (order.Items[0], 1))]),
+			CancellationToken));
+	}
+
 	private void GrantReadPermission(PermissionCodes permission)
 		=> ((UserContextMock)Scope.ServiceProvider.GetRequiredService<IUserContext>())
 			.SetPermissions([Permission.ToNormalizedPermission(permission)]);
 
-	private IssueOrderCommand Command(DomainOrder order, OrderItem item, int quantity)
-		=> new(
-			order.Id,
-			order.RowVersion,
-			Orders.OtherUser.Id,
-			Warehouse,
-			DateTime.UtcNow,
-			[new IssueOrderItemDto { OrderItemId = item.Id, Quantity = quantity }],
-			ForcePayment: true);
+	private IssueOrdersCommand Command(DomainOrder order, OrderItem item, int quantity)
+		=> Command(order.OrganizationId, [Issue(order, (item, quantity))]);
+
+	private IssueOrdersCommand Command(
+		Guid organizationId,
+		IReadOnlyCollection<IssueOrderDto> orders,
+		params NewSaleContentDto[] extraLines)
+		=> new(organizationId, Orders.OtherUser.Id, Warehouse, DateTime.UtcNow, orders, extraLines, ForcePayment: true);
+
+	private static IssueOrderDto Issue(DomainOrder order, params (OrderItem Item, int Quantity)[] items)
+		=> new()
+		{
+			OrderId = order.Id,
+			RowVersion = order.RowVersion,
+			Items = items.Select(x => new IssueOrderItemDto { OrderItemId = x.Item.Id, Quantity = x.Quantity }).ToArray()
+		};
+
+	private async Task<DomainOrder> CreateConfirmedOrderAsync(int productId, int currencyId)
+	{
+		var order = DomainOrder.CreateManual(Orders.ConfirmedOrder.OrganizationId, null, currencyId);
+		order.AddItem(productId, 2, 70m);
+		order.Confirm(null);
+		await Context.AddAsync(order, CancellationToken);
+		await Context.SaveChangesInTransactionAsync(CancellationToken);
+		return order;
+	}
 
 	private async Task EditIssuedLineAsync(Guid saleId, int? count = null, decimal? price = null)
 	{
@@ -295,7 +370,7 @@ public class IssueOrderTests : IntegrationTest
 			CancellationToken);
 	}
 
-	private Task<IssueOrderResult> IssueAsync(DomainOrder order, OrderItem item, int quantity)
+	private Task<IssueOrdersResult> IssueAsync(DomainOrder order, OrderItem item, int quantity)
 		=> Mediator.Send(Command(order, item, quantity), CancellationToken);
 
 	private async Task SeedStockAsync(int productId, int count)
@@ -325,16 +400,18 @@ public class IssueOrderTests : IntegrationTest
 			.SingleAsync(x => x.Id == id, CancellationToken);
 }
 
-public class IssueOrderValidationTests : ValidationTest<IssueOrderValidation, IssueOrderCommand>
+public class IssueOrdersValidationTests : ValidationTest<IssueOrdersValidation, IssueOrdersCommand>
 {
-	private static IssueOrderCommand Valid
+	private static readonly Guid OrderId = Guid.NewGuid();
+
+	private static IssueOrdersCommand Valid
 		=> new(
 			Guid.NewGuid(),
-			1,
 			Guid.NewGuid(),
-			null,
+			"MAIN",
 			DateTime.UtcNow,
-			[new IssueOrderItemDto { OrderItemId = 1, Quantity = 1 }]);
+			[Order(OrderId, new IssueOrderItemDto { OrderItemId = 1, Quantity = 1 })],
+			[]);
 
 	[Fact]
 	public async Task Valid_IsAccepted()
@@ -348,22 +425,43 @@ public class IssueOrderValidationTests : ValidationTest<IssueOrderValidation, Is
 			.Only();
 
 	[Fact]
-	public async Task EmptyItems_IsRejected()
-		=> (await ValidateAsync(Valid with { Items = [] }))
-			.ShouldHaveValidationErrorFor(x => x.Items)
+	public async Task EmptyStorage_IsRejected()
+		=> (await ValidateAsync(Valid with { StorageCode = "" }))
+			.ShouldHaveValidationErrorFor(x => x.StorageCode)
+			.WithErrorCode(OrderStorageRequiredMessage.Instance.MessageKey)
+			.Only();
+
+	[Fact]
+	public async Task EmptyOrders_AreRejected()
+		=> (await ValidateAsync(Valid with { Orders = [] }))
+			.ShouldHaveValidationErrorFor(x => x.Orders)
 			.WithErrorCode(OrderItemsInvalidMessage.Instance.MessageKey);
 
 	[Fact]
-	public async Task DuplicateItems_IsRejected()
+	public async Task DuplicateOrders_AreRejected()
 		=> (await ValidateAsync(Valid with
 			{
-				Items =
+				Orders =
 				[
-					new IssueOrderItemDto { OrderItemId = 1, Quantity = 1 },
-					new IssueOrderItemDto { OrderItemId = 1, Quantity = 2 }
+					Order(OrderId, new IssueOrderItemDto { OrderItemId = 1, Quantity = 1 }),
+					Order(OrderId, new IssueOrderItemDto { OrderItemId = 2, Quantity = 1 })
 				]
 			}))
-			.ShouldHaveValidationErrorFor(x => x.Items)
+			.ShouldHaveValidationErrorFor(x => x.Orders)
+			.WithErrorCode(OrderItemsInvalidMessage.Instance.MessageKey);
+
+	[Fact]
+	public async Task DuplicateItems_AreRejected()
+		=> (await ValidateAsync(Valid with
+			{
+				Orders =
+				[
+					Order(OrderId,
+						new IssueOrderItemDto { OrderItemId = 1, Quantity = 1 },
+						new IssueOrderItemDto { OrderItemId = 1, Quantity = 2 })
+				]
+			}))
+			.ShouldHaveValidationErrorFor(x => x.Orders)
 			.WithErrorCode(OrderItemsInvalidMessage.Instance.MessageKey)
 			.Only();
 
@@ -371,8 +469,24 @@ public class IssueOrderValidationTests : ValidationTest<IssueOrderValidation, Is
 	[InlineData(0)]
 	[InlineData(-1)]
 	public async Task NonPositiveQuantity_IsRejected(int quantity)
-		=> (await ValidateAsync(Valid with { Items = [new IssueOrderItemDto { OrderItemId = 1, Quantity = quantity }] }))
-			.ShouldHaveValidationErrorFor("Items[0].Quantity")
+		=> (await ValidateAsync(Valid with
+			{
+				Orders = [Order(OrderId, new IssueOrderItemDto { OrderItemId = 1, Quantity = quantity })]
+			}))
+			.ShouldHaveValidationErrorFor("Orders[0].Items[0].Quantity")
 			.WithErrorCode(OrderItemInvalidMessage.Instance.MessageKey)
 			.Only();
+
+	[Fact]
+	public async Task ExtraLineWithDiscountAbovePrice_IsRejected()
+		=> (await ValidateAsync(Valid with
+			{
+				ExtraLines = [new NewSaleContentDto { ProductId = 1, Count = 1, OriginalPrice = 10m, DiscountedPrice = 11m }]
+			}))
+			.ShouldHaveValidationErrorFor("ExtraLines[0].DiscountedPrice")
+			.WithErrorCode(OrderItemInvalidMessage.Instance.MessageKey)
+			.Only();
+
+	private static IssueOrderDto Order(Guid orderId, params IssueOrderItemDto[] items)
+		=> new() { OrderId = orderId, RowVersion = 1, Items = items };
 }
