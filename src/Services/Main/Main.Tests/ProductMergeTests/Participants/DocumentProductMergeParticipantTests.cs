@@ -7,6 +7,8 @@ using Main.Modules.Order.Persistence.ProductMerging;
 using Main.Modules.Purchase.Persistence.ProductMerging;
 using Main.Modules.Sale.Persistence.ProductMerging;
 using Main.Modules.Storage.Persistence.ProductMerging;
+using Microsoft.EntityFrameworkCore;
+using Tests.Extensions;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts.Order;
 using Tests.TestContexts.Purchase;
@@ -105,5 +107,21 @@ public sealed class OrderProductMergeParticipantTests : ProductMergeParticipantT
 		var items = await LoadAsync<OrderItem>();
 		items.Should().NotContain(x => x.ProductId == SourceId);
 		items.Count(x => x.ProductId == TargetId).Should().BeGreaterThanOrEqualTo(expected);
+	}
+
+	[Fact]
+	public async Task KeepsDuplicateProductsInOneOrder()
+	{
+		var order = GetContext<OrderTestContext>().ManualOrder;
+		order.AddItem(TargetId, 1);
+		await Context.SaveChangesInTransactionAsync(CancellationToken);
+
+		await MergeAsync();
+
+		(await LoadAsync<OrderItem>())
+			.Where(x => x.OrderId == order.Id)
+			.Select(x => x.ProductId)
+			.Should()
+			.Equal(TargetId, TargetId);
 	}
 }

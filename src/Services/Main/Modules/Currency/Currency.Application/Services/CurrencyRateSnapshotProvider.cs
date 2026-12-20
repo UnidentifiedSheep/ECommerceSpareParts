@@ -1,9 +1,9 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Data;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Settings;
-using Attributes;
 using Main.Entities.Currency;
 using Main.Entities.Currency.Settings;
 using Main.Modules.Currency.Abstractions.Events;

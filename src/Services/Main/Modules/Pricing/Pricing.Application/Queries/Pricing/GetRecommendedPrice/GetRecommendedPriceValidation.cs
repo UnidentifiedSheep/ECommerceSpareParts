@@ -25,9 +25,6 @@ public sealed class GetRecommendedPriceValidation : AbstractValidator<GetRecomme
 			.GreaterThan(0)
 			.WithLocalizableError(PricingQuantityMustBePositiveMessage.Instance);
 
-		RuleFor(x => x.Sources)
-			.NotNull()
-			.WithLocalizableError(PricingSourcesInvalidMessage.Instance);
 
 		RuleForEach(x => x.Sources)
 			.IsInEnum()

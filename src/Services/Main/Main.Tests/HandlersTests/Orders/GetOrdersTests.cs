@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Context;
 using Security.Core.Interfaces;
+using Tests.Extensions;
 using Tests.Abstractions.Test;
 using Tests.Stubs;
 using Tests.TestContainers.Combined;
@@ -65,7 +66,7 @@ public sealed class GetOrdersTests(ReadScenarioFixture<GetOrdersTests.OrdersScen
 	public async Task OwnPermission_SearchCannotExposeAnotherUsersOrder()
 	{
 		var result = await Search(
-			Query() with { SearchTerm = TestContext.ConfirmedOrder.Id.ToString() },
+			Query() with { SearchTerm = "ORDER-BUYER" },
 			PermissionCodes.ORDERS_GET_OWN);
 
 		result.Orders.Should().BeEmpty();
@@ -109,7 +110,7 @@ public sealed class GetOrdersTests(ReadScenarioFixture<GetOrdersTests.OrdersScen
 			"currency" => Query() with { CurrencyIds = [order.CurrencyId] },
 			"product" => Query() with { ProductIds = [order.Items[0].ProductId] },
 			"status" => Query() with { Statuses = [OrderStatus.Confirmed] },
-			_ => Query() with { FulfillmentStatuses = [OrderFulfillmentStatus.FullyAvailable] }
+			_ => Query() with { FulfillmentStatuses = [OrderFulfillmentStatus.None] }
 		};
 
 		var result = await Search(query);
@@ -150,26 +151,27 @@ public sealed class GetOrdersTests(ReadScenarioFixture<GetOrdersTests.OrdersScen
 	}
 
 	[Theory]
+	[InlineData("ORDER-BUYER")]
+	[InlineData("search pump")]
+	[InlineData("r p 00999")]
+	public async Task SearchTerm_FindsOrderByUserOrProduct(string term)
+	{
+		var result = await Search(Query() with { SearchTerm = term });
+
+		result.Orders.Should().ContainSingle(item => item.Id == TestContext.ConfirmedOrder.Id);
+	}
+
+	[Theory]
 	[InlineData("organization")]
-	[InlineData("user")]
-	[InlineData("name")]
-	[InlineData("sku")]
 	[InlineData("id")]
-	public async Task SearchTerm_FindsOrderThroughRelatedData(string field)
+	public async Task SearchTerm_DoesNotMatchOrganizationNameOrOrderId(string field)
 	{
 		var order = TestContext.ConfirmedOrder;
-		var term = field switch
-		{
-			"organization" => "pArTnEr PaRtS",
-			"user" => "ORDER-BUYER",
-			"name" => "search pump",
-			"sku" => "r p 00999",
-			_ => order.Id.ToString()
-		};
+		var term = field == "organization" ? "Partner Parts" : order.Id.ToString();
 
 		var result = await Search(Query() with { SearchTerm = term });
 
-		result.Orders.Should().ContainSingle(item => item.Id == order.Id);
+		result.Orders.Should().NotContain(item => item.Id == order.Id);
 	}
 
 	[Fact]
@@ -255,8 +257,6 @@ public sealed class GetOrdersTests(ReadScenarioFixture<GetOrdersTests.OrdersScen
 			product.SetName("Order search pump");
 			product.SetSku("RP-00999");
 			orders.ManualOrder.Confirm(null);
-			orders.ManualOrder.Complete();
-			orders.ManualOrder.SetFulfillmentStatus(OrderFulfillmentStatus.PartiallyAvailable);
 			orders.EmptyOrder.Cancel();
 			return [];
 		}
@@ -319,7 +319,9 @@ public sealed class GetOrdersMutationTests : IntegrationTest
 	[InlineData("r\\q")]
 	public async Task SearchTerm_TreatsWildcardsLiterally(string term)
 	{
-		TestContext.OtherOrganization.SetName("Partner r%q r_q r\\q Parts");
+		var productId = TestContext.ConfirmedOrder.Items[0].ProductId;
+		var product = await Context.Set<Product>().SingleAsync(item => item.Id == productId, CancellationToken);
+		product.SetName("Pump r%q r_q r\\q");
 		await Context.SaveChangesAsync(CancellationToken);
 
 		var result = await Search(Query() with { SearchTerm = term });
@@ -362,28 +364,12 @@ public sealed class GetOrdersMutationTests : IntegrationTest
 			.Select(product => product.Sku.Value)
 			.SingleAsync(CancellationToken);
 		order.RemoveItem(item);
-		await Context.SaveChangesAsync(CancellationToken);
+		await Context.SaveChangesInTransactionAsync(CancellationToken);
 
 		(await Search(Query() with { ProductIds = [item.ProductId] })).Orders
 			.Should()
 			.NotContain(x => x.Id == order.Id);
 		(await Search(Query() with { SearchTerm = sku })).Orders.Should().NotContain(x => x.Id == order.Id);
-	}
-
-	[Fact]
-	public async Task DeletedOrder_IsHiddenByDefaultButAvailableByStatusAndId()
-	{
-		var order = GetContext<OrderTestContext>().OnlineOrder;
-		order.Delete();
-		await Context.SaveChangesAsync(CancellationToken);
-
-		(await Search()).Orders.Should().NotContain(item => item.Id == order.Id);
-		(await Search(Query() with { Statuses = [OrderStatus.Deleted] })).Orders
-			.Select(item => item.Id)
-			.Should()
-			.Equal(order.Id);
-		var byId = await Mediator.Send(new GetOrdersByIdsQuery(order.Id), CancellationToken);
-		byId.Orders[order.Id].Status.Should().Be(OrderStatus.Deleted);
 	}
 
 	private static GetOrdersQuery Query()

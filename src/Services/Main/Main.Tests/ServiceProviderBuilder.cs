@@ -1,4 +1,3 @@
-using System.Globalization;
 using Api.Common;
 using Application.Common.Extensions;
 using Application.Common.Host;
@@ -11,6 +10,7 @@ using Main.Modules.Balance;
 using Main.Modules.Cart;
 using Main.Modules.Currency;
 using Main.Modules.Documents;
+using Main.Modules.History;
 using Main.Modules.Identity;
 using Main.Modules.Identity.Application.Models;
 using Main.Modules.Jobs;
@@ -44,6 +44,7 @@ using Security.Core.Interfaces;
 using Security.Extensions;
 using Security.Models;
 using Serilog;
+using System.Globalization;
 using Tests.Abstractions.Test;
 using Tests.Extensions;
 using Tests.Interfaces.ServiceProvider;
@@ -95,6 +96,7 @@ public class ServiceProviderBuilder : IServiceProviderBuilder<ServiceProviderArg
 		services.AddModule<SuppliersModule>(new ConfigurationBuilder().Build());
 		services.AddModule<NotificationsModule>(new ConfigurationBuilder().Build());
 		services.AddModule<OrderModule>(new ConfigurationBuilder().Build());
+		services.AddModule<HistoryModule>(new ConfigurationBuilder().Build());
 		services.AddModule<OrganizationModule>(new ConfigurationBuilder().Build());
 		services.AddModule<StorageModule>(new ConfigurationBuilder().Build());
 		services.AddModule<PricingModule>(new ConfigurationBuilder().Build());

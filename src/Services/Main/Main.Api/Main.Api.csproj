@@ -49,6 +49,7 @@
         <ProjectReference Include="..\Modules\Cart\Cart.Module\Cart.Module.csproj"/>
         <ProjectReference Include="..\Modules\Notifications\Notifications.Module\Notifications.Module.csproj"/>
         <ProjectReference Include="..\Modules\Order\Order.Module\Order.Module.csproj"/>
+        <ProjectReference Include="..\Modules\History\History.Module\History.Module.csproj"/>
         <ProjectReference Include="..\Modules\Organization\Organization.Module\Organization.Module.csproj"/>
         <ProjectReference Include="..\Modules\Storage\Storage.Module\Storage.Module.csproj"/>
         <ProjectReference Include="..\Modules\Pricing\Pricing.Module\Pricing.Module.csproj"/>

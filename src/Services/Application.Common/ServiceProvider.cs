@@ -1,17 +1,17 @@
 using System.Reflection;
-using Abstractions.Interfaces;
 using Application.Common.Backplane;
 using Application.Common.Behaviors;
 using Application.Common.Extensions;
 using Application.Common.Interfaces;
 using Application.Common.Models.Options;
 using Application.Common.Services;
+using Contracts.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SchemaGeneration.Extensions;
 using ZiggyCreatures.Caching.Fusion.Backplane;
-using ProjectJsonOptions = Abstractions.Models.Options.ProjectJsonOptions;
+using ProjectJsonOptions = Extensions.Options.ProjectJsonOptions;
 
 namespace Application.Common;
 

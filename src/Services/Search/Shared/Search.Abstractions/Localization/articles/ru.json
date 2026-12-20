@@ -1,8 +1,6 @@
 {
   "culture": "ru",
   "messages": {
-    "article.not.found": "Запрошенный артикул не найден.",
-    "article.search.query.empty": "Поисковый запрос для артикула не должен быть пустым.",
-    "article.search.limit.min": "Необходимо запросить хотя бы один артикул."
+    "article.not.found": "Запрошенный артикул не найден."
   }
 }

@@ -5,7 +5,9 @@ using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Exceptions;
 using Main.Entities.Order.Order;
 using Main.Modules.Order.Application.Commands.Orders.ChangeOrderStatus;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Tests.Abstractions.Test;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts.Order;
@@ -20,13 +22,11 @@ public class ChangeOrderStatusTests : IntegrationTest
 
 	[Theory]
 	[InlineData(OrderStatus.Confirmed)]
-	[InlineData(OrderStatus.Completed)]
 	[InlineData(OrderStatus.Cancelled)]
-	[InlineData(OrderStatus.Deleted)]
 	public async Task AllowedTransition_PersistsStatusAndUsesProvidedActor(OrderStatus status)
 	{
 		var actorId = Orders.OtherUser.Id;
-		var order = status == OrderStatus.Completed ? Orders.ConfirmedOrder : Orders.ManualOrder;
+		var order = Orders.ManualOrder;
 		await Mediator.Send(
 			new ChangeOrderStatusCommand(
 				order.Id,
@@ -38,16 +38,32 @@ public class ChangeOrderStatusTests : IntegrationTest
 			.AsNoTracking()
 			.SingleAsync(x => x.Id == order.Id, CancellationToken);
 		saved.Status.Should().Be(status);
-		if (status == OrderStatus.Deleted)
-			(await Context.Set<OrderItem>()
-					.AsNoTracking()
-					.CountAsync(item => item.OrderId == order.Id, CancellationToken)).Should()
-				.Be(order.Items.Count);
 		if (status == OrderStatus.Confirmed)
 		{
 			saved.ConfirmedByUserId.Should().Be(actorId);
 			saved.ConfirmedAt.Should().NotBeNull();
 		}
+	}
+
+	[Fact]
+	public async Task Confirm_InFreshScope_LoadsItems()
+	{
+		var order = Orders.ManualOrder;
+		using var scope = Sp.CreateScope();
+
+		await scope.ServiceProvider.GetRequiredService<IMediator>()
+			.Send(
+				new ChangeOrderStatusCommand(
+					order.Id,
+					Orders.OtherUser.Id,
+					OrderStatus.Confirmed,
+					order.RowVersion),
+				CancellationToken);
+
+		(await Context.Set<Order>().AsNoTracking().SingleAsync(x => x.Id == order.Id, CancellationToken))
+			.Status
+			.Should()
+			.Be(OrderStatus.Confirmed);
 	}
 
 	[Fact]
@@ -68,19 +84,6 @@ public class ChangeOrderStatusTests : IntegrationTest
 	}
 
 	[Fact]
-	public async Task CompletingPendingOrder_IsRejected()
-	{
-		var order = Orders.ManualOrder;
-		await Assert.ThrowsAsync<InvalidInputException>(() => Mediator.Send(
-			new ChangeOrderStatusCommand(
-				order.Id,
-				Orders.OtherUser.Id,
-				OrderStatus.Completed,
-				order.RowVersion),
-			CancellationToken));
-	}
-
-	[Fact]
 	public async Task MissingOrder_IsRejected()
 		=> await Assert.ThrowsAsync<OrderNotFoundException>(() => Mediator.Send(
 			new ChangeOrderStatusCommand(
@@ -96,6 +99,7 @@ public class
 {
 	[Theory]
 	[InlineData(OrderStatus.Pending)]
+	[InlineData(OrderStatus.Completed)]
 	[InlineData((OrderStatus)999)]
 	public async Task UnsupportedStatus_IsRejected(OrderStatus status)
 	{

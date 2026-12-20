@@ -1,6 +1,6 @@
-﻿using Application.Common.Interfaces.Cqrs;
+﻿using Application.Common.Attributes;
+using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Exceptions;
 using Main.Entities.Product;
 using Main.Entities.Product.Product.ValueObjects;

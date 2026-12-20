@@ -1,4 +1,4 @@
-﻿using Abstractions.Interfaces;
+﻿using Contracts.Interfaces;
 using Contracts.Job;
 using Contracts.Settings;
 using Contracts.Tasks;

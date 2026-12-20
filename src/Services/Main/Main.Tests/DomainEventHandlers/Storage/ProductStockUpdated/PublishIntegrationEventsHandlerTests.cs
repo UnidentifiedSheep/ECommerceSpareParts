@@ -1,6 +1,6 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Contracts.Storage;
 using Enums;
 using FluentAssertions;

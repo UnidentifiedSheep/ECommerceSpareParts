@@ -1,5 +1,5 @@
-﻿using Application.Common.Interfaces.Cqrs;
-using Attributes;
+﻿using Application.Common.Attributes;
+using Application.Common.Interfaces.Cqrs;
 using Enums;
 using Main.Entities.Enums;
 using Main.Modules.Identity.Application.Commands.Users.CreateUser;

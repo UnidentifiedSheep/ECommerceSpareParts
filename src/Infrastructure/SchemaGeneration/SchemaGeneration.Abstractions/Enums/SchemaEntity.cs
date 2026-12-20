@@ -40,5 +40,7 @@ public enum SchemaEntity
 
 	SaleState,
 
-	DeliveryMode
+	DeliveryMode,
+
+	SaleContent
 }

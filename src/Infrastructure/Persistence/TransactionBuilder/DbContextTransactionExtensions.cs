@@ -24,10 +24,4 @@ public static class DbContextTransactionExtensions
 		IsolationLevel isolationLevel,
 		ITransactionExceptionClassifier exceptionClassifier)
 		=> new TransactionConfig(context, exceptionClassifier).WithIsolationLevel(isolationLevel);
-
-	public static ICustomTransaction WithDefaultTransactionSettings(
-		this DbContext context,
-		string variant,
-		ITransactionExceptionClassifier exceptionClassifier)
-		=> new TransactionConfig(context, exceptionClassifier).WithDefaultSettings(variant);
 }

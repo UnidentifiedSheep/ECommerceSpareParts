@@ -25,6 +25,8 @@
         <ProjectReference Include="..\..\Identity\Identity.Abstractions\Identity.Abstractions.csproj"/>
         <ProjectReference Include="..\..\Organization\Organization.Abstractions\Organization.Abstractions.csproj"/>
         <ProjectReference Include="..\..\Product\Product.Abstractions\Product.Abstractions.csproj"/>
+        <ProjectReference Include="..\..\Sale\Sale.Abstractions\Sale.Abstractions.csproj"/>
+        <ProjectReference Include="..\..\Storage\Storage.Abstractions\Storage.Abstractions.csproj"/>
         <ProjectReference Include="..\Order.Entities\Order.Entities.csproj"/>
         <ProjectReference Include="..\..\..\..\Modules.Common\Modules.Common.csproj"/>
     </ItemGroup>

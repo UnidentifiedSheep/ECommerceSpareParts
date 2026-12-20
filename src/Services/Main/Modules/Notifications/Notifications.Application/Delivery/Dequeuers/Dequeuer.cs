@@ -1,8 +1,8 @@
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
+using Application.Common.Attributes;
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Main.Modules.Notifications.Application.Delivery.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

@@ -4,6 +4,7 @@ using Domain.Extensions;
 using Domain.Interfaces;
 using Domain.Validation;
 using Main.Entities.Sale.DomainEvents;
+using Main.Entities.Sale.Enums;
 
 namespace Main.Entities.Sale.Sale;
 
@@ -89,6 +90,8 @@ public class SaleContent : Entity<SaleContent, int>, ILinqEntity<SaleContent, in
 							(detail.StorageContentId, detail.CurrencyId, detail.BuyPrice, detail.Count,
 								detail.PurchaseDatetime))
 						.OrderBy(value => value));
+		var previousCount = Count;
+		var priceChanged = OriginalPrice != originalPrice || DiscountedPrice != discountedPrice;
 		OriginalPrice = originalPrice;
 		DiscountedPrice = discountedPrice;
 
@@ -96,6 +99,10 @@ public class SaleContent : Entity<SaleContent, int>, ILinqEntity<SaleContent, in
 		TotalSum = DiscountedPrice * Count;
 		if (financialDataChanged)
 			NotifyFinancialInfoChanged();
+
+		var changes = (previousCount != Count ? SaleContentChangeKinds.Count : SaleContentChangeKinds.None) |
+			(priceChanged ? SaleContentChangeKinds.Price : SaleContentChangeKinds.None);
+		NotifyChanging(changes);
 	}
 
 	private void ClearAndSetDetails(IEnumerable<SaleContentDetail> details)
@@ -120,6 +127,12 @@ public class SaleContent : Entity<SaleContent, int>, ILinqEntity<SaleContent, in
 	}
 
 	public void NotifyFinancialInfoChanged() => NotifyUpdated(true);
+
+	internal void NotifyChanging(SaleContentChangeKinds changes)
+	{
+		if (changes != SaleContentChangeKinds.None && Id != 0)
+			AddDomainEvent(new SaleContentChangingDomainEvent(Id, changes));
+	}
 
 	public override void OnCreated() => NotifyFinancialInfoChanged();
 

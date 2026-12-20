@@ -12,6 +12,7 @@ using Main.Modules.Order.Application.Queries.Orders;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Security.Core.Interfaces;
+using Tests.Extensions;
 using Tests.Abstractions.Test;
 using Tests.Stubs;
 using Tests.TestContainers.Combined;
@@ -96,13 +97,14 @@ public class UpsertOrderTests : IntegrationTest
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]
-	public async Task ReplacesItems_SoftDeletesMissingUpdatesRetainedAndAddsNew(bool confirmed)
+	public async Task ReplacesItems_RemovesMissingUpdatesRetainedAndAddsNew(bool confirmed)
 	{
 		var order = Orders.OnlineOrder;
 		if (confirmed)
 		{
+			order.ChangeItemPrice(order.Items[1], 10m, null);
 			order.Confirm(order.UserId);
-			await Context.SaveChangesAsync(CancellationToken);
+			await Context.SaveChangesInTransactionAsync(CancellationToken);
 		}
 
 		var retained = order.Items[0];
@@ -123,7 +125,7 @@ public class UpsertOrderTests : IntegrationTest
 					Id = retained.Id, ProductId = retained.ProductId, Count = retained.Count + 1,
 					UnitPrice = retained.UnitPrice
 				},
-				new UpsertOrderItemDto { ProductId = removed.ProductId, Count = 7 }
+				new UpsertOrderItemDto { ProductId = removed.ProductId, Count = 7, UnitPrice = 15m }
 			]
 		};
 
@@ -131,16 +133,16 @@ public class UpsertOrderTests : IntegrationTest
 
 		var saved = await Context.Set<OrderItem>()
 			.AsNoTracking()
-			.Where(item => item.OrderId == order.Id && !item.IsDeleted)
+			.Where(item => item.OrderId == order.Id)
 			.ToArrayAsync(CancellationToken);
 		saved.Should().HaveCount(2);
 		saved.Single(item => item.Id == retained.Id).Count.Should().Be(dto.Items.First().Count);
 		saved.Single(item => item.Id != retained.Id).Count.Should().Be(7);
 		(await Context.Set<OrderItem>()
 				.AsNoTracking()
-				.SingleAsync(item => item.Id == removed.Id, CancellationToken)).IsDeleted
+				.AnyAsync(item => item.Id == removed.Id, CancellationToken))
 			.Should()
-			.BeTrue();
+			.BeFalse();
 		(await Context.Set<OrderItem>()
 				.AsNoTracking()
 				.Where(item => item.OrderId != order.Id)
@@ -150,21 +152,14 @@ public class UpsertOrderTests : IntegrationTest
 	}
 
 	[Theory]
-	[InlineData(OrderStatus.Completed)]
 	[InlineData(OrderStatus.Cancelled)]
-	[InlineData(OrderStatus.Deleted)]
 	public async Task RemovingItemFromClosedOrder_IsRejectedWithoutDeletingItems(OrderStatus status)
 	{
 		var order = Orders.OnlineOrder;
-		if (status == OrderStatus.Completed)
-		{
-			order.Confirm(order.UserId);
-			order.Complete();
-		}
-		else if (status == OrderStatus.Deleted) order.Delete();
-		else order.Cancel();
+		order.Cancel();
+		order.Status.Should().Be(status);
 
-		await Context.SaveChangesAsync(CancellationToken);
+		await Context.SaveChangesInTransactionAsync(CancellationToken);
 		var retained = order.Items[0];
 		var dto = new UpsertOrderDto
 		{
@@ -205,12 +200,12 @@ public class UpsertOrderTests : IntegrationTest
 	}
 
 	[Fact]
-	public async Task SoftDeletedItems_AreNotReturnedAndCannotBeUpdated()
+	public async Task RemovedItems_AreNotReturnedAndCannotBeUpdated()
 	{
 		var order = Orders.OnlineOrder;
 		var removed = order.Items[1];
 		order.RemoveItem(removed);
-		await Context.SaveChangesAsync(CancellationToken);
+		await Context.SaveChangesInTransactionAsync(CancellationToken);
 		var userContext = (UserContextMock)Scope.ServiceProvider
 			.GetRequiredService<IUserContext>();
 		userContext.SetIsAuthenticated(true)
@@ -238,10 +233,9 @@ public class UpsertOrderTests : IntegrationTest
 			CancellationToken));
 		(await Context.Set<OrderItem>()
 				.AsNoTracking()
-				.SingleAsync(item => item.Id == removed.Id, CancellationToken))
-			.IsDeleted
+				.AnyAsync(item => item.Id == removed.Id, CancellationToken))
 			.Should()
-			.BeTrue();
+			.BeFalse();
 	}
 }
 

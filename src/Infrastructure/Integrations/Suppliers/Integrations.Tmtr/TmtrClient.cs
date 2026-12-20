@@ -1,5 +1,5 @@
 using System.Net.Http.Json;
-using Abstractions.Models.Options;
+using Extensions.Options;
 using Integrations.Client.Core;
 using Integrations.Common;
 using Integrations.Supplier.Connections;

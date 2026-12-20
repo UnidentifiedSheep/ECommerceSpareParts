@@ -1,4 +1,5 @@
 using HotChocolate;
+using Main.Api.GraphQl.DataLoaders;
 using Main.Api.GraphQl.Types.Product;
 using Main.Entities.Order.Enums.Orders;
 using Main.Modules.Order.Application.Orders.Dtos;
@@ -21,9 +22,29 @@ public sealed record GqlOrderItem([property: GraphQLIgnore]
 	[GraphQLName("unitPrice")]
 	public decimal? UnitPrice => Dto.UnitPrice;
 
+	[GraphQLName("discountedPrice")]
+	public decimal? DiscountedPrice => Dto.DiscountedPrice;
+
+	[GraphQLName("effectivePrice")]
+	public decimal? EffectivePrice => Dto.EffectivePrice;
+
+	[GraphQLName("issuedQuantity")]
+	public int IssuedQuantity => Dto.IssuedQuantity;
+
+	[GraphQLName("remainingQuantity")]
+	public int RemainingQuantity => Dto.RemainingQuantity;
+
 	[GraphQLName("totalPrice")]
 	public decimal? TotalPrice => Dto.TotalPrice;
 
 	[GraphQLName("priceOrigin")]
 	public PriceOrigin PriceOrigin => Dto.PriceOrigin;
+
+	[GraphQLName("fulfillments")]
+	public async Task<IReadOnlyList<GqlOrderFulfillment>> GetFulfillmentsAsync(
+		IFulfillmentsByItemIdDataLoader loader,
+		CancellationToken cancellationToken)
+		=> (await loader.LoadAsync(Dto.Id, cancellationToken) ?? [])
+			.Select(fulfillment => new GqlOrderFulfillment(fulfillment))
+			.ToArray();
 }

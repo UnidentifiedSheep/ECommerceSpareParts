@@ -1,7 +1,7 @@
 using System.Reflection;
-using Abstractions;
 using Application.Common;
 using Application.Common.Host;
+using Contracts;
 using Main.Modules.Platform.Application;
 using Main.Modules.Platform.Persistence;
 using Microsoft.Extensions.Configuration;

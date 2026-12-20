@@ -5,8 +5,6 @@
     "sale.not.found": "Aradığınız satışı bulamadık.",
     "sale.id.or.transaction.id.required": "Satış kimliği veya işlem kimliği belirtilmelidir.",
     "sale.id.not.empty": "Satış kimliği boş olmamalıdır.",
-    "sale.date.min": "Satış tarihi 3 aydan eski olamaz.",
-    "sale.date.max": "Satış tarihi gelecekte olamaz.",
     "sale.content.count.min": "Miktar 0'dan büyük olmalıdır.",
     "sale.content.comment.max": "Öğe yorumu en fazla 256 karakter uzunluğunda olmalıdır.",
     "sale.content.price.min": "Öğe fiyatı 0'dan büyük olmalıdır.",
@@ -20,11 +18,8 @@
     "sale.payed.sum.precision": "Ödenen tutar en fazla 2 ondalık basamak içermelidir.",
     "sale.buyer.id.not.empty": "Alıcı kimliği boş olmamalıdır.",
     "sale.organization.id.not.empty": "Kuruluş kimliği boş olmamalıdır.",
-    "sale.created.user.id.not.empty": "Oluşturan kullanıcı kimliği boş olmamalıdır.",
-    "sale.articles.missing": "Satış detaylarını oluşturmak için gereken ürünleri bulamadık.",
     "sale.comment.max": "Genel yorum en fazla 256 karakter uzunluğunda olmalıdır.",
     "sale.range.start.before.end": "Başlangıç tarihi bitiş tarihinden sonra olamaz.",
-    "sale.range.max5months": "Maksimum sorgu aralığı 5 aydır.",
     "sale.content.product.deletion.blocked": "Ürün silinemiyor: satış kayıtları var.",
     "sale.content.product.mismatch": "Ürün satış kalemiyle eşleşmiyor."
   }

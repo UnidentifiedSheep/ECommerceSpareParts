@@ -1,8 +1,8 @@
+using Application.Common.Attributes;
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Interfaces.Settings;
-using Attributes;
 using Domain.CommonEntities;
 using Domain.Interfaces;
 

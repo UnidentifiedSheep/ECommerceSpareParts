@@ -1,8 +1,8 @@
 using Application.Common;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.LRT;
-using Attributes;
 using Contracts.Tasks;
 using Locan.Core.Interfaces;
 using Main.Entities;

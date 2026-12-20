@@ -22,6 +22,13 @@ public static class SaleDataLoaders
 		=> (await sender.Send(new GetSalesByTransactionIdsQuery(keys), cancellationToken)).Sales;
 
 	[DataLoader]
+	public static async Task<IReadOnlyDictionary<int, SaleContentDto>> GetSaleContentByIdAsync(
+		IReadOnlyList<int> keys,
+		ISender sender,
+		CancellationToken cancellationToken)
+		=> (await sender.Send(new GetSaleContentsByContentIdsQuery(keys), cancellationToken)).Contents;
+
+	[DataLoader]
 	public static async Task<IReadOnlyDictionary<Guid, IReadOnlyList<SaleContentDto>>>
 		GetSaleContentsByIdAsync(
 			IReadOnlyList<Guid> keys,

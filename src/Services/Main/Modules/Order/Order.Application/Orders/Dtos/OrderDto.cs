@@ -17,6 +17,9 @@ public sealed record OrderDto
 	[JsonPropertyName("currencyId")]
 	public required int CurrencyId { get; init; }
 
+	[JsonPropertyName("storageCode")]
+	public required string? StorageCode { get; init; }
+
 	[JsonPropertyName("source")]
 	[JsonConverter(typeof(JsonStringEnumConverter))]
 	public required OrderSource Source { get; init; }

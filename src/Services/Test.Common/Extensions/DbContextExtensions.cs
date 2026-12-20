@@ -4,6 +4,15 @@ namespace Tests.Extensions;
 
 public static class DbContextExtensions
 {
+	public static async Task SaveChangesInTransactionAsync(
+		this DbContext context,
+		CancellationToken cancellationToken = default)
+	{
+		await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+		await context.SaveChangesAsync(cancellationToken);
+		await transaction.CommitAsync(cancellationToken);
+	}
+
 	public static async Task ClearDatabase(
 		this DbContext context,
 		CancellationToken cancellationToken = default)

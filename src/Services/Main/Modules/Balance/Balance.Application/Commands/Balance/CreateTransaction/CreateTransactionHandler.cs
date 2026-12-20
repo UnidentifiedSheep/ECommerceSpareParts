@@ -1,14 +1,14 @@
 using System.Data;
-using Abstractions.Models.Options;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Enums;
 using Main.Entities.Balance.Balance;
 using Main.Entities.Balance.Enums.Balances;
 using Main.Entities.Balance.Exceptions;
 using Main.Modules.Balance.Application.Interfaces;
 using Microsoft.Extensions.Options;
+using Security.Core.Models;
 
 namespace Main.Modules.Balance.Application.Commands.Balance.CreateTransaction;
 

@@ -27,6 +27,17 @@ public sealed class OrderMutations
 		return new GqlOrder(result.OrderId);
 	}
 
+	[GraphQLName("issue")]
+	[RequireAllPermissions(PermissionCodes.ORDERS_EDIT, PermissionCodes.SALES_CREATE)]
+	public async Task<GqlOrder> IssueAsync(
+		GqlIssueOrderInput input,
+		ISender sender,
+		CancellationToken cancellationToken)
+	{
+		await sender.Send(input.ToCommand(), cancellationToken);
+		return new GqlOrder(input.OrderId);
+	}
+
 	[GraphQLName("confirm")]
 	[RequireAllPermissions(PermissionCodes.ORDERS_CONFIRM)]
 	public async Task<GqlOrder> ConfirmAsync(
@@ -46,24 +57,6 @@ public sealed class OrderMutations
 		return new GqlOrder(input.OrderId);
 	}
 
-	[GraphQLName("complete")]
-	[RequireAllPermissions(PermissionCodes.ORDERS_CONFIRM)]
-	public async Task<GqlOrder> CompleteAsync(
-		GqlChangeOrderStatusInput input,
-		ISender sender,
-		IUserContext userContext,
-		CancellationToken cancellationToken)
-	{
-		await sender.Send(
-			new ChangeOrderStatusCommand(
-				input.OrderId,
-				userContext.UserId,
-				OrderStatus.Completed,
-				input.RowVersion),
-			cancellationToken);
-		return new GqlOrder(input.OrderId);
-	}
-
 	[GraphQLName("cancel")]
 	[RequireAllPermissions(PermissionCodes.ORDERS_CANCEL)]
 	public async Task<GqlOrder> CancelAsync(
@@ -79,25 +72,6 @@ public sealed class OrderMutations
 				OrderStatus.Cancelled,
 				input.RowVersion),
 			cancellationToken);
-		return new GqlOrder(input.OrderId);
-	}
-
-	[GraphQLName("delete")]
-	[RequireAllPermissions(PermissionCodes.ORDERS_EDIT)]
-	public async Task<GqlOrder> DeleteAsync(
-		GqlChangeOrderStatusInput input,
-		ISender sender,
-		IUserContext userContext,
-		CancellationToken cancellationToken)
-	{
-		await sender.Send(
-			new ChangeOrderStatusCommand(
-				input.OrderId,
-				userContext.UserId,
-				OrderStatus.Deleted,
-				input.RowVersion),
-			cancellationToken);
-
 		return new GqlOrder(input.OrderId);
 	}
 }

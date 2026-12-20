@@ -7,7 +7,6 @@
     "currency.name.already.take": "Валюта с названием '{Name}' уже существует.",
     "currency.short.name.already.take": "Валюта с коротким названием '{ShortName}' уже существует.",
     "currency.sign.already.take": "Валюта с таким символом '{Sign}' уже существует.",
-    "currency.must.exist": "Указанная валюта должна существовать.",
     "currency.code.not.empty": "Код валюты не должен быть пустым.",
     "currency.code.max.length": "Код валюты должен быть не более 26 символов.",
     "currency.code.min.length": "Код валюты должен быть не менее 2 символов.",

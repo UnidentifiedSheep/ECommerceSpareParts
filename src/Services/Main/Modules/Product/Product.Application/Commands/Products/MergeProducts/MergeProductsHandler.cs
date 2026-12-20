@@ -1,8 +1,8 @@
 using System.Globalization;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Lrt;
 using Application.Common.Interfaces.Services;
-using Attributes;
 using Domain.CommonEnums;
 using Main.Entities.Product.Exceptions;
 using Main.Modules.Product.Application.Lrts.ProductMerge;

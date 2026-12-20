@@ -1,3 +1,4 @@
+using Application.Common.Attributes;
 using Application.Common.Dtos;
 using Application.Common.Exceptions;
 using Application.Common.Extensions;
@@ -6,7 +7,6 @@ using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Interfaces.Services;
 using Application.Common.Models;
-using Attributes;
 using Cronos;
 using Domain.CommonEntities.Job;
 using FluentValidation;

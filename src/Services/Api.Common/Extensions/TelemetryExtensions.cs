@@ -1,7 +1,7 @@
-using Abstractions.Interfaces;
 using Api.Common.Models;
 using Application.Common.Diagnostics;
 using Application.Common.Models;
+using Contracts.Interfaces;
 using Npgsql;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;

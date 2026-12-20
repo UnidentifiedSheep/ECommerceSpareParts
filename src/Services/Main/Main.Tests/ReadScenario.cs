@@ -1,5 +1,5 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Locan.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -68,8 +68,14 @@ public abstract class ReadScenario : TestBase
 		DiscardPendingDomainEvents();
 
 		await PrepareAsync();
-		Context.AddRange(Seed());
-		await Context.SaveChangesAsync(CancellationToken);
+		await _scope.ServiceProvider.GetRequiredService<IUnitOfWork>()
+			.ExecuteWithTransaction(
+				new TransactionalAttribute(),
+				async () =>
+				{
+					Context.AddRange(Seed());
+					await Context.SaveChangesAsync(CancellationToken);
+				});
 		DiscardPendingDomainEvents();
 		await GrantReadAccessAsync();
 

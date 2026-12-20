@@ -1,4 +1,3 @@
-using Abstractions.Models.Options;
 using Enums;
 using Main.Entities.Balance.Enums.Balances;
 using Main.Modules.Balance.Abstractions;
@@ -6,6 +5,7 @@ using Main.Modules.Balance.Application.Commands.Balance.CreateTransaction;
 using Main.Modules.Balance.Application.Commands.Balance.ReverseTransaction;
 using MediatR;
 using Microsoft.Extensions.Options;
+using Security.Core.Models;
 
 namespace Main.Modules.Balance.Application.Services;
 

@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Projections;
-using Attributes;
 using Main.Entities.Order.Order;
 using Main.Modules.Order.Application.Orders.Dtos;
 
@@ -16,6 +16,7 @@ public sealed class OrderDtoProjectionProvider : ProjectionProviderBase<Entities
 			OrganizationId = order.OrganizationId,
 			UserId = order.UserId,
 			CurrencyId = order.CurrencyId,
+			StorageCode = order.StorageCode,
 			Source = order.Source,
 			Status = order.Status,
 			RowVersion = order.RowVersion,
@@ -37,6 +38,21 @@ public sealed class OrderItemDtoProjectionProvider : ProjectionProviderBase<Orde
 		ProductId = item.ProductId,
 		Count = item.Count,
 		UnitPrice = item.UnitPrice,
+		DiscountedPrice = item.DiscountedPrice,
+		IssuedQuantity = item.Fulfillments.Sum(fulfillment => fulfillment.Quantity),
 		PriceOrigin = item.PriceOrigin
 	};
+}
+
+[Lifetime(Lifetime.Singleton)]
+public sealed class OrderFulfillmentDtoProjectionProvider : ProjectionProviderBase<OrderFulfillment, OrderFulfillmentDto>
+{
+	public override Expression<Func<OrderFulfillment, OrderFulfillmentDto>> Projection { get; } = fulfillment
+		=> new OrderFulfillmentDto
+		{
+			OrderId = fulfillment.OrderItem.OrderId,
+			OrderItemId = fulfillment.OrderItemId,
+			SaleContentId = fulfillment.SaleContentId,
+			Quantity = fulfillment.Quantity
+		};
 }

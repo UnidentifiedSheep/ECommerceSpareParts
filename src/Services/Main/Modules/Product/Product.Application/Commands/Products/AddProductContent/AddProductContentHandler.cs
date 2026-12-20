@@ -1,6 +1,6 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Main.Entities.Product.Product;
 using MediatR;
 

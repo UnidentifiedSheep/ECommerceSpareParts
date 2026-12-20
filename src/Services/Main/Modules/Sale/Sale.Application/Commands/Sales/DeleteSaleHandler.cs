@@ -1,6 +1,6 @@
 using System.Data;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
-using Attributes;
 using Domain.Extensions;
 using Enums;
 using Main.Entities.Sale.Enums;

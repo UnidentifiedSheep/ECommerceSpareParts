@@ -2,6 +2,7 @@ using Application.Common.Extensions;
 using Application.Common.Validators;
 using FluentValidation;
 using Main.Entities.Sale;
+using Main.Modules.Sale.Abstractions.Models;
 using Main.Modules.Sale.Application.Dtos.Sale;
 
 namespace Main.Modules.Sale.Application.Commands.Sales.BaseValidators;

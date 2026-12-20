@@ -1,6 +1,6 @@
 using System.Reflection;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Projections;
-using Attributes;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Application.Common.Extensions;

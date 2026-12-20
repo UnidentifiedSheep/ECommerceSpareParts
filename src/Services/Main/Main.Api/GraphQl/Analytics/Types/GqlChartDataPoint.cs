@@ -1,6 +1,8 @@
 using System.Text.Json;
 using HotChocolate;
 using HotChocolate.Types;
+using Main.Api.GraphQl.References;
+using Main.Entities.Analytics.Exceptions;
 using Main.Modules.Analytics.Abstractions.Models;
 
 namespace Main.Api.GraphQl.Analytics.Types;
@@ -23,6 +25,18 @@ public sealed record GqlChartDataPoint(
 			.Select(reference => new GqlChartDataPointReference(
 				reference.Field,
 				reference.Entity,
-				ChartReferenceFactory.Create(reference)))
+				Target(reference)))
 			.ToArray();
+
+	private static object Target(ChartReference reference)
+	{
+		try
+		{
+			return GqlReferenceFactory.Create(reference.Entity, reference.Key!);
+		}
+		catch (ArgumentException)
+		{
+			throw new ChartDataPointReferenceInvalidException(reference.Field, reference.Entity.ToString());
+		}
+	}
 }

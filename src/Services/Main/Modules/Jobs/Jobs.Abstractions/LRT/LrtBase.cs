@@ -1,10 +1,10 @@
 using System.Text.Json;
+using Application.Common.Attributes;
 using Application.Common.Exceptions;
 using Application.Common.Interfaces;
 using Application.Common.Interfaces.Lrt;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
-using Attributes;
 using Domain.CommonEntities.Job;
 using Domain.Exceptions;
 using Locan.Core.Interfaces;

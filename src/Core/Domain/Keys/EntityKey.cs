@@ -24,7 +24,7 @@ public static class EntityKey
 	}
 
 	/// <summary>Formats primary key components using the same representation as domain keys.</summary>
-	public static string FormatValues(IReadOnlyList<object> values)
+	private static string FormatValues(IReadOnlyList<object> values)
 	{
 		ArgumentNullException.ThrowIfNull(values);
 		return JsonSerializer.Serialize(values);

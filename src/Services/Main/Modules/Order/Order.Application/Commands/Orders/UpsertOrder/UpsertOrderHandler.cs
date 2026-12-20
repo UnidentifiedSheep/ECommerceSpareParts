@@ -1,11 +1,11 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Persistence;
-using Application.Common.Interfaces.Repositories;
-using Attributes;
 using Domain.Extensions;
 using Exceptions;
 using Main.Entities;
 using Main.Entities.Order.Exceptions;
+using Main.Modules.Order.Application.Interfaces.Persistence;
 using Main.Modules.Order.Application.Orders.Dtos;
 
 namespace Main.Modules.Order.Application.Commands.Orders.UpsertOrder;
@@ -18,7 +18,7 @@ public record UpsertOrderCommand(
 public record UpsertOrderResult(Guid OrderId);
 
 public class UpsertOrderHandler(
-	IRepository<Entities.Order.Order.Order, Guid> repository,
+	IOrderRepository repository,
 	IUnitOfWork unitOfWork
 ) : ICommandHandler<UpsertOrderCommand, UpsertOrderResult>
 {
@@ -29,8 +29,12 @@ public class UpsertOrderHandler(
 		var dto = request.Order;
 		var order = await GetOrder(dto, cancellationToken);
 
-		order.ChangeOrganization(dto.OrganizationId, dto.UserId);
+		if (order.OrganizationId != dto.OrganizationId)
+			throw new InvalidInputException(OrderChangeNotAllowedMessage.Instance);
+
+		order.ChangeUser(dto.UserId);
 		order.ChangeCurrency(dto.CurrencyId);
+		order.ChangeStorage(dto.StorageCode);
 
 		ProcessItems(dto, order);
 
@@ -39,7 +43,7 @@ public class UpsertOrderHandler(
 
 	private static void ProcessItems(UpsertOrderDto dto, Entities.Order.Order.Order order)
 	{
-		var existingItems = order.Items.Where(item => !item.IsDeleted).ToDictionary(x => x.Id);
+		var existingItems = order.Items.ToDictionary(x => x.Id);
 		var requestedIds =
 			dto.Items.Where(item => item.Id.HasValue).Select(item => item.Id!.Value).ToHashSet();
 		var toRemove = existingItems.Values.Where(item => !requestedIds.Contains(item.Id)).ToArray();
@@ -48,17 +52,14 @@ public class UpsertOrderHandler(
 		{
 			if (upDto.Id == null)
 			{
-				var item = order.AddItem(upDto.ProductId, upDto.Count);
-				if (upDto.UnitPrice.HasValue)
-					order.ChangeItemPrice(item, upDto.UnitPrice);
+				order.AddItem(upDto.ProductId, upDto.Count, upDto.UnitPrice, upDto.DiscountedPrice);
 				continue;
 			}
 
 			if (!existingItems.TryGetValue(upDto.Id.Value, out var existing))
 				throw new InvalidInputException(OrderItemNotFoundMessage.Instance);
 
-			if (existing.UnitPrice != upDto.UnitPrice)
-				order.ChangeItemPrice(existing, upDto.UnitPrice);
+			order.ChangeItemPrice(existing, upDto.UnitPrice, upDto.DiscountedPrice);
 
 			order.ChangeItemCount(existing, upDto.Count);
 			order.ChangeItemProduct(existing, upDto.ProductId);
@@ -71,13 +72,7 @@ public class UpsertOrderHandler(
 	private async Task<Entities.Order.Order.Order> GetOrder(UpsertOrderDto dto, CancellationToken ct)
 	{
 		var order = dto.Id.HasValue
-			? await repository.FirstOrDefaultAsync(
-				Criteria<Entities.Order.Order.Order>.New()
-					.Where(x => x.Id == dto.Id.Value)
-					.Track()
-					.Include(x => x.Items)
-					.Build(),
-				ct) ?? throw new OrderNotFoundException(dto.Id.Value)
+			? await repository.GetForUpdateAsync(dto.Id.Value, ct) ?? throw new OrderNotFoundException(dto.Id.Value)
 			: Entities.Order.Order.Order.CreateManual(
 				dto.OrganizationId,
 				dto.UserId,

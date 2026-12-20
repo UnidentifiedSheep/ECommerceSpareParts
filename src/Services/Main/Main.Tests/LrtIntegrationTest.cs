@@ -1,9 +1,9 @@
 using System.Text.Json;
+using Application.Common.Attributes;
 using Application.Common.Interfaces;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.LRT;
-using Attributes;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Context;

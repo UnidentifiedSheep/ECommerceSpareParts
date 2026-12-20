@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
@@ -29,13 +29,11 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\Infrastructure\Security\Security.Core\Security.Core.csproj"/>
-        <ProjectReference Include="..\..\Core\Abstractions\Abstractions.csproj"/>
         <ProjectReference Include="..\..\Core\Contracts\Contracts.csproj"/>
         <ProjectReference Include="..\..\Core\Domain\Domain.csproj"/>
         <ProjectReference Include="..\..\Core\Enums\Enums.csproj"/>
         <ProjectReference Include="..\..\Core\Exceptions\Exceptions.csproj"/>
         <ProjectReference Include="..\..\Core\Extensions\Extensions.csproj"/>
-        <ProjectReference Include="..\..\Infrastructure\Integrations\Internal\Internal.Integration.Core\Internal.Integration.Core.csproj"/>
         <ProjectReference Include="..\..\Infrastructure\Integrations\Suppliers\Integrations.Supplier\Integrations.Supplier.csproj"/>
         <ProjectReference Include="..\..\Infrastructure\NamedObjects\NamedObject.Core\NamedObject.Core.csproj"/>
         <ProjectReference Include="..\..\Infrastructure\NamedObjects\NamedObject\NamedObject.csproj"/>

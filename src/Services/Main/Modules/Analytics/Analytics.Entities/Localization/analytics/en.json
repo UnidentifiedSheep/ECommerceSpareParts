@@ -6,7 +6,6 @@
     "chart.data.point.reference.invalid": "Chart data point field {Field|string} cannot be resolved as {EntityName|string}.",
     "lrt.markup.calculation.name": "Markup calculation",
     "lrt.markup.calculation.description": "Calculates recommended markup ranges.",
-    "markup.calculation.input.invalid": "Invalid markup calculation input data was provided.",
     "markup.calculation.range.start.must.be.before.or.equal.end": "The markup calculation time range start must be less than or equal to the time range end.",
     "markup.range.analyzer.description": "Builds recommended markup ranges from completed sales by grouping products with similar purchase cost and stable markup behavior.",
     "markup.range.analyzer.name": "Markup range analyzer",

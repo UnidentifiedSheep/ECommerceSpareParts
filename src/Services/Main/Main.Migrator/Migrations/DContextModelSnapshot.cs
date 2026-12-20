@@ -29,72 +29,6 @@ namespace Main.Migrator.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pgcrypto");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Domain.CommonEntities.History.EntityHistory", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<Guid?>("ActorId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("actor_id");
-
-                    b.Property<string>("AggregateKey")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("aggregate_key");
-
-                    b.Property<string>("AggregateType")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("aggregate_type");
-
-                    b.Property<Guid>("ChangeSetId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("change_set_id");
-
-                    b.Property<JsonElement>("Changes")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("changes");
-
-                    b.Property<string>("EntityKey")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("entity_key");
-
-                    b.Property<string>("EntityType")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("entity_type");
-
-                    b.Property<DateTime>("OccurredAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("occurred_at");
-
-                    b.Property<string>("Operation")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("operation");
-
-                    b.Property<string>("Reasons")
-                        .IsRequired()
-                        .HasColumnType("jsonb")
-                        .HasColumnName("reasons");
-
-                    b.HasKey("Id")
-                        .HasName("entity_history_pk");
-
-                    b.HasIndex(new[] { "AggregateType", "AggregateKey", "OccurredAt", "Id" }, "entity_history_aggregate_type_aggregate_key_occurred_at_id_idx")
-                        .IsDescending(false, false, true, true);
-
-                    b.HasIndex(new[] { "ChangeSetId" }, "entity_history_change_set_id_idx");
-
-                    b.HasIndex(new[] { "EntityType", "EntityKey", "OccurredAt", "Id" }, "entity_history_entity_type_entity_key_occurred_at_id_idx")
-                        .IsDescending(false, false, true, true);
-
-                    b.ToTable("entity_history", "audit");
-                });
-
             modelBuilder.Entity("Domain.CommonEntities.Job.Job", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1267,6 +1201,79 @@ namespace Main.Migrator.Migrations
                     b.ToTable("document_generation_requests", "public");
                 });
 
+            modelBuilder.Entity("Main.Entities.History.ChangeSet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.HasKey("Id")
+                        .HasName("change_sets_pk");
+
+                    b.ToTable("change_sets", "history");
+                });
+
+            modelBuilder.Entity("Main.Entities.History.EntityChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AggregateKeyValue")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("aggregate_key");
+
+                    b.Property<string>("AggregateTypeValue")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("aggregate_type");
+
+                    b.Property<Guid>("ChangeSetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("change_set_id");
+
+                    b.Property<JsonElement>("Data")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data");
+
+                    b.Property<string>("EntityKeyValue")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("entity_key");
+
+                    b.Property<string>("EntityTypeValue")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("entity_type");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("operation");
+
+                    b.HasKey("Id")
+                        .HasName("entity_changes_pk");
+
+                    b.HasIndex(new[] { "AggregateTypeValue", "AggregateKeyValue", "ChangeSetId" }, "entity_changes_aggregate_type_aggregate_key_change_set_id_idx")
+                        .IsDescending(false, false, true);
+
+                    b.HasIndex(new[] { "ChangeSetId" }, "entity_changes_change_set_id_idx");
+
+                    b.HasIndex(new[] { "EntityTypeValue", "EntityKeyValue", "ChangeSetId" }, "entity_changes_entity_type_entity_key_change_set_id_idx")
+                        .IsDescending(false, false, true);
+
+                    b.ToTable("entity_changes", "history");
+                });
+
             modelBuilder.Entity("Main.Entities.Logistics.Schedule.DeliverySchedule", b =>
                 {
                     b.Property<string>("Supplier")
@@ -1552,6 +1559,11 @@ namespace Main.Migrator.Migrations
                         .HasColumnType("text")
                         .HasColumnName("status");
 
+                    b.Property<string>("StorageCode")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("storage_code");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -1587,6 +1599,8 @@ namespace Main.Migrator.Migrations
 
                     b.HasIndex(new[] { "Status" }, "orders_status_index");
 
+                    b.HasIndex(new[] { "StorageCode" }, "orders_storage_code_index");
+
                     b.HasIndex(new[] { "UserId" }, "orders_user_id_index");
 
                     b.ToTable("orders", "public");
@@ -1602,9 +1616,9 @@ namespace Main.Migrator.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("sale_content_id");
 
-                    b.Property<int>("CoveredQuantity")
+                    b.Property<int>("Quantity")
                         .HasColumnType("integer")
-                        .HasColumnName("covered_quantity");
+                        .HasColumnName("quantity");
 
                     b.HasKey("OrderItemId", "SaleContentId")
                         .HasName("order_fulfillments_pk");
@@ -1627,9 +1641,9 @@ namespace Main.Migrator.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("count");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_deleted");
+                    b.Property<decimal?>("DiscountedPrice")
+                        .HasColumnType("numeric")
+                        .HasColumnName("discounted_price");
 
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uuid")
@@ -4309,6 +4323,16 @@ namespace Main.Migrator.Migrations
                     b.Navigation("Job");
                 });
 
+            modelBuilder.Entity("Main.Entities.History.EntityChange", b =>
+                {
+                    b.HasOne("Main.Entities.History.ChangeSet", null)
+                        .WithMany("Changes")
+                        .HasForeignKey("ChangeSetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("entity_changes_change_set_id_fk");
+                });
+
             modelBuilder.Entity("Main.Entities.Logistics.Schedule.DeliverySchedule", b =>
                 {
                     b.HasOne("Main.Entities.Storage.Storage.Storage", null)
@@ -4380,6 +4404,12 @@ namespace Main.Migrator.Migrations
                         .IsRequired()
                         .HasConstraintName("orders_organization_id_fk");
 
+                    b.HasOne("Main.Entities.Storage.Storage.Storage", null)
+                        .WithMany()
+                        .HasForeignKey("StorageCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("orders_storage_code_fk");
+
                     b.HasOne("Main.Entities.User.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -4390,16 +4420,16 @@ namespace Main.Migrator.Migrations
             modelBuilder.Entity("Main.Entities.Order.Order.OrderFulfillment", b =>
                 {
                     b.HasOne("Main.Entities.Order.Order.OrderItem", "OrderItem")
-                        .WithMany()
+                        .WithMany("Fulfillments")
                         .HasForeignKey("OrderItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("order_fulfillments_order_item_id_fk");
 
                     b.HasOne("Main.Entities.Sale.Sale.SaleContent", null)
                         .WithMany()
                         .HasForeignKey("SaleContentId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("order_fulfillments_sale_content_id_fk");
 
@@ -5041,6 +5071,11 @@ namespace Main.Migrator.Migrations
                     b.Navigation("RatesTo");
                 });
 
+            modelBuilder.Entity("Main.Entities.History.ChangeSet", b =>
+                {
+                    b.Navigation("Changes");
+                });
+
             modelBuilder.Entity("Main.Entities.Logistics.Schedule.DeliverySchedule", b =>
                 {
                     b.Navigation("Exceptions");
@@ -5054,6 +5089,11 @@ namespace Main.Migrator.Migrations
             modelBuilder.Entity("Main.Entities.Order.Order.Order", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Main.Entities.Order.Order.OrderItem", b =>
+                {
+                    b.Navigation("Fulfillments");
                 });
 
             modelBuilder.Entity("Main.Entities.Organization.Organization.Organization", b =>

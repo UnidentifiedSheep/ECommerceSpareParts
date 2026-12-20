@@ -1,6 +1,6 @@
+using Application.Common.Attributes;
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Domain;
 using Domain.Interfaces.Events;
 using FluentAssertions;

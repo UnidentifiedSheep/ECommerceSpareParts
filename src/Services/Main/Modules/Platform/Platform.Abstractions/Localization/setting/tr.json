@@ -1,7 +1,6 @@
 {
   "culture": "tr",
   "messages": {
-    "setting.not.found": "Ayar {Name} bulunamadı.",
     "setting.input.invalid": "Geçersiz ayar verisi sağlandı.",
     "setting.field.required": "'{Field}' alanı zorunludur.",
     "setting.field.empty": "'{Field}' alanı boş olamaz.",

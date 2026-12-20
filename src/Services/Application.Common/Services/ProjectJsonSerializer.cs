@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
-using Abstractions.Models.Options;
 using Application.Common.Interfaces;
+using Extensions.Options;
 
 namespace Application.Common.Services;
 

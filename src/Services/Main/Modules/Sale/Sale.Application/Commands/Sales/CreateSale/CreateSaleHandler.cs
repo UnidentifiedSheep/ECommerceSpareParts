@@ -1,9 +1,10 @@
 using System.Data;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using Enums;
 using Main.Modules.Balance.Abstractions;
+using Main.Modules.Sale.Abstractions.Models;
 using Main.Modules.Sale.Application.Dtos.Sale;
 using Main.Modules.Sale.Application.Interfaces.Services;
 
@@ -25,7 +26,7 @@ public record CreateSaleCommand(
 	decimal? PayedSum,
 	bool ForcePayment = false) : ICommand<CreateSaleResult>;
 
-public record CreateSaleResult(Guid SaleId);
+public record CreateSaleResult(Guid SaleId, IReadOnlyList<int> SaleContentIds);
 
 public class CreateSaleHandler(
 	IFinanceTransfers transfers,
@@ -88,6 +89,6 @@ public class CreateSaleHandler(
 		await unitOfWork.AddAsync(sale, cancellationToken);
 		await unitOfWork.SaveChangesAsync(cancellationToken);
 
-		return new CreateSaleResult(sale.Id);
+		return new CreateSaleResult(sale.Id, sale.Contents.Select(content => content.Id).ToArray());
 	}
 }

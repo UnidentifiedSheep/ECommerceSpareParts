@@ -1,9 +1,9 @@
 using System.Data;
 using Application.Common;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.LRT;
-using Attributes;
 using Enums;
 using Locan.Core.Interfaces;
 using Main.Entities.Product;

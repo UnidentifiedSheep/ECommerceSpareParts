@@ -1,3 +1,4 @@
+using Application.Common.Extensions;
 using Application.Common.Host;
 using Application.Common.Interfaces;
 using Main.Modules.Identity.Abstractions.Interfaces;

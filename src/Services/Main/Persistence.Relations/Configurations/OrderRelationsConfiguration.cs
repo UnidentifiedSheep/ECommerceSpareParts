@@ -3,6 +3,7 @@ using Main.Entities.Order.Order;
 using Main.Entities.Organization.Organization;
 using Main.Entities.Product.Product;
 using Main.Entities.Sale.Sale;
+using Main.Entities.Storage.Storage;
 using Main.Entities.User;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -40,6 +41,13 @@ public sealed class OrderRelationsConfiguration : IEntityTypeConfiguration<Order
 			.HasForeignKey(e => e.ConfirmedByUserId)
 			.OnDelete(DeleteBehavior.SetNull)
 			.HasConstraintName("orders_confirmed_by_user_id_fk");
+
+		builder
+			.HasOne<Storage>()
+			.WithMany()
+			.HasForeignKey(e => e.StorageCode)
+			.OnDelete(DeleteBehavior.Restrict)
+			.HasConstraintName("orders_storage_code_fk");
 	}
 }
 
@@ -61,6 +69,6 @@ public sealed class OrderFulfillmentRelationsConfiguration : IEntityTypeConfigur
 			.HasOne<SaleContent>()
 			.WithMany()
 			.HasForeignKey(item => item.SaleContentId)
-			.OnDelete(DeleteBehavior.Restrict)
+			.OnDelete(DeleteBehavior.Cascade)
 			.HasConstraintName("order_fulfillments_sale_content_id_fk");
 }

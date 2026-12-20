@@ -13,9 +13,6 @@ public sealed class WeightSearchCriteriaValidator : AbstractValidator<WeightSear
 			.IsInEnum()
 			.WithLocalizableError(CatalogueSearchCriteriaUnitInvalidMessage.Instance);
 
-		RuleFor(criteria => criteria.Range)
-			.NotNull()
-			.WithLocalizableError(CatalogueSearchCriteriaRangeInvalidMessage.Instance)
-			.SetValidator(new SearchRangeCriteriaValidator<decimal>());
+		RuleFor(criteria => criteria.Range).SetValidator(new SearchRangeCriteriaValidator<decimal>());
 	}
 }

@@ -1,12 +1,14 @@
 using System.Diagnostics;
+using Application.Common.Attributes;
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Models;
-using Attributes;
 using Enums;
 using FluentAssertions;
+using FluentValidation.TestHelper;
 using Main.Entities.Product.Stock;
+using Main.Entities.Storage;
 using Main.Entities.Storage.Enums;
 using Main.Entities.Storage.Exceptions;
 using Main.Entities.Storage.Storage;
@@ -17,10 +19,12 @@ using Main.Modules.Storage.Application.Commands.StorageContents.SetToZeroContent
 using Main.Modules.Storage.Application.Dtos.Storage;
 using Main.Modules.Storage.Application.Extensions;
 using Main.Modules.Storage.Application.Queries.Products;
+using Main.Modules.Storage.Application.Services.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Persistence.Context;
+using Tests.Abstractions.Test;
 using Tests.DataBuilders.Storage;
 using Tests.Stubs;
 using Tests.TestContainers.Combined;
@@ -613,37 +617,14 @@ public class StorageContentServiceTests : IntegrationTest
 		(await Count(content)).Should().Be(10);
 	}
 
-	[Theory]
-	[InlineData(
-		0,
-		"storage",
-		1)]
-	[InlineData(
-		1,
-		"",
-		1)]
-	[InlineData(
-		1,
-		" ",
-		1)]
-	[InlineData(
-		1,
-		"storage",
-		0)]
-	[InlineData(
-		1,
-		"storage",
-		-1)]
-	public async Task ByProducts_InvalidRequest_ThrowsValidationException(
-		int productId,
-		string storageCode,
-		int count)
+	[Fact]
+	public async Task ByProducts_InvalidRequest_ThrowsValidationException()
 		=> await Assert.ThrowsAsync<ValidationException>(()
 			=> WithdrawProducts(
 				new SubtractProductFromStorageItem(
-					productId,
-					storageCode,
-					count)));
+					1,
+					"storage",
+					0)));
 
 	[Fact]
 	public async Task DomainTake_RequiresLoadedLocksForMaterializedParty()
@@ -757,4 +738,57 @@ public class StorageContentServiceTests : IntegrationTest
 		=> (await Context.Set<StorageContent>()
 			.AsNoTracking()
 			.SingleAsync(item => item.Id == content.Id, CancellationToken)).Count;
+}
+
+public class SubtractProductFromStorageItemsValidationTests
+	: ValidationTest<SubtractProductFromStorageItemsValidation, IReadOnlyCollection<SubtractProductFromStorageItem>>
+{
+	[Fact]
+	public async Task EmptyBatch_IsRejected()
+	{
+		var result = await ValidateAsync([]);
+		result.ShouldHaveValidationErrorFor(items => items)
+			.WithErrorCode(StorageContentItemsRequiredMessage.Instance.MessageKey)
+			.Only();
+	}
+
+	[Theory]
+	[InlineData(0)]
+	[InlineData(-1)]
+	public async Task NonPositiveProductId_IsRejected(int productId)
+	{
+		var result = await ValidateAsync([new SubtractProductFromStorageItem(productId, "storage", 1)]);
+		result.ShouldHaveValidationErrorFor("items[0].ProductId")
+			.WithErrorCode(StorageContentProductIdGreaterThanZeroMessage.Instance.MessageKey)
+			.Only();
+	}
+
+	[Theory]
+	[InlineData("")]
+	[InlineData(" ")]
+	public async Task EmptyStorageCode_IsRejected(string storageCode)
+	{
+		var result = await ValidateAsync([new SubtractProductFromStorageItem(1, storageCode, 1)]);
+		result.ShouldHaveValidationErrorFor("items[0].StorageCode")
+			.WithErrorCode(StorageNameNotEmptyMessage.Instance.MessageKey)
+			.Only();
+	}
+
+	[Theory]
+	[InlineData(0)]
+	[InlineData(-1)]
+	public async Task NonPositiveCount_IsRejected(int count)
+	{
+		var result = await ValidateAsync([new SubtractProductFromStorageItem(1, "storage", count)]);
+		result.ShouldHaveValidationErrorFor("items[0].Count")
+			.WithErrorCode(StorageContentCountGreaterThanZeroMessage.Instance.MessageKey)
+			.Only();
+	}
+
+	[Fact]
+	public async Task ValidBatch_IsAccepted()
+	{
+		var result = await ValidateAsync([new SubtractProductFromStorageItem(1, "storage", 1)]);
+		result.ShouldNotHaveAnyValidationErrors();
+	}
 }

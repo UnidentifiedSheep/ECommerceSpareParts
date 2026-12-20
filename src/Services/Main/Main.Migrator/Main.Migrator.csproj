@@ -41,6 +41,7 @@
         <ProjectReference Include="..\Modules\Cart\Cart.Persistence\Cart.Persistence.csproj"/>
         <ProjectReference Include="..\Modules\Notifications\Notifications.Persistence\Notifications.Persistence.csproj"/>
         <ProjectReference Include="..\Modules\Order\Order.Persistence\Order.Persistence.csproj"/>
+        <ProjectReference Include="..\Modules\History\History.Persistence\History.Persistence.csproj"/>
         <ProjectReference Include="..\Modules\Organization\Organization.Persistence\Organization.Persistence.csproj"/>
         <ProjectReference Include="..\Modules\Storage\Storage.Persistence\Storage.Persistence.csproj"/>
         <ProjectReference Include="..\Modules\Pricing\Pricing.Persistence\Pricing.Persistence.csproj"/>

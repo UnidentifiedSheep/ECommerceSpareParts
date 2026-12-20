@@ -17,13 +17,6 @@ public class PermissionNotFoundException(string name) : LocalizedNotFoundExcepti
 		Name = name
 	});
 
-public class RoleAlreadyExistsException(string roleName) : LocalizedBadRequestException(
-	new RoleAlreadyExistsMessage().WithName(roleName),
-	new
-	{
-		Name = roleName
-	});
-
 public class RoleNotFoundException : LocalizedNotFoundException
 {
 	public RoleNotFoundException(Guid id) : base(
@@ -45,25 +38,11 @@ public class RoleNotFoundException : LocalizedNotFoundException
 	}
 }
 
-public class UserAlreadyContainsRoleException(Guid userId, string role) : LocalizedConflictException(
-	new UserAlreadyHaveThisRoleMessage().WithRole(role),
-	new
-	{
-		UserId = userId, Role = role
-	});
-
 public class UserRoleNotFoundException(Guid userId, string role) : LocalizedNotFoundException(
 	new UserRoleNotFoundMessage().WithRole(role),
 	new
 	{
 		UserId = userId, Role = role
-	});
-
-public class UserIsNotInNeededRole(Role role) : LocalizedBadRequestException(
-	new UserIsNotInNeededRoleMessage().WithRole(role.ToString()),
-	new
-	{
-		Role = role.ToString()
 	});
 
 public class UserNotFoundException(Guid id) : LocalizedNotFoundException(

@@ -1,11 +1,11 @@
 using System.Globalization;
+using Application.Common.Attributes;
 using Application.Common.Exceptions;
 using Application.Common.Interfaces;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.LRT;
-using Attributes;
 using Exceptions.Interfaces;
 using Locan.Core.Interfaces;
 using Locan.Core.Interfaces.Localizers;
@@ -35,7 +35,11 @@ public class ProductMergeLrt(
 {
 	public const string Name = nameof(ProductMergeLrt);
 
+	public const string QuotaName = "product-merge";
+
 	public override string SystemName => Name;
+
+	public override string QuotaSystemName => QuotaName;
 
 	public override bool IsUserLaunchable => false;
 

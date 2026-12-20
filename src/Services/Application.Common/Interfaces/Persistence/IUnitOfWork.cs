@@ -1,4 +1,4 @@
-using Attributes;
+using Application.Common.Attributes;
 
 namespace Application.Common.Interfaces.Persistence;
 

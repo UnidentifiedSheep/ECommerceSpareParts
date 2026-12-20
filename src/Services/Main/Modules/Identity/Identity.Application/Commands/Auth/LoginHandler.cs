@@ -1,9 +1,9 @@
 using System.Net;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Projections;
 using Application.Common.Interfaces.Repositories;
-using Attributes;
 using Exceptions.Base;
 using Main.Entities.Auth;
 using Main.Entities.Exceptions;

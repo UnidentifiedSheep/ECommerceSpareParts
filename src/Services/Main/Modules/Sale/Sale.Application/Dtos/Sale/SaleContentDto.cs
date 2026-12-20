@@ -7,6 +7,9 @@ public record SaleContentDto
 	[JsonPropertyName("id")]
 	public required int Id { get; init; }
 
+	[JsonPropertyName("saleId")]
+	public required Guid SaleId { get; init; }
+
 	[JsonPropertyName("count")]
 	public required int Count { get; set; }
 

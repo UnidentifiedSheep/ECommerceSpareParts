@@ -1,15 +1,19 @@
 ﻿using Domain.Events;
 using Domain.Interfaces;
 using Domain.Interfaces.Events;
+using Domain.Keys;
+using Locan.Core.Interfaces;
 
 namespace Domain;
 
-public abstract class Entity<TModel, TKey> : IEntity<TKey>
+public abstract class Entity<TModel, TKey> : IEntity<TKey>, IHasHistoryReasons
 	where TModel : Entity<TModel, TKey> where TKey : notnull
 {
 	private readonly List<IDomainEvent> _domainEvents = [];
 
 	private readonly Dictionary<string, IDomainEvent> _keyedDomainEvents = [];
+
+	private readonly List<ILocalizableMessage> _historyReasons = [];
 
 	public abstract TKey GetId();
 
@@ -25,6 +29,16 @@ public abstract class Entity<TModel, TKey> : IEntity<TKey>
 		_domainEvents.Clear();
 		_keyedDomainEvents.Clear();
 
+		return result;
+	}
+
+	public IReadOnlyCollection<ILocalizableMessage> FlushHistoryReasons()
+	{
+		if (_historyReasons.Count == 0)
+			return [];
+
+		var result = _historyReasons.ToArray();
+		_historyReasons.Clear();
 		return result;
 	}
 
@@ -56,6 +70,12 @@ public abstract class Entity<TModel, TKey> : IEntity<TKey>
 			_domainEvents.Add(domainEvent);
 	}
 
+	protected void AddHistoryReason(ILocalizableMessage reason)
+	{
+		ArgumentNullException.ThrowIfNull(reason);
+		_historyReasons.Add(reason);
+	}
+
 	protected void AddEntityCreateDomainEvent()
 		=> AddDomainEvent(new EntityCreatedDomainEvent<TModel>((TModel)this));
 
@@ -64,4 +84,10 @@ public abstract class Entity<TModel, TKey> : IEntity<TKey>
 
 	protected void AddEntityDeleteDomainEvent()
 		=> AddDomainEvent(new EntityDeletedDomainEvent<TModel, TKey>(GetId()));
+
+	public static implicit operator EntityReference(Entity<TModel, TKey> entity)
+	{
+		ArgumentNullException.ThrowIfNull(entity);
+		return EntityReference.For(typeof(TModel), entity.GetId());
+	}
 }

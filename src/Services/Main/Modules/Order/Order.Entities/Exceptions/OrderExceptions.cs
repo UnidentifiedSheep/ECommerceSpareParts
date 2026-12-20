@@ -8,6 +8,3 @@ public sealed class OrderNotFoundException(Guid id) : LocalizedNotFoundException
 
 public sealed class OrderReadAccessDeniedException()
 	: LocalizedForbiddenException(OrderReadAccessDeniedMessage.Instance);
-
-public sealed class OrderWriteAccessDeniedException()
-	: LocalizedForbiddenException(OrderWriteAccessDeniedMessage.Instance);

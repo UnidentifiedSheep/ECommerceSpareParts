@@ -1,6 +1,6 @@
-﻿using Application.Common.Interfaces.Cqrs;
+﻿using Application.Common.Attributes;
+using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Repositories;
-using Attributes;
 using Locan.Core.Interfaces.Localizers;
 using Main.Entities.Enums.Auth;
 using Main.Entities.User;

@@ -21,4 +21,23 @@ public static class OrderDataLoaders
 			ISender sender,
 			CancellationToken cancellationToken)
 		=> (await sender.Send(new GetOrderItemsByOrderIdsQuery(keys), cancellationToken)).Items;
+
+	[DataLoader]
+	public static async Task<IReadOnlyDictionary<int, IReadOnlyList<OrderFulfillmentDto>>> GetFulfillmentsByItemIdAsync(
+		IReadOnlyList<int> keys,
+		ISender sender,
+		CancellationToken cancellationToken)
+		=> (await sender.Send(GetFulfillmentsQuery.ForItems(keys), cancellationToken))
+			.Fulfillments
+			.GroupBy(fulfillment => fulfillment.OrderItemId)
+			.ToDictionary(group => group.Key, IReadOnlyList<OrderFulfillmentDto> (group) => group.ToArray());
+
+	[DataLoader]
+	public static async Task<IReadOnlyDictionary<int, OrderFulfillmentDto>> GetFulfillmentBySaleContentIdAsync(
+		IReadOnlyList<int> keys,
+		ISender sender,
+		CancellationToken cancellationToken)
+		=> (await sender.Send(GetFulfillmentsQuery.ForSaleContents(keys), cancellationToken))
+			.Fulfillments
+			.ToDictionary(fulfillment => fulfillment.SaleContentId);
 }

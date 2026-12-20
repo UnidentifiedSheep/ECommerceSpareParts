@@ -1,8 +1,8 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Projections;
 using Application.Common.Interfaces.Repositories;
-using Attributes;
 using Main.Entities.Product.Exceptions;
 using Main.Entities.Product.Product;
 using Main.Modules.Product.Application.Dtos.Product;

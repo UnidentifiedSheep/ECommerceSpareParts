@@ -7,7 +7,6 @@
     "currency.name.already.take": "Currency with name '{Name|string}' already exists.",
     "currency.short.name.already.take": "Currency with short name '{ShortName|string}' already exists.",
     "currency.sign.already.take": "Currency with sign '{Sign|string}' already exists.",
-    "currency.must.exist": "The specified currency must exist.",
     "currency.code.not.empty": "Currency code must not be empty.",
     "currency.code.max.length": "Currency code must be at most 26 characters long.",
     "currency.code.min.length": "Currency code must be at least 2 characters long.",

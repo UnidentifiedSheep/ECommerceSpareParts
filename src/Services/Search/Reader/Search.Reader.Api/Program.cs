@@ -1,8 +1,8 @@
-﻿using Abstractions;
-using Api.Common;
+﻿using Api.Common;
 using Api.Common.Extensions;
 using Api.Common.Models.Options;
 using Carter;
+using Contracts;
 using Microsoft.Extensions.Options;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;

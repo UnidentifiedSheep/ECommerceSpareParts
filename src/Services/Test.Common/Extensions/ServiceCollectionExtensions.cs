@@ -1,7 +1,7 @@
-﻿using Abstractions.Models.Options;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Security.Core.Models;
 using Tests.Stubs;
 using ITestContext = Tests.Interfaces.ITestContext;
 

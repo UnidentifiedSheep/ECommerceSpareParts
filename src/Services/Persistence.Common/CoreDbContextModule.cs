@@ -1,7 +1,6 @@
 using MassTransit;
 using MassTransit.EntityFrameworkCoreIntegration;
 using Microsoft.EntityFrameworkCore;
-using Persistence.Common.BaseTableConfigurations;
 using Persistence.Interfaces;
 
 namespace Persistence.Common;
@@ -23,8 +22,6 @@ public sealed class CoreDbContextModule : IDbContextModule
 			.HasPostgresExtension("dblink")
 			.HasPostgresExtension("pg_trgm")
 			.HasPostgresExtension("pgcrypto");
-
-		modelBuilder.ApplyConfiguration(new EntityHistoryConfiguration());
 	}
 
 	public void PostConfigure(ModelBuilder modelBuilder)

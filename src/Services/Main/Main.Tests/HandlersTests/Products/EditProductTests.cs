@@ -150,16 +150,6 @@ public class EditProductTests : IntegrationTest
 	}
 
 	[Fact]
-	public async Task Pair_ToItself_FailsValidation()
-	{
-		var id = GetFirstId();
-
-		var act = () => PatchPairAsync(id, id);
-
-		await act.Should().ThrowAsync<ValidationException>();
-	}
-
-	[Fact]
 	public async Task DescriptionOnly_CanBeClearedAndInvalidatesProductCache()
 	{
 		TestContext.Products[0].SetDescription("Original description");
@@ -350,6 +340,16 @@ public class PatchProductValidationTests : ValidationTest<PatchProductValidation
 		result.ShouldHaveValidationErrorFor("PatchProduct.Name.Value")
 			.WithErrorCode(ArticleNameMinLength3Message.Instance.MessageKey)
 			.WithCustomState(ArticleNameMinLength3Message.Instance)
+			.Only();
+	}
+
+	[Fact]
+	public async Task Pair_ToItself_FailsValidation()
+	{
+		var result = await ValidateAsync(
+			new PatchProductCommand(1, new PatchProductDto { PairId = PatchField<int?>.From(1) }));
+		result.ShouldHaveValidationErrorFor("PatchProduct.PairId.Value")
+			.WithErrorCode(ArticlePairSelfReferenceMessage.Instance.MessageKey)
 			.Only();
 	}
 }

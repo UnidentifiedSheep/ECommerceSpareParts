@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AssemblyName>Main.Modules.History.Module</AssemblyName>
+        <RootNamespace>Main.Modules.History</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\..\Modules.Common\Modules.Common.csproj"/>
+        <ProjectReference Include="..\History.Persistence\History.Persistence.csproj"/>
+    </ItemGroup>
+
+</Project>

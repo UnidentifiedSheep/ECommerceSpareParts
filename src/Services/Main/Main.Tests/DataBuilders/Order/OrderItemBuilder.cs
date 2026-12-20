@@ -1,5 +1,4 @@
 using Bogus;
-using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Order;
 using Tests.Abstractions;
 using DomainOrder = Main.Entities.Order.Order.Order;
@@ -16,7 +15,7 @@ public sealed class OrderItemBuilder(Faker faker) : BuilderBase<OrderItem>(faker
 	public int ProductId { get; private set; } = faker.Random.Int(1, 10_000);
 	public int Count { get; private set; } = 1;
 	public decimal? UnitPrice { get; private set; }
-	public PriceOrigin PriceOrigin { get; private set; } = PriceOrigin.None;
+	public decimal? DiscountedPrice { get; private set; }
 
 	public OrderItemBuilder WithOrder(DomainOrder order)
 	{
@@ -36,10 +35,10 @@ public sealed class OrderItemBuilder(Faker faker) : BuilderBase<OrderItem>(faker
 		return this;
 	}
 
-	public OrderItemBuilder WithPrice(decimal unitPrice, PriceOrigin origin = PriceOrigin.Manual)
+	public OrderItemBuilder WithPrice(decimal unitPrice, decimal? discountedPrice = null)
 	{
 		UnitPrice = unitPrice;
-		PriceOrigin = origin;
+		DiscountedPrice = discountedPrice;
 		return this;
 	}
 
@@ -50,10 +49,7 @@ public sealed class OrderItemBuilder(Faker faker) : BuilderBase<OrderItem>(faker
 			ProductId,
 			Count);
 		if (UnitPrice.HasValue)
-			item.AssignPrice(
-				null,
-				UnitPrice.Value,
-				PriceOrigin);
+			item.SetPrice(UnitPrice, DiscountedPrice);
 		return item;
 	}
 }

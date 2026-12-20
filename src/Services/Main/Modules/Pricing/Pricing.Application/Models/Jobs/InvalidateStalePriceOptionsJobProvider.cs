@@ -1,6 +1,6 @@
 using Application.Common;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Lrt;
-using Attributes;
 using Domain.CommonEntities.Job;
 using Pricing.Application.Lrts.InvalidateStalePriceOptions;
 

@@ -59,11 +59,11 @@ public sealed class OrderBuilder(Faker faker) : BuilderBase<DomainOrder>(faker)
 		foreach (var item in _items)
 		{
 			var built = item.WithOrder(order).Build();
-			order.AddItem(built.ProductId, built.Count)
-				.AssignPrice(
-					built.SignedPrice,
-					built.UnitPrice,
-					built.PriceOrigin);
+			order.AddItem(
+				built.ProductId,
+				built.Count,
+				built.UnitPrice,
+				built.DiscountedPrice);
 		}
 
 		return order;

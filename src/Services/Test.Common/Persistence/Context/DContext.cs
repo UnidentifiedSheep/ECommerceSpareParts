@@ -34,7 +34,6 @@ internal sealed class DContext(DbContextOptions<DContext> options) : DbContext(o
 			.ToTable("auditable_metadata_entities")
 			.HasKey(entity => entity.Id);
 
-		modelBuilder.ApplyConfiguration(new EntityHistoryConfiguration());
 		modelBuilder.Entity<BeforeSaveTestEntity>()
 			.ToTable("before_save_entities")
 			.HasKey(entity => entity.Id);

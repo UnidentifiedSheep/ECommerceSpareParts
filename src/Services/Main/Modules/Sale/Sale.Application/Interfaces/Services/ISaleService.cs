@@ -1,5 +1,6 @@
 using Enums;
 using Main.Entities.Sale.Sale;
+using Main.Modules.Sale.Abstractions.Models;
 using Main.Modules.Sale.Application.Dtos.Sale;
 using Main.Modules.Storage.Abstractions.Models;
 

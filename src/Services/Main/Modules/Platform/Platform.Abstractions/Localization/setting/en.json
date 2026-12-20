@@ -1,7 +1,6 @@
 {
   "culture": "en",
   "messages": {
-    "setting.not.found": "Failed to find setting {Name|string}.",
     "setting.input.invalid": "Invalid setting data was provided.",
     "setting.field.required": "Field '{Field|string}' is required.",
     "setting.field.empty": "Field '{Field|string}' cannot be empty.",

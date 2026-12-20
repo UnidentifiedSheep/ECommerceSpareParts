@@ -1,9 +1,9 @@
 using System.Data;
+using Application.Common.Attributes;
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
-using Attributes;
 using Main.Entities.Balance.Balance;
 using Main.Modules.Balance.Application.Dtos.Balances;
 

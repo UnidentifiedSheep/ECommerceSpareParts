@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Main.Entities.Order.History;
+using Main.Modules.History.Abstractions.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Main.Modules.Order.Persistence.Configurations.Order;
@@ -21,6 +23,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Entities.Order.Order.
 
 		builder.HasIndex(e => e.UserId, "orders_user_id_index");
 
+		builder.HasIndex(e => e.StorageCode, "orders_storage_code_index");
+
 		builder.HasIndex(e => e.ConfirmedByUserId, "orders_confirmed_by_user_id_index");
 
 		builder
@@ -29,6 +33,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Entities.Order.Order.
 			.ValueGeneratedNever();
 
 		builder.Property(e => e.CurrencyId).HasColumnName("currency_id");
+
+		builder.Property(e => e.StorageCode).HasMaxLength(128).HasColumnName("storage_code");
 
 		builder.Property(e => e.ConfirmedAt).HasColumnName("confirmed_at");
 
@@ -51,4 +57,17 @@ public class OrderConfiguration : IEntityTypeConfiguration<Entities.Order.Order.
 			.HasField("_items")
 			.UsePropertyAccessMode(PropertyAccessMode.Field);
 	}
+}
+
+public sealed class OrderHistoryConfiguration
+	: IEntityHistoryConfiguration<Entities.Order.Order.Order, OrderHistory>
+{
+	public void Configure(IEntityHistoryBuilder<Entities.Order.Order.Order, OrderHistory> builder)
+		=> builder
+			.Track(h => h.Status, e => e.Status)
+			.Track(h => h.FulfillmentStatus, e => e.FulfillmentStatus)
+			.Track(h => h.UserId, e => e.UserId)
+			.Track(h => h.CurrencyId, e => e.CurrencyId)
+			.Track(h => h.StorageCode, e => e.StorageCode)
+			.Track(h => h.ConfirmedByUserId, e => e.ConfirmedByUserId);
 }

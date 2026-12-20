@@ -1,6 +1,6 @@
 ﻿using System.Linq.Expressions;
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Projections;
-using Attributes;
 using Main.Entities.Sale.Sale;
 using Main.Modules.Sale.Application.Dtos.Sale;
 
@@ -33,6 +33,7 @@ public sealed class SaleContentDtoProjectionProvider : ProjectionProviderBase<Sa
 		x => new SaleContentDto
 		{
 			Id = x.Id,
+			SaleId = x.SaleId,
 			Count = x.Count,
 			DiscountedPrice = x.DiscountedPrice,
 			TotalSum = x.TotalSum,

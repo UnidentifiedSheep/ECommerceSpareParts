@@ -8,6 +8,7 @@ using Main.Modules.Logistics.Persistence;
 using Main.Modules.Cart.Persistence;
 using Main.Modules.Currency.Persistence;
 using Main.Modules.Documents.Persistence;
+using Main.Modules.History.Persistence;
 using Main.Modules.Identity.Persistence;
 using Main.Modules.Jobs.Persistence;
 using Main.Modules.Notifications.Persistence;
@@ -69,6 +70,7 @@ builder.ConfigureServices((context, services) =>
 	services.AddDbContextModule<SuppliersDbContextModule>();
 	services.AddDbContextModule<NotificationsDbContextModule>();
 	services.AddDbContextModule<OrderDbContextModule>();
+	services.AddDbContextModule<HistoryDbContextModule>();
 	services.AddDbContextModule<OrganizationDbContextModule>();
 	services.AddDbContextModule<StorageDbContextModule>();
 	services.AddDbContextModule<PricingDbContextModule>();

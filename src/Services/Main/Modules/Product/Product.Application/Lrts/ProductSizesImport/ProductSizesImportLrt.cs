@@ -1,6 +1,6 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
-using Attributes;
 using CsvHelper.Configuration.Attributes;
 using Enums.Units;
 using Locan.Core.Interfaces;

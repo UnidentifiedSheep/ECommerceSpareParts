@@ -1,5 +1,5 @@
+using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
-using Attributes;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence.Context;
