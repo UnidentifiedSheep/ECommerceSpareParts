@@ -13,6 +13,9 @@ public sealed record GqlOrderItem([property: GraphQLIgnore]
 	[GraphQLName("id")]
 	public int Id => Dto.Id;
 
+	[GraphQLName("order")]
+	public GqlOrder Order => new(Dto.OrderId);
+
 	[GraphQLName("product")]
 	public GqlProduct Product => new(Dto.ProductId);
 

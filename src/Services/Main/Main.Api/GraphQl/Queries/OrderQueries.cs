@@ -8,6 +8,7 @@ using Main.Api.GraphQl.DataLoaders;
 using Main.Api.GraphQl.Types.Inputs.Order;
 using Main.Api.GraphQl.Types.Order;
 using Main.Modules.Order.Application.Orders.Dtos;
+using Main.Modules.Order.Application.Queries.Orders.GetOpenOrderItems;
 using Main.Modules.Order.Application.Queries.Orders.GetOrders;
 using MediatR;
 
@@ -61,4 +62,17 @@ public sealed class OrderQueries
 			cancellationToken);
 		return result.Orders.Select(order => new GqlOrder(order)).ToArray();
 	}
+
+	[GraphQLName("openItems")]
+	[RequireAnyPermission(PermissionCodes.ORDERS_GET, PermissionCodes.ORDERS_GET_OWN)]
+	public async Task<IReadOnlyList<GqlOrderItem>> GetOpenItemsAsync(
+		GqlGetOpenOrderItemsInput input,
+		ISender sender,
+		CancellationToken cancellationToken)
+		=> (await sender.Send(
+				new GetOpenOrderItemsQuery(input.OrganizationId, input.ProductIds, input.StorageCode),
+				cancellationToken))
+			.Items
+			.Select(item => new GqlOrderItem(item))
+			.ToArray();
 }
