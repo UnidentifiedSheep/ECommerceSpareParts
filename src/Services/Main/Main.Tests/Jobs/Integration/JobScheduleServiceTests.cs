@@ -4,8 +4,11 @@ using Application.Common.Interfaces.Services;
 using Application.Common.Models;
 using Domain.CommonEntities.Job;
 using FluentAssertions;
+using Main.Modules.Jobs.Application.Interfaces;
+using Main.Modules.Jobs.Application.Services.Job;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 using Tests.Stubs;
 using Tests.TestContainers.Combined;
 
@@ -154,7 +157,35 @@ public sealed class JobScheduleServiceTests(CombinedContainerFixture fixture)
 		await action.Should().ThrowAsync<JobScheduleNotFoundException>();
 	}
 
-	private async Task<JobSchedule> AddScheduleAsync(bool enabled = false)
+	[Fact]
+	public async Task QueueDue_DueSchedule_RecordsScheduleLagOnce()
+	{
+		await AddScheduleAsync(true, UtcNow.UtcDateTime.AddSeconds(-90));
+		var metrics = new Mock<IJobsMetrics>();
+
+		var queued = await CreateServiceWith(metrics.Object).QueueDueSchedulesAsync(10, CancellationToken);
+
+		queued.Should().Be(1);
+		metrics.Verify(x => x.ScheduleLag(JobScheduleTestLrt.LrtName, TimeSpan.FromSeconds(90)), Times.Once);
+		metrics.Verify(x => x.ScheduleLag(It.IsAny<string>(), It.IsAny<TimeSpan>()), Times.Once);
+	}
+
+	[Fact]
+	public async Task QueueDue_NoDueSchedules_DoesNotRecordScheduleLag()
+	{
+		await AddScheduleAsync(true);
+		var metrics = new Mock<IJobsMetrics>();
+
+		var queued = await CreateServiceWith(metrics.Object).QueueDueSchedulesAsync(10, CancellationToken);
+
+		queued.Should().Be(0);
+		metrics.Verify(x => x.ScheduleLag(It.IsAny<string>(), It.IsAny<TimeSpan>()), Times.Never);
+	}
+
+	private JobScheduleService CreateServiceWith(IJobsMetrics metrics)
+		=> ActivatorUtilities.CreateInstance<JobScheduleService>(Scope.ServiceProvider, metrics);
+
+	private async Task<JobSchedule> AddScheduleAsync(bool enabled = false, DateTime? nextRunAt = null)
 	{
 		var schedule = JobSchedule.Create(
 			"Test schedule",
@@ -166,7 +197,7 @@ public sealed class JobScheduleServiceTests(CombinedContainerFixture fixture)
 
 		if (enabled)
 			schedule.Enable();
-		schedule.SetNextRunAt(UtcNow.UtcDateTime.AddHours(1));
+		schedule.SetNextRunAt(nextRunAt ?? UtcNow.UtcDateTime.AddHours(1));
 
 		await Context.AddAsync(schedule);
 		await Context.SaveChangesAsync();

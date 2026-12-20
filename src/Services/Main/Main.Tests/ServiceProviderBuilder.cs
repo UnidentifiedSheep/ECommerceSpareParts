@@ -105,6 +105,8 @@ public class ServiceProviderBuilder : IServiceProviderBuilder<ServiceProviderArg
 		services.AddScoped<IInterceptor>(provider => provider.GetRequiredService<QueryCounter>());
 		services.AddSingleton<ILrtNamedObject, JobScheduleTestLrt>();
 		services.AddSingleton<ILrtNamedObject, QuotaTestLrt>();
+		services.AddSingleton<ExecutorTestLrt>();
+		services.AddSingleton<ILrtNamedObject>(sp => sp.GetRequiredService<ExecutorTestLrt>());
 		services.AddLrtQuota(QuotaTestLrt.QuotaName, 1);
 		services.AddSingleton<TestTimeProvider>();
 		services.AddSingleton<TimeProvider>(sp => sp.GetRequiredService<TestTimeProvider>());
