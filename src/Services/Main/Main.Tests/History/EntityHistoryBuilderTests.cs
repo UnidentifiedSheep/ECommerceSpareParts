@@ -13,7 +13,7 @@ public sealed class EntityHistoryBuilderTests
 		var builder = new EntityHistoryBuilder<Child, ChildHistory>();
 		builder
 			.BelongsTo<Parent>(x => x.Parent.Id)
-			.Context(h => h.ParentName, e => e.ParentName)
+			.Describe(h => h.ParentName, e => e.ParentName)
 			.Track(h => h.Count, e => e.Count);
 
 		builder.AggregateType.Should().Be(typeof(Parent));

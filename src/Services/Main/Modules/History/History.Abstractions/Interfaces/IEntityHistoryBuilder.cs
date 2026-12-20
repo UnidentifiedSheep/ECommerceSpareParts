@@ -14,7 +14,7 @@ public interface IEntityHistoryBuilder<TEntity, THistory>
 		Expression<Func<THistory, Diff<TValue>?>> target,
 		Expression<Func<TEntity, TValue>> source);
 
-	IEntityHistoryBuilder<TEntity, THistory> Context<TValue>(
+	IEntityHistoryBuilder<TEntity, THistory> Describe<TValue>(
 		Expression<Func<THistory, TValue>> target,
 		Expression<Func<TEntity, TValue>> source);
 }

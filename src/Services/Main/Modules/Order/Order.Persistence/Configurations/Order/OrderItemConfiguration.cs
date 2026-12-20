@@ -55,7 +55,7 @@ public sealed class OrderItemHistoryConfiguration : IEntityHistoryConfiguration<
 	public void Configure(IEntityHistoryBuilder<OrderItem, OrderItemHistory> builder)
 		=> builder
 			.BelongsTo<Entities.Order.Order.Order>(x => x.OrderId)
-			.Context(h => h.ProductId, e => e.ProductId)
+			.Describe(h => h.ProductId, e => e.ProductId)
 			.Track(h => h.Product, e => e.ProductId)
 			.Track(h => h.Count, e => e.Count)
 			.Track(h => h.UnitPrice, e => e.UnitPrice)

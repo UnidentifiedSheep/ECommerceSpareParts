@@ -24,7 +24,7 @@ internal sealed class TrackedHistoryField<THistory, TValue>(string property, Act
 	}
 }
 
-internal sealed class ContextHistoryField<THistory, TValue>(string property, Action<THistory, TValue> set)
+internal sealed class DescribedHistoryField<THistory, TValue>(string property, Action<THistory, TValue> set)
 	: IHistoryField<THistory>
 {
 	public bool Apply(THistory history, EntityEntry entry, EntityChangeOperation operation)

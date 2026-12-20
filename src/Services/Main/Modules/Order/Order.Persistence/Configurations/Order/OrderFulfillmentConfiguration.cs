@@ -31,6 +31,6 @@ public sealed class OrderFulfillmentHistoryConfiguration
 	public void Configure(IEntityHistoryBuilder<OrderFulfillment, OrderFulfillmentHistory> builder)
 		=> builder
 			.BelongsTo<Entities.Order.Order.Order>(x => x.OrderItem.OrderId)
-			.Context(h => h.SaleContentId, e => e.SaleContentId)
+			.Describe(h => h.SaleContentId, e => e.SaleContentId)
 			.Track(h => h.Quantity, e => e.Quantity);
 }

@@ -33,7 +33,7 @@ internal sealed class EntityHistoryBuilder<TEntity, THistory> : IEntityHistoryBu
 		Expression<Func<TEntity, TValue>> source)
 		=> Add(target, source, typeof(TValue), true);
 
-	public IEntityHistoryBuilder<TEntity, THistory> Context<TValue>(
+	public IEntityHistoryBuilder<TEntity, THistory> Describe<TValue>(
 		Expression<Func<THistory, TValue>> target,
 		Expression<Func<TEntity, TValue>> source)
 		=> Add(target, source, typeof(TValue), false);
@@ -76,7 +76,7 @@ internal sealed class EntityHistoryBuilder<TEntity, THistory> : IEntityHistoryBu
 			.Compile();
 		var fieldType = definition.IsTracked
 			? typeof(TrackedHistoryField<,>).MakeGenericType(typeof(THistory), definition.ValueType)
-			: typeof(ContextHistoryField<,>).MakeGenericType(typeof(THistory), definition.ValueType);
+			: typeof(DescribedHistoryField<,>).MakeGenericType(typeof(THistory), definition.ValueType);
 		return (IHistoryField<THistory>)Activator.CreateInstance(fieldType, definition.SourceProperty, setter)!;
 	}
 
