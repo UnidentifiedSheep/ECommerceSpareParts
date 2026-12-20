@@ -10,6 +10,7 @@ using Application.Common.Models;
 using Cronos;
 using Domain.CommonEntities.Job;
 using FluentValidation;
+using Main.Modules.Jobs.Application.Interfaces;
 using NamedObject.Core.Interfaces;
 
 namespace Main.Modules.Jobs.Application.Services.Job;
@@ -20,7 +21,8 @@ public class JobScheduleService(
 	IJobService jobService,
 	IValidator<NewJobScheduleDto> newScheduleValidator,
 	IValidator<PatchJobScheduleDto> patchScheduleValidator,
-	TimeProvider timeProvider) : IJobScheduleService
+	TimeProvider timeProvider,
+	IJobsMetrics metrics) : IJobScheduleService
 {
 	public async Task<Guid> CreateScheduleAsync(
 		NewJobScheduleDto newSchedule,
@@ -138,15 +140,18 @@ public class JobScheduleService(
 				},
 				token);
 
-	public Task<int> QueueDueSchedulesAsync(int batchSize, CancellationToken token = default)
+	public async Task<int> QueueDueSchedulesAsync(int batchSize, CancellationToken token = default)
 	{
 		if (batchSize <= 0)
-			return Task.FromResult(0);
+			return 0;
 
-		return transactionService.WithSettingsIfIdle(TransactionalAttribute.ReadCommitted(30, 2))
+		var lags = new List<(string SystemName, TimeSpan Lag)>();
+
+		var queued = await transactionService.WithSettingsIfIdle(TransactionalAttribute.ReadCommitted(30, 2))
 			.ExecuteAsync(
 				async (ctx, ct) =>
 				{
+					lags.Clear();
 					var utcNow = GetUtcNow();
 					var repository = ctx.Repositories.Get<JobSchedule, Guid>();
 					var criteria = Criteria<JobSchedule>
@@ -187,12 +192,18 @@ public class JobScheduleService(
 							jobIds[i],
 							scheduledAt,
 							utcNow);
+						lags.Add((schedule.JobSystemName, utcNow - scheduledAt));
 					}
 
 					await ctx.UnitOfWork.SaveChangesAsync(ct);
 					return schedules.Count;
 				},
 				token);
+
+		foreach (var (systemName, lag) in lags)
+			metrics.ScheduleLag(systemName, lag);
+
+		return queued;
 	}
 
 	private DateTime? GetNextRunAt(JobSchedule schedule)

@@ -7,13 +7,16 @@ using Application.Common.Services;
 using Main.Modules.Jobs.Application.Configs;
 using Main.Modules.Jobs.Application.Domains;
 using Main.Modules.Jobs.Application.HostedServices;
+using Main.Modules.Jobs.Application.Interfaces;
 using Main.Modules.Jobs.Application.LRT;
+using Main.Modules.Jobs.Application.Models.Metrics;
 using Main.Modules.Jobs.Application.Models.Options;
 using Main.Modules.Jobs.Application.Services.Job;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NamedObject;
 using NamedObject.Core.Interfaces;
+using OpenTelemetry.Metrics;
 using Persistence.Listening;
 
 namespace Main.Modules.Jobs.Application;
@@ -32,6 +35,9 @@ public static class ServiceCollectionExtensions
 			.RegisterNamedObject<ILrtNamedObject>(assembly);
 
 		services.TryAddSingleton(TimeProvider.System);
+		services.AddMetrics();
+		services.TryAddSingleton<IJobsMetrics, JobsMetrics>();
+		services.ConfigureOpenTelemetryMeterProvider(metrics => metrics.AddMeter(JobsMetrics.MeterName));
 		services.TryAddScoped<IOperationDatePolicy, OperationDatePolicy>();
 
 		services.AddScoped<IJobLeaseService, JobLeaseService>();
@@ -75,5 +81,6 @@ public static class ServiceCollectionExtensions
 			.AddHostedService<JobNotificationListenerHostedService>()
 			.AddHostedService<LrtExecutorHostedService>()
 			.AddHostedService<ScheduledJobEnqueuerHostedService>()
-			.AddHostedService<ExpiredJobsWiperHostedService>();
+			.AddHostedService<ExpiredJobsWiperHostedService>()
+			.AddHostedService<JobsMetricsCollectorHostedService>();
 }

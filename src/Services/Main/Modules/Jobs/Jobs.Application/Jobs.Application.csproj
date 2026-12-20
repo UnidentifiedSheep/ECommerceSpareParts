@@ -15,6 +15,7 @@
         <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.9"/>
         <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.9"/>
         <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.9"/>
+        <PackageReference Include="OpenTelemetry.Api.ProviderBuilderExtensions" Version="1.17.0"/>
         <PackageReference Include="Scrutor" Version="7.0.0"/>
     </ItemGroup>
 

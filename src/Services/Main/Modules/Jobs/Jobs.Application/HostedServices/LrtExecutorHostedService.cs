@@ -1,6 +1,13 @@
+using System.Diagnostics;
 using Application.Common.Interfaces;
 using Application.Common.Interfaces.Lrt;
+using Application.Common.Interfaces.Repositories;
+using Domain.CommonEntities.Job;
+using Domain.CommonEnums;
+using Main.Modules.Jobs.Application.Interfaces;
 using Main.Modules.Jobs.Application.LRT;
+using Main.Modules.Jobs.Application.Models.Metrics;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -12,6 +19,7 @@ public class LrtExecutorHostedService(
 	IServiceScopeFactory scopeFactory,
 	ILrtQuotaCatalog quotaCatalog,
 	IJobSignal jobSignal,
+	IJobsMetrics metrics,
 	ILogger<LrtExecutorHostedService> logger) : BackgroundService
 {
 	private static readonly TimeSpan InitialLeaseDuration = TimeSpan.FromMinutes(5);
@@ -39,11 +47,7 @@ public class LrtExecutorHostedService(
 			var acquired = await acquirer.AcquireAsync(InitialLeaseDuration, ct);
 
 			foreach (var item in acquired)
-				_ = RunJobAndReleaseQuota(
-					item.Job.Id,
-					item.Job.SystemName,
-					item.Lease,
-					ct);
+				_ = RunJobAndReleaseQuota(item, ct);
 
 			return acquired.Count > 0;
 		}
@@ -53,17 +57,25 @@ public class LrtExecutorHostedService(
 		}
 		catch (Exception ex)
 		{
+			metrics.ExecutorError(JobExecutorStages.Acquire);
 			logger.LogError(ex, "Job execution failed.");
 			return false;
 		}
 	}
 
-	private async Task RunJobAndReleaseQuota(
-		Guid jobId,
-		string systemName,
-		ILrtQuotaLease lrtQuota,
-		CancellationToken ct)
+	private async Task RunJobAndReleaseQuota(AcquiredJob item, CancellationToken ct)
 	{
+		var job = item.Job;
+		var lrtQuota = item.Lease;
+
+		if (job is { Kind: JobKind.SingleRun, IsStep: false, Attempts: 1, LockedAt: { } lockedAt })
+			metrics.QueueWait(job.SystemName, lockedAt - job.CreatedAt);
+
+		metrics.ExecutionStarted(job.SystemName);
+		var startedAt = Stopwatch.GetTimestamp();
+		var outcome = JobOutcomes.Abandoned;
+		var retries = 0;
+
 		using (lrtQuota)
 		{
 			try
@@ -74,11 +86,24 @@ public class LrtExecutorHostedService(
 					scope.ServiceProvider.GetRequiredService<INamedObjectRegistry<ILrtNamedObject>>();
 
 				await registry
-					.GetBySystemName(systemName)
+					.GetBySystemName(job.SystemName)
 					.ExecuteAsync(
-						jobId,
+						job.Id,
 						lrtQuota.HolderId,
 						ct);
+
+				var result = await scope.ServiceProvider
+					.GetRequiredService<IReadRepository<Job, Guid>>()
+					.Query
+					.Where(x => x.Id == job.Id)
+					.Select(x => new { x.Status, x.Attempts })
+					.FirstOrDefaultAsync(ct);
+
+				if (result is not null)
+				{
+					outcome = JobOutcomes.FromStatus(result.Status);
+					retries = Math.Max(0, result.Attempts - job.Attempts);
+				}
 			}
 			catch (OperationCanceledException) when (ct.IsCancellationRequested)
 			{
@@ -86,12 +111,22 @@ public class LrtExecutorHostedService(
 			}
 			catch (Exception ex)
 			{
+				outcome = JobOutcomes.Error;
+				metrics.ExecutorError(JobExecutorStages.Run);
 				logger.LogError(
 					ex,
 					"Unhandled LRT runner error. JobId: {JobId}, SystemName: {SystemName}, HolderId: {HolderId}",
-					jobId,
-					systemName,
+					job.Id,
+					job.SystemName,
 					lrtQuota.HolderId);
+			}
+			finally
+			{
+				metrics.ExecutionFinished(
+					job.SystemName,
+					outcome,
+					Stopwatch.GetElapsedTime(startedAt),
+					retries);
 			}
 		}
 	}

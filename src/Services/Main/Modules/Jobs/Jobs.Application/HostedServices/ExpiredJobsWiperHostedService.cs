@@ -1,4 +1,6 @@
 using Application.Common.Interfaces.Lrt;
+using Main.Modules.Jobs.Application.Interfaces;
+using Main.Modules.Jobs.Application.Models.Metrics;
 using Main.Modules.Jobs.Application.Models.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -10,7 +12,8 @@ namespace Main.Modules.Jobs.Application.HostedServices;
 public class ExpiredJobsWiperHostedService(
 	IServiceScopeFactory scopeFactory,
 	ILogger<ExpiredJobsWiperHostedService> logger,
-	IOptionsMonitor<LrtExecutorOptions> options) : BackgroundService
+	IOptionsMonitor<LrtExecutorOptions> options,
+	IJobsMetrics metrics) : BackgroundService
 {
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
@@ -34,6 +37,9 @@ public class ExpiredJobsWiperHostedService(
 				opt.MaxExpiredLeaseFailBatchSize,
 				ct);
 
+			foreach (var job in cancelledJobs)
+				metrics.LeaseExpired(job.SystemName, JobOutcomes.Cancelled);
+
 			if (cancelledJobs.Count > 0)
 				logger.LogInformation(
 					"Jobs with expired leases and cancellation requests are made 'Cancelled'. Count: {Count}",
@@ -42,6 +48,9 @@ public class ExpiredJobsWiperHostedService(
 			var jobs = await leaseService.FailExpiredJobsWithoutAttempts(
 				opt.MaxExpiredLeaseFailBatchSize,
 				ct);
+
+			foreach (var job in jobs)
+				metrics.LeaseExpired(job.SystemName, JobOutcomes.Failed);
 
 			if (jobs.Count > 0)
 				logger.LogInformation(
@@ -57,6 +66,7 @@ public class ExpiredJobsWiperHostedService(
 		}
 		catch (Exception ex)
 		{
+			metrics.ExecutorError(JobExecutorStages.Wipe);
 			logger.LogError(ex, "Expired job wipe failed.");
 			return false;
 		}

@@ -1,4 +1,6 @@
 using Application.Common.Interfaces.Services;
+using Main.Modules.Jobs.Application.Interfaces;
+using Main.Modules.Jobs.Application.Models.Metrics;
 using Main.Modules.Jobs.Application.Models.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -10,7 +12,8 @@ namespace Main.Modules.Jobs.Application.HostedServices;
 public class ScheduledJobEnqueuerHostedService(
 	IServiceScopeFactory scopeFactory,
 	ILogger<ScheduledJobEnqueuerHostedService> logger,
-	IOptionsMonitor<ScheduledJobEnqueuerOptions> options) : BackgroundService
+	IOptionsMonitor<ScheduledJobEnqueuerOptions> options,
+	IJobsMetrics metrics) : BackgroundService
 {
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
@@ -41,6 +44,7 @@ public class ScheduledJobEnqueuerHostedService(
 		}
 		catch (Exception ex)
 		{
+			metrics.ExecutorError(JobExecutorStages.Schedule);
 			logger.LogError(ex, "Scheduled job enqueuer failed.");
 			return false;
 		}
