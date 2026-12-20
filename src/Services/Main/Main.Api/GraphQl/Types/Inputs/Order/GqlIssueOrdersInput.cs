@@ -73,7 +73,10 @@ public sealed record GqlIssueOrderItemInput
 	[GraphQLName("quantity")]
 	public required int Quantity { get; init; }
 
-	public IssueOrderItemDto ToDto() => new() { OrderItemId = OrderItemId, Quantity = Quantity };
+	[GraphQLName("comment")]
+	public string? Comment { get; init; }
+
+	public IssueOrderItemDto ToDto() => new() { OrderItemId = OrderItemId, Quantity = Quantity, Comment = Comment };
 }
 
 [GraphQLName("IssueExtraLineInput")]

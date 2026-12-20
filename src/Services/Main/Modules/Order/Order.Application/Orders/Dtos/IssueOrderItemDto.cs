@@ -9,4 +9,7 @@ public record IssueOrderItemDto
 
 	[JsonPropertyName("quantity")]
 	public required int Quantity { get; init; }
+
+	[JsonPropertyName("comment")]
+	public string? Comment { get; init; }
 }

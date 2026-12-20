@@ -36,6 +36,9 @@ public sealed class IssueOrdersValidation : AbstractValidator<IssueOrdersCommand
 					{
 						item.RuleFor(x => x.OrderItemId).GreaterThan(0).WithLocalizableError(OrderItemInvalidMessage.Instance);
 						item.RuleFor(x => x.Quantity).GreaterThan(0).WithLocalizableError(OrderItemInvalidMessage.Instance);
+						item.RuleFor(x => x.Comment)
+							.MaximumLength(256)
+							.WithLocalizableError(OrderIssueCommentMaxMessage.Instance);
 					});
 			});
 		RuleForEach(x => x.ExtraLines)
@@ -48,6 +51,9 @@ public sealed class IssueOrdersValidation : AbstractValidator<IssueOrdersCommand
 					.GreaterThan(0)
 					.LessThanOrEqualTo(x => x.OriginalPrice)
 					.WithLocalizableError(OrderItemInvalidMessage.Instance);
+				line.RuleFor(x => x.Comment)
+					.MaximumLength(256)
+					.WithLocalizableError(OrderIssueCommentMaxMessage.Instance);
 			});
 	}
 }

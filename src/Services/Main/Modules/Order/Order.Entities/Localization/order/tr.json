@@ -19,6 +19,7 @@
     "order.storage.required": "Siparişin teslim edileceği depoyu belirtin.",
     "order.issue.buyer.required": "Teslim edilen kalemleri kimin aldığını belirtin.",
     "order.issue.organization.mismatch": "Teslim edilen tüm siparişler satışın kuruluşuna ait olmalıdır.",
-    "order.issue.currency.mismatch": "Farklı para birimlerindeki siparişler tek bir satışla teslim edilemez."
+    "order.issue.currency.mismatch": "Farklı para birimlerindeki siparişler tek bir satışla teslim edilemez.",
+    "order.issue.comment.max": "Teslim edilen satırın yorumu 256 karakteri aşmamalıdır."
   }
 }

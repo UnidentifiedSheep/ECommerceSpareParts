@@ -294,6 +294,30 @@ public class IssueOrdersTests : IntegrationTest
 	}
 
 	[Fact]
+	public async Task IssuedItemComment_IsCopiedToSaleContent()
+	{
+		var order = Orders.ConfirmedOrder;
+		var item = order.Items[0];
+		await SeedStockAsync(item.ProductId, 10);
+
+		var result = await Mediator.Send(
+			Command(
+				order.OrganizationId,
+				[
+					new IssueOrderDto
+					{
+						OrderId = order.Id,
+						RowVersion = order.RowVersion,
+						Items = [new IssueOrderItemDto { OrderItemId = item.Id, Quantity = 1, Comment = "под заказ" }]
+					}
+				]),
+			CancellationToken);
+
+		var sale = await LoadSaleAsync(result.SaleId);
+		sale.Contents.Should().ContainSingle().Which.Comment.Should().Be("под заказ");
+	}
+
+	[Fact]
 	public async Task OrdersInDifferentCurrencies_AreRejected()
 	{
 		var first = Orders.ConfirmedOrder;
@@ -485,6 +509,46 @@ public class IssueOrdersValidationTests : ValidationTest<IssueOrdersValidation, 
 			}))
 			.ShouldHaveValidationErrorFor("ExtraLines[0].DiscountedPrice")
 			.WithErrorCode(OrderItemInvalidMessage.Instance.MessageKey)
+			.Only();
+
+	[Fact]
+	public async Task ItemCommentAboveMaxLength_IsRejected()
+		=> (await ValidateAsync(Valid with
+			{
+				Orders =
+				[
+					Order(OrderId, new IssueOrderItemDto { OrderItemId = 1, Quantity = 1, Comment = new string('a', 257) })
+				]
+			}))
+			.ShouldHaveValidationErrorFor("Orders[0].Items[0].Comment")
+			.WithErrorCode(OrderIssueCommentMaxMessage.Instance.MessageKey)
+			.Only();
+
+	[Fact]
+	public async Task ItemCommentAtMaxLength_IsAccepted()
+		=> (await ValidateAsync(Valid with
+			{
+				Orders =
+				[
+					Order(OrderId, new IssueOrderItemDto { OrderItemId = 1, Quantity = 1, Comment = new string('a', 256) })
+				]
+			}))
+			.ShouldNotHaveAnyValidationErrors();
+
+	[Fact]
+	public async Task ExtraLineCommentAboveMaxLength_IsRejected()
+		=> (await ValidateAsync(Valid with
+			{
+				ExtraLines =
+				[
+					new NewSaleContentDto
+					{
+						ProductId = 1, Count = 1, OriginalPrice = 10m, DiscountedPrice = 10m, Comment = new string('a', 257)
+					}
+				]
+			}))
+			.ShouldHaveValidationErrorFor("ExtraLines[0].Comment")
+			.WithErrorCode(OrderIssueCommentMaxMessage.Instance.MessageKey)
 			.Only();
 
 	private static IssueOrderDto Order(Guid orderId, params IssueOrderItemDto[] items)

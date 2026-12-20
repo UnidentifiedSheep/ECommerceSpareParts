@@ -43,7 +43,7 @@ public sealed class IssueOrdersHandler(
 				cancellationToken))
 			.ToDictionary(order => order.Id);
 
-		var lines = new List<(DomainOrder Order, OrderItem Item, int Quantity)>();
+		var lines = new List<(DomainOrder Order, OrderItem Item, int Quantity, string? Comment)>();
 		foreach (var dto in request.Orders)
 		{
 			var order = orders.GetValueOrDefault(dto.OrderId) ?? throw new OrderNotFoundException(dto.OrderId);
@@ -55,7 +55,7 @@ public sealed class IssueOrdersHandler(
 			{
 				var item = FindItem(order, itemDto.OrderItemId);
 				order.EnsureCanIssue(item, itemDto.Quantity);
-				lines.Add((order, item, itemDto.Quantity));
+				lines.Add((order, item, itemDto.Quantity, itemDto.Comment));
 			}
 		}
 
@@ -75,7 +75,8 @@ public sealed class IssueOrdersHandler(
 						ProductId = line.Item.ProductId,
 						Count = line.Quantity,
 						OriginalPrice = line.Item.UnitPrice!.Value,
-						DiscountedPrice = line.Item.EffectivePrice!.Value
+						DiscountedPrice = line.Item.EffectivePrice!.Value,
+						Comment = line.Comment
 					})
 					.Concat(request.ExtraLines)
 					.ToArray(),
