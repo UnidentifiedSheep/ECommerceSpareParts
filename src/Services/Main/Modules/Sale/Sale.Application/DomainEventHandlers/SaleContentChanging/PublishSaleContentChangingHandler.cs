@@ -19,7 +19,7 @@ public sealed class PublishSaleContentChangingHandler(IDomainEventScope eventSco
 			var changes = content.Aggregate(
 				SaleContentChanges.None,
 				(current, item) => current | Map(item.Changes));
-			eventScope.Add(new Abstractions.SaleContentChanging(content.Key, changes));
+			eventScope.Add(new Abstractions.SaleContentChanging(content.Key, changes, content.Last().Count));
 		}
 
 		return Task.CompletedTask;

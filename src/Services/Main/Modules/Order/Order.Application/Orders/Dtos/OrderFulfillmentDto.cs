@@ -15,4 +15,7 @@ public sealed record OrderFulfillmentDto
 
 	[JsonPropertyName("quantity")]
 	public required int Quantity { get; init; }
+
+	[JsonPropertyName("maxQuantity")]
+	public required int MaxQuantity { get; init; }
 }

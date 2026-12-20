@@ -216,6 +216,23 @@ public class Order : AuditableEntity<Order, Guid>, ILinqEntity<Order, Guid>, IVe
 		return item.Fulfillments[^1];
 	}
 
+	public void ChangeIssuedQuantity(int saleContentId, int quantity)
+	{
+		var item = _items.FirstOrDefault(x => x.Fulfillments.Any(fulfillment => fulfillment.SaleContentId == saleContentId))
+			?? throw new InvalidOperationException($"Sale content {saleContentId} is not issued by order {Id}.");
+		var fulfillment = item.Fulfillments.Single(x => x.SaleContentId == saleContentId);
+		var delta = quantity - fulfillment.Quantity;
+		if (delta == 0)
+			return;
+
+		quantity.EnsureGreaterThan(0, OrderItemInvalidMessage.Instance);
+		if (delta > 0)
+			EnsureCanIssue(item, delta);
+
+		fulfillment.SetQuantity(quantity);
+		RecalculateFulfillment();
+	}
+
 	public void Return(int saleContentId)
 	{
 		var returned = false;

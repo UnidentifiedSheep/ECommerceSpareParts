@@ -4,6 +4,7 @@
     "history.order.completed.auto": "Sipariş otomatik olarak tamamlandı",
     "history.order.reopened.auto": "Sipariş yeniden açıldı",
     "history.order.product.merged": "Ürün birleştirildi",
-    "history.order.returned": "İade: satış satırı silindi"
+    "history.order.returned": "İade: satış satırı silindi",
+    "history.order.returned.partial": "Kısmi iade: satış satırındaki miktar azaltıldı"
   }
 }

@@ -131,7 +131,7 @@ public class SaleContent : Entity<SaleContent, int>, ILinqEntity<SaleContent, in
 	internal void NotifyChanging(SaleContentChangeKinds changes)
 	{
 		if (changes != SaleContentChangeKinds.None && Id != 0)
-			AddDomainEvent(new SaleContentChangingDomainEvent(Id, changes));
+			AddDomainEvent(new SaleContentChangingDomainEvent(Id, changes, Count));
 	}
 
 	public override void OnCreated() => NotifyFinancialInfoChanged();

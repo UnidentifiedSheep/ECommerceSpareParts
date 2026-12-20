@@ -13,6 +13,9 @@ public sealed record GqlOrderFulfillment([property: GraphQLIgnore]
 	[GraphQLName("quantity")]
 	public int Quantity => Dto.Quantity;
 
+	[GraphQLName("maxQuantity")]
+	public int MaxQuantity => Dto.MaxQuantity;
+
 	[GraphQLName("order")]
 	public GqlOrder Order => new(Dto.OrderId);
 

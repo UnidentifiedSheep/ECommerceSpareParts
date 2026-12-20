@@ -143,33 +143,56 @@ public class IssueOrderTests : IntegrationTest
 	}
 
 	[Fact]
-	public async Task EditingIssuedSaleLineCount_IsRejected()
+	public async Task DecreasingIssuedSaleLine_ReturnsPartially()
 	{
 		var order = Orders.ConfirmedOrder;
 		var item = order.Items[0];
 		await SeedStockAsync(item.ProductId, 10);
 		var result = await IssueAsync(order, item, 2);
-		var sale = await LoadSaleAsync(result.SaleId);
-		var content = sale.Contents.Single();
 
-		await Assert.ThrowsAsync<InvalidInputException>(() => Mediator.Send(
-			new EditSaleCommand(
-				sale.Id,
-				sale.RowVersion,
-				[
-					new EditSaleContentDto
-					{
-						Id = content.Id, ProductId = content.ProductId, Count = 1,
-						Price = content.OriginalPrice, PriceWithDiscount = content.DiscountedPrice
-					}
-				],
-				sale.CurrencyId,
-				sale.SaleDatetime,
-				null,
-				true),
-			CancellationToken));
+		await EditIssuedLineAsync(result.SaleId, count: 1);
+
+		(await LoadSaleAsync(result.SaleId)).Contents.Single().Count.Should().Be(1);
+		(await LoadOrderAsync(order.Id)).Items[0].Fulfillments.Single().Quantity.Should().Be(1);
+	}
+
+	[Fact]
+	public async Task IncreasingIssuedSaleLine_WithinRemaining_IssuesMoreAndCompletesOrder()
+	{
+		var order = Orders.ConfirmedOrder;
+		var item = order.Items[0];
+		await SeedStockAsync(item.ProductId, 10);
+		var result = await IssueAsync(order, item, 2);
+
+		await EditIssuedLineAsync(result.SaleId, count: item.Count);
+
+		var saved = await LoadOrderAsync(order.Id);
+		saved.Items[0].Fulfillments.Single().Quantity.Should().Be(item.Count);
+		saved.Status.Should().Be(OrderStatus.Completed);
+	}
+
+	[Fact]
+	public async Task IncreasingIssuedSaleLine_AboveRemaining_IsRejected()
+	{
+		var order = Orders.ConfirmedOrder;
+		var item = order.Items[0];
+		await SeedStockAsync(item.ProductId, 10);
+		var result = await IssueAsync(order, item, 2);
+
+		await Assert.ThrowsAsync<InvalidInputException>(() => EditIssuedLineAsync(result.SaleId, count: item.Count + 1));
 
 		(await LoadSaleAsync(result.SaleId)).Contents.Single().Count.Should().Be(2);
+	}
+
+	[Fact]
+	public async Task ChangingIssuedSaleLinePrice_IsRejected()
+	{
+		var order = Orders.ConfirmedOrder;
+		var item = order.Items[0];
+		await SeedStockAsync(item.ProductId, 10);
+		var result = await IssueAsync(order, item, 2);
+
+		await Assert.ThrowsAsync<InvalidInputException>(() => EditIssuedLineAsync(result.SaleId, price: 99m));
 	}
 
 	[Fact]
@@ -249,6 +272,28 @@ public class IssueOrderTests : IntegrationTest
 			DateTime.UtcNow,
 			[new IssueOrderItemDto { OrderItemId = item.Id, Quantity = quantity }],
 			ForcePayment: true);
+
+	private async Task EditIssuedLineAsync(Guid saleId, int? count = null, decimal? price = null)
+	{
+		var sale = await LoadSaleAsync(saleId);
+		var content = sale.Contents.Single();
+		await Mediator.Send(
+			new EditSaleCommand(
+				sale.Id,
+				sale.RowVersion,
+				[
+					new EditSaleContentDto
+					{
+						Id = content.Id, ProductId = content.ProductId, Count = count ?? content.Count,
+						Price = price ?? content.OriginalPrice, PriceWithDiscount = price ?? content.DiscountedPrice
+					}
+				],
+				sale.CurrencyId,
+				sale.SaleDatetime,
+				null,
+				true),
+			CancellationToken);
+	}
 
 	private Task<IssueOrderResult> IssueAsync(DomainOrder order, OrderItem item, int quantity)
 		=> Mediator.Send(Command(order, item, quantity), CancellationToken);

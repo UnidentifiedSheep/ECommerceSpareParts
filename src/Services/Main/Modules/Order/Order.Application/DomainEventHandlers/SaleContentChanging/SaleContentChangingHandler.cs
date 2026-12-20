@@ -15,8 +15,7 @@ public sealed class SaleContentChangingHandler(
 	IOrderRepository orders)
 	: BatchableDomainEventHandler<Sale.Abstractions.SaleContentChanging>
 {
-	private const SaleContentChanges ForbiddenChanges =
-		SaleContentChanges.Count | SaleContentChanges.Price | SaleContentChanges.Currency;
+	private const SaleContentChanges ForbiddenChanges = SaleContentChanges.Price | SaleContentChanges.Currency;
 
 	public override async Task Handle(
 		Batch<Sale.Abstractions.SaleContentChanging> notification,
@@ -26,7 +25,9 @@ public sealed class SaleContentChangingHandler(
 			.GroupBy(item => item.SaleContentId)
 			.ToDictionary(
 				group => group.Key,
-				group => group.Aggregate(SaleContentChanges.None, (current, item) => current | item.Changes));
+				group => (
+					Changes: group.Aggregate(SaleContentChanges.None, (current, item) => current | item.Changes),
+					group.Last().Count));
 		var saleContentIds = changes.Keys.ToArray();
 
 		var issued = await items.Query
@@ -40,21 +41,27 @@ public sealed class SaleContentChangingHandler(
 		if (issued.Count == 0)
 			return;
 
-		if (issued.Any(x => IsForbidden(changes[x.SaleContentId])))
+		if (issued.Any(x => IsForbidden(changes[x.SaleContentId].Changes)))
 			throw new InvalidInputException(OrderSaleContentIssuedMessage.Instance);
 
-		var returned = issued.Where(x => changes[x.SaleContentId].HasFlag(SaleContentChanges.Removed)).ToArray();
-		if (returned.Length == 0)
+		var affected = issued
+			.Where(x => (changes[x.SaleContentId].Changes & (SaleContentChanges.Removed | SaleContentChanges.Count)) != 0)
+			.ToArray();
+		if (affected.Length == 0)
 			return;
 
-		var orderIds = returned.Select(x => x.OrderId).Distinct().ToArray();
+		var orderIds = affected.Select(x => x.OrderId).Distinct().ToArray();
 		var loaded = await orders.ListForUpdateAsync(orderIds, cancellationToken);
 
 		foreach (var order in loaded)
-		foreach (var saleContentId in returned
-					.Where(x => x.OrderId == order.Id)
-					.Select(x => x.SaleContentId))
-			order.Return(saleContentId);
+		foreach (var saleContentId in affected.Where(x => x.OrderId == order.Id).Select(x => x.SaleContentId))
+		{
+			var (change, count) = changes[saleContentId];
+			if (change.HasFlag(SaleContentChanges.Removed))
+				order.Return(saleContentId);
+			else
+				order.ChangeIssuedQuantity(saleContentId, count);
+		}
 	}
 
 	private static bool IsForbidden(SaleContentChanges changes)

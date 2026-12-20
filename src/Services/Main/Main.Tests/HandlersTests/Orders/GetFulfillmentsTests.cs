@@ -37,7 +37,8 @@ public sealed class GetFulfillmentsTests(
 				OrderId = order.Id,
 				OrderItemId = order.Items[0].Id,
 				SaleContentId = Scenario.SaleContentId,
-				Quantity = 1
+				Quantity = 1,
+				MaxQuantity = order.Items[0].Count
 			});
 	}
 

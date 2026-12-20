@@ -1,6 +1,7 @@
 using DomainOrder = Main.Entities.Order.Order.Order;
 using Exceptions;
 using FluentAssertions;
+using Main.Entities;
 using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Order;
 
@@ -295,7 +296,7 @@ public class OrderTests
 	[Fact]
 	public void RemoveUnissuedItem_WhenRestIsIssued_CompletesOrder()
 	{
-		var order = Confirmed(out var item, 1);
+		var order = Confirmed(out var item);
 		var other = order.AddItem(2, 1, 5m);
 		order.Issue(item, 10, 1);
 
@@ -307,7 +308,7 @@ public class OrderTests
 	[Fact]
 	public void Return_ReopensCompletedOrder()
 	{
-		var order = Confirmed(out var item, 1);
+		var order = Confirmed(out var item);
 		order.Issue(item, 10, 1);
 
 		order.Return(10);
@@ -334,7 +335,7 @@ public class OrderTests
 	[Fact]
 	public void Return_UnknownSaleContent_DoesNothing()
 	{
-		var order = Confirmed(out var item, 1);
+		var order = Confirmed(out var item);
 		order.Issue(item, 10, 1);
 
 		order.Return(11);
@@ -344,6 +345,56 @@ public class OrderTests
 	}
 
 	private static DomainOrder Create() => DomainOrder.CreateManual(Guid.NewGuid(), null, 1);
+
+	[Fact]
+	public void ChangeIssuedQuantity_Decrease_ReturnsPartiallyAndReopensOrder()
+	{
+		var order = Confirmed(out var item, 2);
+		var fulfillment = order.Issue(item, 10, 2);
+		order.FlushHistoryReasons();
+
+		order.ChangeIssuedQuantity(10, 1);
+
+		fulfillment.Quantity.Should().Be(1);
+		order.Status.Should().Be(OrderStatus.Confirmed);
+		order.FulfillmentStatus.Should().Be(OrderFulfillmentStatus.Partial);
+		fulfillment.FlushHistoryReasons().Select(reason => reason.MessageKey).Should().Equal(HistoryOrderReturnedPartialMessage.Key);
+		order.FlushHistoryReasons().Select(reason => reason.MessageKey).Should().Equal(HistoryOrderReopenedAutoMessage.Key);
+	}
+
+	[Fact]
+	public void ChangeIssuedQuantity_IncreaseWithinRemaining_CompletesOrder()
+	{
+		var order = Confirmed(out var item, 3);
+		var fulfillment = order.Issue(item, 10, 1);
+
+		order.ChangeIssuedQuantity(10, 3);
+
+		fulfillment.Quantity.Should().Be(3);
+		fulfillment.FlushHistoryReasons().Should().BeEmpty();
+		order.Status.Should().Be(OrderStatus.Completed);
+	}
+
+	[Fact]
+	public void ChangeIssuedQuantity_IncreaseAboveRemaining_IsRejected()
+	{
+		var order = Confirmed(out var item, 2);
+		order.Issue(item, 10, 1);
+
+		var act = () => order.ChangeIssuedQuantity(10, 3);
+
+		act.Should().Throw<InvalidInputException>();
+	}
+
+	[Fact]
+	public void ChangeIssuedQuantity_UnknownSaleContent_Throws()
+	{
+		var order = Confirmed(out _, 2);
+
+		var act = () => order.ChangeIssuedQuantity(99, 1);
+
+		act.Should().Throw<InvalidOperationException>();
+	}
 
 	private static DomainOrder Confirmed(out OrderItem item, int count = 1)
 	{

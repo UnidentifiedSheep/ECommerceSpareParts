@@ -39,6 +39,13 @@ public sealed class OrderFulfillment : Entity<OrderFulfillment, OrderFulfillment
 
 	internal void MarkReturned() => AddHistoryReason(HistoryOrderReturnedMessage.Instance);
 
+	internal void SetQuantity(int quantity)
+	{
+		if (quantity < Quantity)
+			AddHistoryReason(HistoryOrderReturnedPartialMessage.Instance);
+		Quantity = quantity;
+	}
+
 	public override OrderFulfillmentKey GetId() => new(OrderItemId, SaleContentId);
 }
 

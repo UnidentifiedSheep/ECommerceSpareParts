@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Application.Common.Attributes;
 using Application.Common.Interfaces.Projections;
+using Main.Entities.Order.Enums.Orders;
 using Main.Entities.Order.Order;
 using Main.Modules.Order.Application.Orders.Dtos;
 
@@ -53,6 +54,11 @@ public sealed class OrderFulfillmentDtoProjectionProvider : ProjectionProviderBa
 			OrderId = fulfillment.OrderItem.OrderId,
 			OrderItemId = fulfillment.OrderItemId,
 			SaleContentId = fulfillment.SaleContentId,
-			Quantity = fulfillment.Quantity
+			Quantity = fulfillment.Quantity,
+			MaxQuantity = fulfillment.OrderItem.Order.Status == OrderStatus.Confirmed
+				? fulfillment.OrderItem.Count - fulfillment.OrderItem.Fulfillments
+					.Where(other => other.SaleContentId != fulfillment.SaleContentId)
+					.Sum(other => other.Quantity)
+				: fulfillment.Quantity
 		};
 }
