@@ -43,3 +43,16 @@ public sealed class OrderItemDtoProjectionProvider : ProjectionProviderBase<Orde
 		PriceOrigin = item.PriceOrigin
 	};
 }
+
+[Lifetime(Lifetime.Singleton)]
+public sealed class OrderFulfillmentDtoProjectionProvider : ProjectionProviderBase<OrderFulfillment, OrderFulfillmentDto>
+{
+	public override Expression<Func<OrderFulfillment, OrderFulfillmentDto>> Projection { get; } = fulfillment
+		=> new OrderFulfillmentDto
+		{
+			OrderId = fulfillment.OrderItem.OrderId,
+			OrderItemId = fulfillment.OrderItemId,
+			SaleContentId = fulfillment.SaleContentId,
+			Quantity = fulfillment.Quantity
+		};
+}

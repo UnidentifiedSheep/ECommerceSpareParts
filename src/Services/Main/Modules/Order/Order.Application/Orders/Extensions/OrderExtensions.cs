@@ -13,10 +13,10 @@ public static class OrderExtensions
 	{
 		if (!userContext.IsAuthenticated || userContext.UserIdOrNull is not { } userId)
 			throw new OrderReadAccessDeniedException();
-		if (userContext.Permissions.Contains(PermissionCodes.ORDERS_GET.ToString().ToNormalizedPermission()))
+		if (userContext.Permissions.Contains(nameof(PermissionCodes.ORDERS_GET).ToNormalizedPermission()))
 			return query;
 		if (!userContext.Permissions.Contains(
-				PermissionCodes.ORDERS_GET_OWN.ToString().ToNormalizedPermission()))
+				nameof(PermissionCodes.ORDERS_GET_OWN).ToNormalizedPermission()))
 			throw new OrderReadAccessDeniedException();
 		return query.Where(order => order.UserId == userId);
 	}

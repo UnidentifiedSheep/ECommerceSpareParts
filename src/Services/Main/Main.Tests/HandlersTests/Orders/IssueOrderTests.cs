@@ -201,7 +201,7 @@ public class IssueOrderTests : IntegrationTest
 
 		var items = await Mediator.Send(new GetOrderItemsByOrderIdsQuery(order.Id), CancellationToken);
 		var fulfillments = await Mediator.Send(
-			new GetOrderFulfillmentsByOrderItemIdsQuery([item.Id]),
+			GetFulfillmentsQuery.ForItems([item.Id]),
 			CancellationToken);
 		var contents = await Mediator.Send(
 			new GetSaleContentsByContentIdsQuery([saleContentId]),
@@ -212,7 +212,7 @@ public class IssueOrderTests : IntegrationTest
 		dto.RemainingQuantity.Should().Be(item.Count - 2);
 		dto.EffectivePrice.Should().Be(80m);
 		dto.TotalPrice.Should().Be(80m * item.Count);
-		fulfillments.Fulfillments[item.Id]
+		fulfillments.Fulfillments
 			.Should()
 			.ContainSingle()
 			.Which.Should()
@@ -230,7 +230,7 @@ public class IssueOrderTests : IntegrationTest
 		GrantReadPermission(PermissionCodes.ORDERS_GET_OWN);
 
 		var fulfillments = await Mediator.Send(
-			new GetOrderFulfillmentsByOrderItemIdsQuery([item.Id]),
+			GetFulfillmentsQuery.ForItems([item.Id]),
 			CancellationToken);
 
 		fulfillments.Fulfillments.Should().BeEmpty();

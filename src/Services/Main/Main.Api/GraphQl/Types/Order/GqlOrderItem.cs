@@ -42,7 +42,7 @@ public sealed record GqlOrderItem([property: GraphQLIgnore]
 
 	[GraphQLName("fulfillments")]
 	public async Task<IReadOnlyList<GqlOrderFulfillment>> GetFulfillmentsAsync(
-		IOrderFulfillmentsByOrderItemIdDataLoader loader,
+		IFulfillmentsByItemIdDataLoader loader,
 		CancellationToken cancellationToken)
 		=> (await loader.LoadAsync(Dto.Id, cancellationToken) ?? [])
 			.Select(fulfillment => new GqlOrderFulfillment(fulfillment))

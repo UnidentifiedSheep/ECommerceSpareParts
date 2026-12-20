@@ -4,6 +4,9 @@ namespace Main.Modules.Order.Application.Orders.Dtos;
 
 public sealed record OrderFulfillmentDto
 {
+	[JsonPropertyName("orderId")]
+	public required Guid OrderId { get; init; }
+
 	[JsonPropertyName("orderItemId")]
 	public required int OrderItemId { get; init; }
 

@@ -13,6 +13,9 @@ public sealed record GqlOrderFulfillment([property: GraphQLIgnore]
 	[GraphQLName("quantity")]
 	public int Quantity => Dto.Quantity;
 
+	[GraphQLName("order")]
+	public GqlOrder Order => new(Dto.OrderId);
+
 	[GraphQLName("saleContent")]
 	public async Task<GqlSaleContent> GetSaleContentAsync(
 		ISaleContentByIdDataLoader loader,

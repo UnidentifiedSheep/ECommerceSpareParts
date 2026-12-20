@@ -2,6 +2,7 @@ using Enums;
 using GraphQL.Common.Attributes;
 using HotChocolate;
 using Main.Api.GraphQl.DataLoaders;
+using Main.Api.GraphQl.Types.Order;
 using Main.Api.GraphQl.Types.Product;
 using Main.Modules.Sale.Application.Dtos.Sale;
 
@@ -43,4 +44,12 @@ public sealed record GqlSaleContent([property: GraphQLIgnore]
 		=> (await loader.LoadAsync(Id, cancellationToken) ?? [])
 			.Select(detail => new GqlSaleContentDetail(detail))
 			.ToArray();
+
+	[GraphQLName("orderFulfillment")]
+	public async Task<GqlOrderFulfillment?> GetOrderFulfillmentAsync(
+		IFulfillmentBySaleContentIdDataLoader loader,
+		CancellationToken cancellationToken)
+		=> await loader.LoadAsync(Id, cancellationToken) is { } fulfillment
+			? new GqlOrderFulfillment(fulfillment)
+			: null;
 }
