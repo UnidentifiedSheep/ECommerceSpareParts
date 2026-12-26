@@ -14,7 +14,7 @@ public interface IOfferRefreshService
 		IReadOnlyList<OfferExtractionResult> extracted,
 		CancellationToken token = default);
 
-	Task ApplyCompetitorOffersAsync(
+	Task<IReadOnlyList<PriceOffer>> ApplyCompetitorOffersAsync(
 		DateTime extractedAt,
 		int productId,
 		IReadOnlyList<OfferExtractionResult> extracted,

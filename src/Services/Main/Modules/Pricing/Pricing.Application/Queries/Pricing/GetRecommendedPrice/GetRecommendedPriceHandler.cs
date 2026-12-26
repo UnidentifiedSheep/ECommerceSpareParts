@@ -4,6 +4,7 @@ using Application.Common.Querying;
 using Extensions;
 using MarketSources.Models;
 using MediatR;
+using Pricing.Application.Commands.Pricing;
 using Pricing.Application.Dtos.Price;
 using Pricing.Entities.Settings;
 
@@ -34,6 +35,8 @@ public sealed class GetRecommendedPriceHandler(ISender sender, ISettingsService 
 				null,
 				[new SortExpression("score", true)]),
 			cancellationToken);
+
+		await sender.Send(new RefreshOffersCommand(request.ProductId, null, true), cancellationToken);
 
 		var remaining = request.Quantity;
 		var total = 0m;

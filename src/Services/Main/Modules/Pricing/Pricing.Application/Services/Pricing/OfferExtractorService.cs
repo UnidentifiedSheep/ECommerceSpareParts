@@ -17,6 +17,25 @@ public class OfferExtractorService(
 	IOfferRequestMarkerService markerService,
 	IMarketSourceClientFactory clientFactory) : IOfferExtractorService
 {
+	public async Task<bool> NeedsRefresh(
+		MarketSourceRoles roles,
+		string? storageCode,
+		int productId,
+		CancellationToken token = default)
+	{
+		var clients = await clientFactory.GetAvailableClients(roles, token);
+
+		foreach (var client in clients)
+			if (!await markerService.HasAnyMarkerAsync(
+					client.Source,
+					productId,
+					storageCode,
+					token))
+				return true;
+
+		return false;
+	}
+
 	public async Task<OfferExtractionResult[]> ExtractOffers(
 		MarketSourceRoles roles,
 		string? storageCode,

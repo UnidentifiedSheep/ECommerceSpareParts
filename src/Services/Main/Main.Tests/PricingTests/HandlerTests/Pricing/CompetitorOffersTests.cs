@@ -1,5 +1,6 @@
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
+using Application.Common.Interfaces.Services;
 using FluentAssertions;
 using Integrations.MarketSource.Models;
 using Main.Entities.Logistics.Statistics;
@@ -15,6 +16,7 @@ using Pricing.Application.Commands.Pricing;
 using Pricing.Application.Events;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models;
+using Pricing.Application.Models.Jobs;
 using Pricing.Application.Queries.Pricing;
 using Pricing.Entities.Offers;
 using Tests.Extensions;
@@ -144,10 +146,12 @@ public sealed class CompetitorOffersTests : IntegrationTest
 				It.IsAny<CancellationToken>()))
 			.ReturnsAsync([extracted]);
 
-		await new RefreshCompetitorOffersHandler(
+		await new RefreshOffersHandler(
 				extractor.Object,
-				Scope.ServiceProvider.GetRequiredService<IApplicationTransaction>())
-			.Handle(new RefreshCompetitorOffersCommand(ProductId), CancellationToken);
+				Scope.ServiceProvider.GetRequiredService<IApplicationTransaction>(),
+				Mock.Of<IJobService>(),
+				new OffersRefreshJobProvider())
+			.Handle(new RefreshOffersCommand(ProductId, null), CancellationToken);
 	}
 
 	private OfferExtractionResult Extracted(params MarketSourcePosition[] positions)

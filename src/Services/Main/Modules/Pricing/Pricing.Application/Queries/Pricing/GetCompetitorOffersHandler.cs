@@ -24,7 +24,7 @@ public class GetCompetitorOffersHandler(
 		GetCompetitorOffersQuery request,
 		CancellationToken cancellationToken)
 	{
-		await sender.Send(new RefreshCompetitorOffersCommand(request.ProductId), cancellationToken);
+		await sender.Send(new RefreshOffersCommand(request.ProductId, null), cancellationToken);
 
 		var now = DateTime.UtcNow;
 		var offers = await repository

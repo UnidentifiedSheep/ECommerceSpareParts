@@ -62,7 +62,7 @@ public class OfferRefreshService(
 		return offers;
 	}
 
-	public async Task ApplyCompetitorOffersAsync(
+	public async Task<IReadOnlyList<PriceOffer>> ApplyCompetitorOffersAsync(
 		DateTime extractedAt,
 		int productId,
 		IReadOnlyList<OfferExtractionResult> extracted,
@@ -73,7 +73,7 @@ public class OfferRefreshService(
 			.ToDictionary(x => x.Source, x => x.Offer?.Positions ?? []);
 
 		if (positions.Count == 0)
-			return;
+			return [];
 
 		var allowed = await UpsertStatesAsync(
 			extractedAt,
@@ -86,7 +86,7 @@ public class OfferRefreshService(
 			.ToList();
 
 		if (refreshedSources.Count == 0)
-			return;
+			return [];
 
 		var offers = new List<PriceOffer>();
 		var notFoundCurrencies = new HashSet<string>();
@@ -112,7 +112,7 @@ public class OfferRefreshService(
 			token);
 
 		if (offers.Count == 0)
-			return;
+			return [];
 
 		await offerRepository.UpsertOffersAsync(offers, token);
 
@@ -122,6 +122,8 @@ public class OfferRefreshService(
 				source,
 				offers,
 				extractedAt);
+
+		return offers;
 	}
 
 	public Task<IReadOnlyList<PriceOffer>> RefreshOffersAsync(
