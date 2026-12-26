@@ -1,8 +1,8 @@
-using Enums;
 using FluentAssertions;
 using Integrations.Supplier.Models;
 using Main.Entities.Logistics.Enums;
 using Main.Modules.Logistics.Application.Interfaces;
+using MarketSources.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Pricing.Application.Interfaces.Pricing;
 using Tests.DataBuilders.Logistics;
@@ -33,18 +33,18 @@ public sealed class SupplierOfferConverterDeliveryDaysTests : IntegrationTest
 	public async Task Convert_StoresReceivingDaysInsteadOfDates()
 	{
 		await new DeliveryScheduleBuilder(Faker)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithStorageCode(StorageCode)
 			.WithDays(DeliveryDays.All)
 			.BuildAndAddToDb(Context, CancellationToken);
 		await Scope.ServiceProvider.GetRequiredService<IDeliveryScheduleCacheRepository>()
-			.InvalidateAsync(Supplier.Armtek, StorageCode, CancellationToken);
+			.InvalidateAsync(ArmtekMarketSource.SourceKey, StorageCode, CancellationToken);
 		var now = DateTime.UtcNow;
 
 		var result = await Scope.ServiceProvider.GetRequiredService<ISupplierOfferConverterService>().ConvertAsync(
 			ProductId,
 			StorageCode,
-			Supplier.Armtek,
+			ArmtekMarketSource.SourceKey,
 			[Position("fast", now.AddDays(3), now.AddDays(5)), Position("past", now.AddDays(-2), now)],
 			CancellationToken);
 

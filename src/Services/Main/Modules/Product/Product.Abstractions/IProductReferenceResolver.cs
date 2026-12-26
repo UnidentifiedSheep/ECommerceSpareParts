@@ -1,4 +1,5 @@
-using Enums;
+using MarketSources.Models;
+
 
 namespace Main.Modules.Product.Abstractions;
 
@@ -10,17 +11,17 @@ public interface IProductReferenceResolver
 
 	Task<IReadOnlyList<SupplierProductReference>> GetSupplierReferencesAsync(
 		IReadOnlyCollection<int> productIds,
-		Supplier supplier,
+		MarketSourceKey supplier,
 		CancellationToken cancellationToken = default);
 }
 
-public sealed record ProductReference(string Sku, string ProducerName, Supplier? Supplier);
+public sealed record ProductReference(string Sku, string ProducerName, MarketSourceKey? Supplier);
 
 public sealed record ResolvedProductReference(
 	int? ProducerId,
 	int? ProductId,
 	string Sku,
 	string ProducerName,
-	Supplier? Supplier);
+	MarketSourceKey? Supplier);
 
 public sealed record SupplierProductReference(int ProductId, string Sku, string SupplierProducerName);

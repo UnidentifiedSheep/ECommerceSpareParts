@@ -1,8 +1,8 @@
 using System.Linq.Expressions;
+using MarketSources.Models;
 using BulkValidation.Core.Attributes;
 using Domain;
 using Domain.Interfaces;
-using Enums;
 using Main.Entities.Product.DomainEvents.Producer;
 
 namespace Main.Entities.Product.Producer;
@@ -19,7 +19,7 @@ public class ProducerSupplierMapping : Entity<ProducerSupplierMapping, int>,
 	public int ProducerId { get; private set; }
 
 	[ValidateTuple("SupplierName")]
-	public Supplier Supplier { get; private set; }
+	public MarketSourceKey Supplier { get; private set; }
 
 	public string Name { get; private set; } = string.Empty;
 
@@ -35,7 +35,7 @@ public class ProducerSupplierMapping : Entity<ProducerSupplierMapping, int>,
 	public static ProducerSupplierMapping Create(
 		int producerId,
 		string supplierProducerName,
-		Supplier supplier)
+		MarketSourceKey supplier)
 		=> new()
 		{
 			ProducerId = producerId,

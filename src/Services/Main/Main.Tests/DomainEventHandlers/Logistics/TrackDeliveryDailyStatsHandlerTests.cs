@@ -1,8 +1,8 @@
 using Application.Common.Services.Events;
-using Enums;
 using FluentAssertions;
 using Main.Entities.Logistics.Statistics;
 using Main.Modules.Logistics.Application.DomainEventHandlers.SupplierOffersRefreshed;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pricing.Abstractions.Events;
@@ -79,7 +79,7 @@ public sealed class TrackDeliveryDailyStatsHandlerTests : IntegrationTest
 			.Handle(new Batch<SupplierOffersRefreshedEvent>(events), CancellationToken);
 
 	private SupplierOffersRefreshedEvent Event(DateTime seenAt, params SupplierOfferSnapshot[] offers)
-		=> new(Supplier.Armtek, StorageCode, seenAt, offers);
+		=> new(ArmtekMarketSource.SourceKey, StorageCode, seenAt, offers);
 
 	private SupplierOfferSnapshot Offer(int deliveryDays, int probability, int? guaranteedDays = null)
 		=> new(ProductId, 1, 1000m, deliveryDays, guaranteedDays, probability);

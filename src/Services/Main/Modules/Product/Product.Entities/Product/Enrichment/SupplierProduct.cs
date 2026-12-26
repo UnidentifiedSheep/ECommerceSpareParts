@@ -1,9 +1,9 @@
 using System.Linq.Expressions;
+using MarketSources.Models;
 using Domain;
 using Domain.Extensions;
 using Domain.Interfaces;
 using Domain.Validation;
-using Enums;
 using Main.Entities.Product.DomainEvents.CatalogueCandidate;
 using Main.Entities.Product.Product.ValueObjects;
 
@@ -20,7 +20,7 @@ public class SupplierProduct : AuditableEntity<SupplierProduct, int>, ILinqEntit
 	private SupplierProduct(
 		Sku sku,
 		string producer,
-		Supplier supplier)
+		MarketSourceKey supplier)
 	{
 		Sku = sku;
 		Producer = producer
@@ -37,7 +37,7 @@ public class SupplierProduct : AuditableEntity<SupplierProduct, int>, ILinqEntit
 
 	public string Producer { get; private set; } = null!;
 
-	public Supplier Supplier { get; private set; }
+	public MarketSourceKey Supplier { get; private set; }
 
 	public Guid? CatalogueCandidateId { get; private set; }
 
@@ -52,7 +52,7 @@ public class SupplierProduct : AuditableEntity<SupplierProduct, int>, ILinqEntit
 	public static SupplierProduct Create(
 		Sku sku,
 		string producer,
-		Supplier supplier)
+		MarketSourceKey supplier)
 		=> new(
 			sku,
 			producer,

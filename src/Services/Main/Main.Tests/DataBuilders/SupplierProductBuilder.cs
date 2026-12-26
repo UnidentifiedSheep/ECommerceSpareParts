@@ -1,7 +1,8 @@
 using Bogus;
-using Enums;
 using Main.Entities.Product.Product.Enrichment;
+using MarketSources.Models;
 using Tests.Abstractions;
+using Tests.Stubs;
 using Sku = Main.Entities.Product.Product.ValueObjects.Sku;
 
 namespace Tests.DataBuilders;
@@ -12,7 +13,7 @@ public sealed class SupplierProductBuilder(Faker faker) : BuilderBase<SupplierPr
 
 	public string? Producer { get; private set; }
 
-	public Supplier? Supplier { get; private set; }
+	public MarketSourceKey? Supplier { get; private set; }
 
 	public int NamesCount { get; private set; }
 
@@ -28,7 +29,7 @@ public sealed class SupplierProductBuilder(Faker faker) : BuilderBase<SupplierPr
 		return this;
 	}
 
-	public SupplierProductBuilder WithSupplier(Supplier supplier)
+	public SupplierProductBuilder WithSupplier(MarketSourceKey supplier)
 	{
 		Supplier = supplier;
 		return this;
@@ -45,7 +46,7 @@ public sealed class SupplierProductBuilder(Faker faker) : BuilderBase<SupplierPr
 		var product = SupplierProduct.Create(
 			new Sku(Sku ?? Faker.Random.AlphaNumeric(12)),
 			Producer ?? Faker.Company.CompanyName(),
-			Supplier ?? Faker.PickRandom<Supplier>());
+			Supplier ?? Faker.PickRandom(MarketSourceRegistryStub.Keys));
 
 		for (var i = 0; i < NamesCount; i++)
 			product.AddName(Faker.Lorem.Letter(40));

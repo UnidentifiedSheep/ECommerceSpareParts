@@ -1,4 +1,6 @@
 using System.Net;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Integrations.Armtek.Interfaces;
 using Integrations.Armtek.Models;
 using Integrations.Armtek.Requests;
@@ -21,7 +23,7 @@ public class ArmtekSupplier(
 
 	private const int DefaultDeliveryProbability = 99;
 
-	public Enums.Supplier Supplier => Enums.Supplier.Armtek;
+	public MarketSourceKey Supplier => ArmtekMarketSource.SourceKey;
 
 	public async Task<Response<IReadOnlyList<SupplierProduct>>> GetProductsAsync(
 		GetProductsRequest request,

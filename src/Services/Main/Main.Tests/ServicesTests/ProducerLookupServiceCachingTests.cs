@@ -1,12 +1,12 @@
 using Application.Common.Attributes;
 using Application.Common.Interfaces.Events;
 using Application.Common.Interfaces.Persistence;
-using Enums;
 using FluentAssertions;
 using Main.Entities.Product.Producer;
 using Main.Modules.Product.Application.Consumers;
 using Main.Modules.Product.Application.Events;
 using Main.Modules.Product.Application.Interfaces.Services;
+using MarketSources.Sources;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,7 +44,7 @@ public sealed class ProducerLookupServiceCachingTests : IntegrationTest
 		const string supplierProducerName = "Supplier-specific producer";
 		await new ProducerSupplierMappingBuilder(Faker)
 			.WithProducerId(producer.Id)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithSupplierProducerName(supplierProducerName)
 			.BuildAndAddToDb(Context, CancellationToken);
 
@@ -52,7 +52,7 @@ public sealed class ProducerLookupServiceCachingTests : IntegrationTest
 
 		var lookup = await service.Load(CancellationToken);
 
-		lookup.ResolveId($" {supplierProducerName.ToUpperInvariant()} ", Supplier.Armtek)
+		lookup.ResolveId($" {supplierProducerName.ToUpperInvariant()} ", ArmtekMarketSource.SourceKey)
 			.Should()
 			.Be(producer.Id);
 	}
@@ -73,7 +73,7 @@ public sealed class ProducerLookupServiceCachingTests : IntegrationTest
 		var mapping = ProducerSupplierMapping.Create(
 			producer.Id,
 			"Snapshot Supplier",
-			Supplier.Armtek);
+			ArmtekMarketSource.SourceKey);
 		Context.Add(alias);
 		Context.Add(mapping);
 		await Context.SaveChangesAsync(CancellationToken);
@@ -110,7 +110,7 @@ public sealed class ProducerLookupServiceCachingTests : IntegrationTest
 								ProducerSupplierMapping.Create(
 									producer.Id,
 									"Snapshot New",
-									Supplier.Armtek),
+									ArmtekMarketSource.SourceKey),
 								ct);
 							break;
 						case "delete-mapping":
@@ -136,9 +136,9 @@ public sealed class ProducerLookupServiceCachingTests : IntegrationTest
 		if (change == "delete-alias")
 			after.ResolveId("Snapshot Alias").Should().BeNull();
 		if (change == "add-mapping")
-			after.ResolveId("Snapshot New", Supplier.Armtek).Should().Be(producer.Id);
+			after.ResolveId("Snapshot New", ArmtekMarketSource.SourceKey).Should().Be(producer.Id);
 		if (change is "delete-mapping" or "delete")
-			after.ResolveId("Snapshot Supplier", Supplier.Armtek).Should().BeNull();
+			after.ResolveId("Snapshot Supplier", ArmtekMarketSource.SourceKey).Should().BeNull();
 	}
 
 	[Fact]

@@ -1,5 +1,5 @@
-using Enums;
 using HotChocolate;
+using MarketSources.Models;
 
 namespace Main.Api.GraphQl.Types.Inputs.Product;
 
@@ -13,5 +13,5 @@ public sealed record GqlProductReferenceInput
 	public required string ProducerName { get; init; }
 
 	[GraphQLName("supplier")]
-	public Supplier? Supplier { get; init; }
+	public MarketSourceKey? Supplier { get; init; }
 }

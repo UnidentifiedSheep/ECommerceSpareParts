@@ -1,9 +1,10 @@
 using Application.Common.Models;
-using Enums;
 using FluentAssertions;
 using Main.Entities.Logistics.Enums;
 using Main.Entities.Logistics.Schedule;
 using Main.Modules.Logistics.Application.Queries.DeliverySchedules.GetDeliverySchedules;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Tests.DataBuilders.Logistics;
 using Tests.TestContexts.Storage;
 
@@ -20,7 +21,7 @@ public sealed class GetDeliverySchedulesTests(ReadScenarioFixture<GetDeliverySch
 		result.Schedules
 			.Select(x => (x.Supplier, x.StorageCode))
 			.Should()
-			.Equal(Scenario.Schedules.OrderBy(x => x.Supplier).ThenBy(x => x.StorageCode).Select(x => (x.Supplier, x.StorageCode)));
+			.Equal(Scenario.Schedules.OrderBy(x => x.Supplier.Value).ThenBy(x => x.StorageCode).Select(x => (x.Supplier, x.StorageCode)));
 	}
 
 	[Fact]
@@ -29,7 +30,7 @@ public sealed class GetDeliverySchedulesTests(ReadScenarioFixture<GetDeliverySch
 		var expected = Scenario.ArmtekNorth;
 
 		var result = await Mediator.Send(
-			CreateQuery([Supplier.Armtek], $" {expected.StorageCode} "),
+			CreateQuery([ArmtekMarketSource.SourceKey], $" {expected.StorageCode} "),
 			CancellationToken);
 
 		var schedule = result.Schedules.Should().ContainSingle().Subject;
@@ -42,7 +43,7 @@ public sealed class GetDeliverySchedulesTests(ReadScenarioFixture<GetDeliverySch
 	[Fact]
 	public async Task Pagination_ReturnsRequestedPage()
 	{
-		var ordered = Scenario.Schedules.OrderBy(x => x.Supplier).ThenBy(x => x.StorageCode).ToArray();
+		var ordered = Scenario.Schedules.OrderBy(x => x.Supplier.Value).ThenBy(x => x.StorageCode).ToArray();
 
 		var result = await Mediator.Send(CreateQuery([], null, 1, 2), CancellationToken);
 
@@ -50,7 +51,7 @@ public sealed class GetDeliverySchedulesTests(ReadScenarioFixture<GetDeliverySch
 	}
 
 	private static GetDeliverySchedulesQuery CreateQuery(
-		IReadOnlyCollection<Supplier> suppliers,
+		IReadOnlyCollection<MarketSourceKey> suppliers,
 		string? storageCode,
 		int page = 0,
 		int size = 20)
@@ -68,7 +69,7 @@ public sealed class GetDeliverySchedulesTests(ReadScenarioFixture<GetDeliverySch
 		{
 			var storages = Get<StorageTestContext>().Storages.Select(x => x.Code).ToArray();
 			ArmtekNorth = new DeliveryScheduleBuilder(Faker)
-				.WithSupplier(Supplier.Armtek)
+				.WithSupplier(ArmtekMarketSource.SourceKey)
 				.WithStorageCode(storages[0])
 				.WithDays(DeliveryDays.Monday | DeliveryDays.Thursday)
 				.WithException(new DateOnly(2030, 1, 10))
@@ -77,14 +78,14 @@ public sealed class GetDeliverySchedulesTests(ReadScenarioFixture<GetDeliverySch
 			Schedules =
 			[
 				ArmtekNorth,
-				Schedule(Supplier.Armtek, storages[1]),
-				Schedule(Supplier.FavoritParts, storages[0]),
-				Schedule(Supplier.FavoritParts, storages[1])
+				Schedule(ArmtekMarketSource.SourceKey, storages[1]),
+				Schedule(FavoritPartsMarketSource.SourceKey, storages[0]),
+				Schedule(FavoritPartsMarketSource.SourceKey, storages[1])
 			];
 			return Schedules;
 		}
 
-		private DeliverySchedule Schedule(Supplier supplier, string storageCode)
+		private DeliverySchedule Schedule(MarketSourceKey supplier, string storageCode)
 			=> new DeliveryScheduleBuilder(Faker).WithSupplier(supplier).WithStorageCode(storageCode).Build();
 	}
 }

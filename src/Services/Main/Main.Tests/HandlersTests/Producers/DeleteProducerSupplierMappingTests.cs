@@ -1,8 +1,8 @@
-﻿using Enums;
-using FluentAssertions;
+﻿using FluentAssertions;
 using Main.Entities.Product.Exceptions;
 using Main.Entities.Product.Producer;
 using Main.Modules.Product.Application.Commands.ProducerSupplierMappings;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Tests.DataBuilders;
 using Tests.Extensions;
@@ -23,7 +23,7 @@ public class DeleteProducerSupplierMappingTests : IntegrationTest
 		await base.InitializeAsync();
 		var mapping = await new ProducerSupplierMappingBuilder(Faker)
 			.WithProducerId(GetContext<ProducerTestContext>().Producers[0].Id)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.BuildAndAddToDb(Context);
 
 		_mappingId = mapping.Id;

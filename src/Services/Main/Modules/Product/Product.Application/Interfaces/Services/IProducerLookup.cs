@@ -1,8 +1,9 @@
-using Enums;
+using MarketSources.Models;
+
 
 namespace Main.Modules.Product.Application.Interfaces.Services;
 
 public interface IProducerLookup
 {
-	int? ResolveId(string producer, Supplier? supplier = null);
+	int? ResolveId(string producer, MarketSourceKey? supplier = null);
 }

@@ -1,13 +1,14 @@
 using Integrations.Supplier.Interfaces;
+using MarketSources.Models;
 
 namespace Integrations.Supplier;
 
 public class SupplierFactory(IEnumerable<ISupplier> suppliers) : ISupplierFactory
 {
-	private readonly Dictionary<Enums.Supplier, ISupplier> _suppliers =
+	private readonly Dictionary<MarketSourceKey, ISupplier> _suppliers =
 		suppliers.ToDictionary(s => s.Supplier);
 
-	public ISupplier Create(Enums.Supplier supplier) => _suppliers[supplier];
+	public ISupplier Create(MarketSourceKey supplier) => _suppliers[supplier];
 
 	public async Task<IReadOnlyList<ISupplier>> GetAvailableSuppliers(
 		CancellationToken cancellationToken = default)

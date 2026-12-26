@@ -1,5 +1,5 @@
-using Enums;
 using FluentAssertions;
+using MarketSources.Sources;
 using MediatR;
 using Moq;
 using Pricing.Application.Commands.Pricing;
@@ -15,7 +15,7 @@ public sealed class RefreshOffersHandlerTests
 	{
 		using var requestCancellation = new CancellationTokenSource();
 		SupplierOfferExtractionResult[] extracted =
-			[SupplierOfferExtractionResult.SupplierReturnedEmpty(Supplier.Armtek)];
+			[SupplierOfferExtractionResult.SupplierReturnedEmpty(ArmtekMarketSource.SourceKey)];
 		var extractor = new Mock<ISupplierOfferExtractorService>();
 		extractor.Setup(x => x.ExtractOffers("main", 7, requestCancellation.Token))
 			.ReturnsAsync(() =>

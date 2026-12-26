@@ -1,7 +1,8 @@
 ﻿using Bogus;
-using Enums;
 using Main.Entities.Product.Producer;
+using MarketSources.Models;
 using Tests.Abstractions;
+using Tests.Stubs;
 
 namespace Tests.DataBuilders;
 
@@ -13,7 +14,7 @@ public class ProducerSupplierMappingBuilder(Faker faker) : BuilderBase<ProducerS
 
 	public string? SupplierProducerName { get; private set; }
 
-	public Supplier? Supplier { get; private set; }
+	public MarketSourceKey? Supplier { get; private set; }
 
 	public ProducerSupplierMappingBuilder WithProducerId(int producerId)
 	{
@@ -39,7 +40,7 @@ public class ProducerSupplierMappingBuilder(Faker faker) : BuilderBase<ProducerS
 		return this;
 	}
 
-	public ProducerSupplierMappingBuilder WithSupplier(Supplier supplier)
+	public ProducerSupplierMappingBuilder WithSupplier(MarketSourceKey supplier)
 	{
 		Supplier = supplier;
 		return this;
@@ -49,5 +50,5 @@ public class ProducerSupplierMappingBuilder(Faker faker) : BuilderBase<ProducerS
 		=> ProducerSupplierMapping.Create(
 			Faker.PickRandom<int>(_producerIds),
 			SupplierProducerName ?? Faker.Lorem.Letter(20),
-			Supplier ?? Faker.PickRandom<Supplier>());
+			Supplier ?? Faker.PickRandom(MarketSourceRegistryStub.Keys));
 }

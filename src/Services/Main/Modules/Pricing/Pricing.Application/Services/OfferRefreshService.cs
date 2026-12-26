@@ -1,8 +1,8 @@
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Events;
-using Enums;
 using Integrations.Supplier.Models;
 using Main.Modules.Product.Abstractions.Events;
+using MarketSources.Models;
 using Microsoft.Extensions.Logging;
 using Pricing.Abstractions.Events;
 using Pricing.Abstractions.Models;
@@ -65,7 +65,7 @@ public class OfferRefreshService(
 	public Task<IReadOnlyList<PriceOffer>> RefreshOffersAsync(
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<Supplier, IReadOnlyList<SupplierPosition>> supplierPositions,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<SupplierPosition>> supplierPositions,
 		CancellationToken token = default)
 		=> RefreshOffersAsync(
 			DateTime.UtcNow,
@@ -77,7 +77,7 @@ public class OfferRefreshService(
 	public async Task<IReadOnlyList<PriceOffer>> RefreshOffersAsync(
 		DateTime dataExtractionTime,
 		string storageCode,
-		Supplier supplier,
+		MarketSourceKey supplier,
 		IReadOnlyDictionary<int, IReadOnlyList<SupplierPosition>> supplierPositions,
 		CancellationToken token = default)
 	{
@@ -112,7 +112,7 @@ public class OfferRefreshService(
 			var result = await converterService.ConvertAsync(
 				productId,
 				storageCode,
-				new Dictionary<Supplier, IReadOnlyList<SupplierPosition>>
+				new Dictionary<MarketSourceKey, IReadOnlyList<SupplierPosition>>
 				{
 					[supplier] = positions
 				},
@@ -157,7 +157,7 @@ public class OfferRefreshService(
 		DateTime dataExtractionTime,
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<Supplier, IReadOnlyList<SupplierPosition>> supplierPositions,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<SupplierPosition>> supplierPositions,
 		CancellationToken token = default)
 	{
 		if (supplierPositions.Count == 0)
@@ -253,7 +253,7 @@ public class OfferRefreshService(
 
 	private void PublishRefreshed(
 		string storageCode,
-		Supplier supplier,
+		MarketSourceKey supplier,
 		IReadOnlyCollection<PriceOffer> offers,
 		DateTime seenAt)
 	{

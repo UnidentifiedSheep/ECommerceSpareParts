@@ -1,12 +1,12 @@
-using Enums;
 using Integrations.Supplier.Models;
+using MarketSources.Models;
 using Pricing.Entities.Enums;
 
 namespace Pricing.Application.Models;
 
 public sealed record SupplierOfferExtractionResult
 {
-	public required Supplier Supplier { get; init; }
+	public required MarketSourceKey Supplier { get; init; }
 
 	public required SupplierProduct? Offer { get; init; }
 
@@ -14,40 +14,40 @@ public sealed record SupplierOfferExtractionResult
 
 	public bool IsSuccess => Status == SupplierOfferExtractionStatus.Success;
 
-	public static SupplierOfferExtractionResult SkippedByRefreshMarker(Supplier supplier)
+	public static SupplierOfferExtractionResult SkippedByRefreshMarker(MarketSourceKey supplier)
 		=> EmptyCore(
 			supplier,
 			SupplierOfferExtractionStatus.SkippedByRefreshMarker);
 
-	public static SupplierOfferExtractionResult AlreadyRefreshing(Supplier supplier)
+	public static SupplierOfferExtractionResult AlreadyRefreshing(MarketSourceKey supplier)
 		=> EmptyCore(
 			supplier,
 			SupplierOfferExtractionStatus.AlreadyRefreshing);
 
-	public static SupplierOfferExtractionResult NoSupplierReference(Supplier supplier)
+	public static SupplierOfferExtractionResult NoSupplierReference(MarketSourceKey supplier)
 		=> EmptyCore(
 			supplier,
 			SupplierOfferExtractionStatus.NoSupplierReference);
 
-	public static SupplierOfferExtractionResult SupplierRequestFailed(Supplier supplier)
+	public static SupplierOfferExtractionResult SupplierRequestFailed(MarketSourceKey supplier)
 		=> EmptyCore(
 			supplier,
 			SupplierOfferExtractionStatus.SupplierRequestFailed);
 
-	public static SupplierOfferExtractionResult Failed(Supplier supplier)
+	public static SupplierOfferExtractionResult Failed(MarketSourceKey supplier)
 		=> EmptyCore(supplier, SupplierOfferExtractionStatus.Failed);
 
-	public static SupplierOfferExtractionResult SupplierReturnedEmpty(Supplier supplier)
+	public static SupplierOfferExtractionResult SupplierReturnedEmpty(MarketSourceKey supplier)
 		=> EmptyCore(
 			supplier,
 			SupplierOfferExtractionStatus.SupplierReturnedEmpty);
 
-	public static SupplierOfferExtractionResult InvalidSupplierResponse(Supplier supplier)
+	public static SupplierOfferExtractionResult InvalidSupplierResponse(MarketSourceKey supplier)
 		=> EmptyCore(
 			supplier,
 			SupplierOfferExtractionStatus.InvalidSupplierResponse);
 
-	public static SupplierOfferExtractionResult Success(Supplier supplier, SupplierProduct? offer)
+	public static SupplierOfferExtractionResult Success(MarketSourceKey supplier, SupplierProduct? offer)
 		=> new()
 		{
 			Supplier = supplier,
@@ -56,7 +56,7 @@ public sealed record SupplierOfferExtractionResult
 		};
 
 	private static SupplierOfferExtractionResult EmptyCore(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		SupplierOfferExtractionStatus status)
 		=> new()
 		{

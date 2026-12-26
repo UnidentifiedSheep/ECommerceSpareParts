@@ -7,6 +7,8 @@ using Integrations.Supplier.Interfaces;
 using Integrations.Supplier.Models;
 using Integrations.Supplier.Models.Requests;
 using Integrations.Supplier.Settings;
+using MarketSources.Models;
+using MarketSources.Sources;
 
 namespace Integrations.Favorit;
 
@@ -15,7 +17,7 @@ public class FavoritPartsSupplier(
 	ISupplierSettingsProvider<FavoriteSettings> settingsProvider,
 	IConnectionProvider<FavoritConnection> connectionProvider) : ISupplier
 {
-	public Enums.Supplier Supplier => Enums.Supplier.FavoritParts;
+	public MarketSourceKey Supplier => FavoritPartsMarketSource.SourceKey;
 
 	public async Task<Response<IReadOnlyList<SupplierProduct>>> GetProductsAsync(
 		GetProductsRequest request,

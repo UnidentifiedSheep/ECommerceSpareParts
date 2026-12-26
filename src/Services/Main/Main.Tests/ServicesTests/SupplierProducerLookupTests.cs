@@ -1,7 +1,7 @@
-using Enums;
 using FluentAssertions;
 using Main.Modules.Product.Application.Interfaces.Services;
 using Main.Modules.Product.Application.Models.Producer;
+using MarketSources.Sources;
 
 namespace Tests.ServicesTests;
 
@@ -13,17 +13,17 @@ public class ProducerLookupSupplierResolutionTests
 	[InlineData("BOSCH")]
 	public void ResolveId_PrefersNormalizedSupplierMapping(string name)
 	{
-		var lookup = CreateLookup(new ProducerSupplierLookupKey(Supplier.Armtek, "BOSCH"), 2);
+		var lookup = CreateLookup(new ProducerSupplierLookupKey(ArmtekMarketSource.SourceKey, "BOSCH"), 2);
 
-		lookup.ResolveId(name, Supplier.Armtek).Should().Be(2);
+		lookup.ResolveId(name, ArmtekMarketSource.SourceKey).Should().Be(2);
 	}
 
 	[Fact]
 	public void ResolveId_DoesNotUseMappingFromAnotherSupplier()
 	{
-		var lookup = CreateLookup(new ProducerSupplierLookupKey(Supplier.Armtek, "BOSCH"), 2);
+		var lookup = CreateLookup(new ProducerSupplierLookupKey(ArmtekMarketSource.SourceKey, "BOSCH"), 2);
 
-		lookup.ResolveId("Bosch", Supplier.Tmtr).Should().Be(1);
+		lookup.ResolveId("Bosch", TmtrMarketSource.SourceKey).Should().Be(1);
 	}
 
 	[Theory]
@@ -33,7 +33,7 @@ public class ProducerLookupSupplierResolutionTests
 	{
 		var lookup = CreateLookup();
 
-		lookup.ResolveId(producer, Supplier.Armtek).Should().Be(1);
+		lookup.ResolveId(producer, ArmtekMarketSource.SourceKey).Should().Be(1);
 	}
 
 	[Fact]
@@ -41,7 +41,7 @@ public class ProducerLookupSupplierResolutionTests
 	{
 		var lookup = CreateLookup();
 
-		lookup.ResolveId("Unknown", Supplier.Armtek).Should().BeNull();
+		lookup.ResolveId("Unknown", ArmtekMarketSource.SourceKey).Should().BeNull();
 	}
 
 	private static IProducerLookup CreateLookup(ProducerSupplierLookupKey? key = null, int producerId = 0)

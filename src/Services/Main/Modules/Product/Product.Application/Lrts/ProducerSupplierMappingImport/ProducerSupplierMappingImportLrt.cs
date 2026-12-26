@@ -1,8 +1,8 @@
+using Application.Common;
 using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
 using CsvHelper.Configuration.Attributes;
 using Domain.Extensions;
-using Enums;
 using Locan.Core.Interfaces;
 using Locan.Core.Interfaces.Localizers;
 using Main.Entities.Product;
@@ -12,8 +12,11 @@ using Main.Modules.Product.Application.Interfaces.Persistence;
 using Main.Modules.Product.Application.Interfaces.Services;
 using Main.Modules.Product.Application.Lrts.Base;
 using Main.Modules.Product.Application.Models.Producer;
+using MarketSources.Interfaces;
+using MarketSources.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using NamedObject.Core.Interfaces;
 using S3.Core.Interfaces;
 using S3.Core.Options;
 
@@ -34,6 +37,7 @@ public class ProducerSupplierMappingImportLrt(
 		s3Service,
 		stringLocalizer)
 {
+	private IReadOnlySet<MarketSourceKey> _marketSources = new HashSet<MarketSourceKey>();
 	private IProducerLookup _producerLookup = ProducerLookup.Empty;
 
 	public override string SystemName => nameof(ProducerSupplierMappingImportLrt);
@@ -48,9 +52,16 @@ public class ProducerSupplierMappingImportLrt(
 		=> ProducerTooManyErrorsWhileProcessingBatchMessage.Instance;
 
 	protected override async Task BeforeRead(ProducerSupplierMappingImportState state)
-		=> _producerLookup = await ExecuteInScopeAsync(
-			(context, ct) =>
-				context.GetRequiredService<IProducerLookupService>().Load(ct),
+		=> (_producerLookup, _marketSources) = await ExecuteInScopeAsync(
+			async (context, ct) =>
+			{
+				var lookup = await context.GetRequiredService<IProducerLookupService>().Load(ct);
+				var marketSources = context.GetRequiredService<INamedObjectRegistry<IMarketSource>>()
+					.All
+					.Select(source => source.Key)
+					.ToHashSet();
+				return (lookup, marketSources);
+			},
 			CancellationToken);
 
 	protected override bool TryProcessRow(
@@ -61,6 +72,12 @@ public class ProducerSupplierMappingImportLrt(
 		out ProducerSupplierMappingBatchItem item)
 	{
 		item = null!;
+
+		if (!_marketSources.Contains(row.Supplier))
+		{
+			errors.Add(CreateError(rowIdx, StringLocalizer.Get(MarketSourceUnknownMessage.Instance)));
+			return false;
+		}
 
 		try
 		{
@@ -88,7 +105,7 @@ public class ProducerSupplierMappingImportLrt(
 		var firstIdx = mappings[0].idx;
 		var errorsBeforeBatch = errors.Count;
 		var toAdd = new List<ProducerSupplierMapping>();
-		var uniqueMappings = new HashSet<(string NormalizedName, Supplier Supplier)>();
+		var uniqueMappings = new HashSet<(string NormalizedName, MarketSourceKey Supplier)>();
 
 		foreach (var (idx, item) in mappings)
 		{
@@ -165,7 +182,7 @@ public class ProducerSupplierMappingImportLrt(
 
 	public record ProducerSupplierMappingBatchItem(
 		string ProducerName,
-		Supplier Supplier,
+		MarketSourceKey Supplier,
 		string SupplierProducerName);
 
 	public record ProducerSupplierMappingCsvDto
@@ -174,7 +191,7 @@ public class ProducerSupplierMappingImportLrt(
 		public required string Producer { get; init; }
 
 		[Name("SupplierName", "Supplier")]
-		public required Supplier Supplier { get; init; }
+		public required MarketSourceKey Supplier { get; init; }
 
 		[Name("SupplierProducerName", "SupplierProducer")]
 		public required string SupplierProducer { get; init; }

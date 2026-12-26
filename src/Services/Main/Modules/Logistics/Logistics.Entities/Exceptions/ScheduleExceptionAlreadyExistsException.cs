@@ -1,9 +1,9 @@
-using Enums;
 using Exceptions.Base.Localized;
+using MarketSources.Models;
 
 namespace Main.Entities.Logistics.Exceptions;
 
-public class ScheduleExceptionAlreadyExistsException(Supplier supplier, string storageCode, DateOnly date)
+public class ScheduleExceptionAlreadyExistsException(MarketSourceKey supplier, string storageCode, DateOnly date)
 	: LocalizedBadRequestException(
 		DeliveryScheduleExceptionAlreadyExistsMessage.Instance,
 		new

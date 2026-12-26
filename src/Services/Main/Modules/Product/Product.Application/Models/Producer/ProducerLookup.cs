@@ -1,5 +1,5 @@
 using System.Collections.Frozen;
-using Enums;
+using MarketSources.Models;
 using Main.Modules.Product.Application.Interfaces.Services;
 using ProducerEntity = Main.Entities.Product.Producer.Producer;
 
@@ -19,7 +19,7 @@ public class ProducerLookup(
 		new Dictionary<string, int>(),
 		new Dictionary<string, int>());
 
-	public int? ResolveId(string producer, Supplier? supplier = null)
+	public int? ResolveId(string producer, MarketSourceKey? supplier = null)
 	{
 		if (string.IsNullOrWhiteSpace(producer))
 			return null;

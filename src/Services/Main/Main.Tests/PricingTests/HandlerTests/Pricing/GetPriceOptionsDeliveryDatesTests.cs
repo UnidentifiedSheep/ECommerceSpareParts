@@ -1,11 +1,11 @@
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Interfaces.Settings;
-using Enums;
 using FluentAssertions;
 using Main.Entities.Logistics.Enums;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Interfaces;
 using Main.Modules.Logistics.Application.Interfaces;
+using MarketSources.Sources;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -47,13 +47,13 @@ public sealed class GetPriceOptionsDeliveryDatesTests : IntegrationTest
 	public async Task Handle_SupplierOffer_ReturnsArrivalCountedFromNowBySchedule()
 	{
 		await new DeliveryScheduleBuilder(Faker)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithStorageCode(StorageCode)
 			.WithDays(DeliveryDays.All)
 			.WithArrivalTime(new TimeOnly(14, 0))
 			.BuildAndAddToDb(Context, CancellationToken);
 		await Scope.ServiceProvider.GetRequiredService<IDeliveryScheduleCacheRepository>()
-			.InvalidateAsync(Supplier.Armtek, StorageCode, CancellationToken);
+			.InvalidateAsync(ArmtekMarketSource.SourceKey, StorageCode, CancellationToken);
 		await AddOptionAsync(PriceOfferSource.Armtek, deliveryDays: 2);
 		var today = DateOnly.FromDateTime(DateTime.UtcNow);
 

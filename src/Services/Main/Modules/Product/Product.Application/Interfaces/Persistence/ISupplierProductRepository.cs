@@ -1,13 +1,13 @@
 using Application.Common.Interfaces.Repositories;
-using Enums;
 using Main.Entities.Product.Product.Enrichment;
+using MarketSources.Models;
 
 namespace Main.Modules.Product.Application.Interfaces.Persistence;
 
 public interface ISupplierProductRepository : IRepository<SupplierProduct, int>
 {
 	Task<IReadOnlyList<SupplierProduct>> GetBySupplierKeysAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		IEnumerable<(string NormalizedSku, string Producer)> keys,
 		CancellationToken cancellationToken = default);
 

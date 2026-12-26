@@ -1,8 +1,8 @@
 using Application.Common.Interfaces.Settings;
-using Enums;
 using Integrations.Supplier.Models;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Interfaces;
+using MarketSources.Models;
 using Pricing.Application.Extensions;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models;
@@ -19,7 +19,7 @@ public class SupplierOfferConverterService(
 	public async Task<IReadOnlyList<SupplierOfferConversionResult>> ConvertAsync(
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<Supplier, IReadOnlyList<SupplierPosition>> offers,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<SupplierPosition>> offers,
 		CancellationToken token = default)
 	{
 		var results = new List<SupplierOfferConversionResult>();
@@ -41,7 +41,7 @@ public class SupplierOfferConverterService(
 	public async Task<SupplierOfferConversionResult> ConvertAsync(
 		int productId,
 		string storageCode,
-		Supplier supplier,
+		MarketSourceKey supplier,
 		IReadOnlyList<SupplierPosition> positions,
 		CancellationToken token = default)
 	{

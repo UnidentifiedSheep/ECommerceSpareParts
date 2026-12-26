@@ -1,29 +1,30 @@
-using Enums;
+using MarketSources.Models;
+
 
 namespace Pricing.Application.Interfaces.Pricing;
 
 public interface ISupplierOfferRequestMarkerService
 {
 	Task<bool> HasAnyMarkerAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		int productId,
 		string storageCode,
 		CancellationToken token = default);
 
 	Task MarkAsOkAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		int productId,
 		string storageCode,
 		CancellationToken token = default);
 
 	Task MarkAsOkAsync(
 		IEnumerable<int> productId,
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		CancellationToken token);
 
 	Task MarkAsFailedAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		int productId,
 		string storageCode);
 }

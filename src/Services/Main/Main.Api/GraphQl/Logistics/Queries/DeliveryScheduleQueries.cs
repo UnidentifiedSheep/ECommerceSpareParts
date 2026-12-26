@@ -6,6 +6,7 @@ using Main.Api.GraphQl.Logistics.Types;
 using Main.Api.GraphQl.Logistics.Types.Inputs;
 using Main.Entities.Logistics.Schedule;
 using Main.Modules.Logistics.Application.Queries.DeliverySchedules.GetDeliverySchedules;
+using MarketSources.Models;
 using MediatR;
 
 namespace Main.Api.GraphQl.Logistics.Queries;
@@ -15,7 +16,7 @@ public sealed class DeliveryScheduleQueries
 	[GraphQLName("byKey")]
 	[RequireAllPermissions(PermissionCodes.DELIVERY_SCHEDULES_GET)]
 	public async Task<GqlDeliverySchedule?> GetByKeyAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		IDeliveryScheduleByKeyDataLoader loader,
 		CancellationToken cancellationToken)

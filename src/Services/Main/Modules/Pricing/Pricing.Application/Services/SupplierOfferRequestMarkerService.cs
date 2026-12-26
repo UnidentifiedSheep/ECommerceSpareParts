@@ -1,6 +1,6 @@
 using Application.Common.Interfaces.Cache;
 using Application.Common.Interfaces.Settings;
-using Enums;
+using MarketSources.Models;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Static;
 using Pricing.Entities.Settings;
@@ -11,7 +11,7 @@ public class SupplierOfferRequestMarkerService(ISettingsService settingsService,
 	: ISupplierOfferRequestMarkerService
 {
 	public async Task<bool> HasAnyMarkerAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		int productId,
 		string storageCode,
 		CancellationToken token)
@@ -29,7 +29,7 @@ public class SupplierOfferRequestMarkerService(ISettingsService settingsService,
 			token)).Any(x => x.Value);
 
 	public async Task MarkAsOkAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		int productId,
 		string storageCode,
 		CancellationToken token)
@@ -43,7 +43,7 @@ public class SupplierOfferRequestMarkerService(ISettingsService settingsService,
 
 	public async Task MarkAsOkAsync(
 		IEnumerable<int> productId,
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		CancellationToken token)
 	{
@@ -63,7 +63,7 @@ public class SupplierOfferRequestMarkerService(ISettingsService settingsService,
 	}
 
 	public async Task MarkAsFailedAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		int productId,
 		string storageCode)
 		=> await cache.SetAsync(

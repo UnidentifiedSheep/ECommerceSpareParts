@@ -1,9 +1,10 @@
 using Application.Common.Interfaces.Events;
 using Application.Common.Services.Events;
 using Bogus;
-using Enums;
 using FluentAssertions;
 using Integrations.Supplier.Models;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Pricing.Abstractions.Events;
@@ -35,13 +36,13 @@ public sealed class OfferRefreshServicePublishTests
 			.Setup(x => x.ConvertAsync(
 				1,
 				StorageCode,
-				It.IsAny<IReadOnlyDictionary<Supplier, IReadOnlyList<SupplierPosition>>>(),
+				It.IsAny<IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<SupplierPosition>>>(),
 				It.IsAny<CancellationToken>()))
 			.ReturnsAsync(
 			[
 				new SupplierOfferConversionResult
 				{
-					Supplier = Supplier.Armtek,
+					Supplier = ArmtekMarketSource.SourceKey,
 					Offers = [supplierOffer, otherStorageOffer, warehouseOffer],
 					NotFoundCurrencies = []
 				}
@@ -67,7 +68,7 @@ public sealed class OfferRefreshServicePublishTests
 		await service.RefreshOffersAsync(
 			SeenAt,
 			StorageCode,
-			Supplier.Armtek,
+			ArmtekMarketSource.SourceKey,
 			new Dictionary<int, IReadOnlyList<SupplierPosition>>
 			{
 				[1] = [],
@@ -78,7 +79,7 @@ public sealed class OfferRefreshServicePublishTests
 			.OfType<Batch<SupplierOffersRefreshedEvent>>()
 			.SelectMany(x => x.Items)
 			.Should().ContainSingle().Subject;
-		published.Supplier.Should().Be(Supplier.Armtek);
+		published.Supplier.Should().Be(ArmtekMarketSource.SourceKey);
 		published.StorageCode.Should().Be(StorageCode);
 		published.SeenAt.Should().Be(SeenAt);
 		published.Offers.Should().ContainSingle()
@@ -108,7 +109,7 @@ public sealed class OfferRefreshServicePublishTests
 		await service.RefreshOffersAsync(
 			SeenAt,
 			StorageCode,
-			Supplier.Armtek,
+			ArmtekMarketSource.SourceKey,
 			new Dictionary<int, IReadOnlyList<SupplierPosition>> { [1] = [] });
 
 		eventScope.Flush().Should().BeEmpty();

@@ -1,5 +1,6 @@
 using System.Reflection;
-using Enums;
+using MarketSources.Models;
+using MarketSources.Sources;
 using FluentAssertions;
 using Main.Entities.Logistics.Statistics;
 using Main.Modules.Logistics.Application.Interfaces.Persistence;
@@ -36,8 +37,8 @@ public sealed class DeliveryDailyStatRepositoryTests : IntegrationTest
 	public async Task Upsert_NewRow_PersistsEveryProperty()
 	{
 		var stat = DeliveryDailyStat.Merge(
-			Stat(Morning, deliveryDays: 3, probability: 80, guaranteedDays: 5, supplier: Supplier.Tmtr),
-			Stat(Afternoon, deliveryDays: 3, probability: 90, guaranteedDays: 4, supplier: Supplier.Tmtr));
+			Stat(Morning, deliveryDays: 3, probability: 80, guaranteedDays: 5, supplier: TmtrMarketSource.SourceKey),
+			Stat(Afternoon, deliveryDays: 3, probability: 90, guaranteedDays: 4, supplier: TmtrMarketSource.SourceKey));
 
 		var properties = typeof(DeliveryDailyStat)
 			.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
@@ -118,7 +119,7 @@ public sealed class DeliveryDailyStatRepositoryTests : IntegrationTest
 				Stat(Morning, deliveryDays: 1, probability: 90, guaranteedDays: null),
 				Stat(Morning, deliveryDays: 90, probability: 90, guaranteedDays: null),
 				Stat(Morning.AddDays(1), deliveryDays: 1, probability: 90, guaranteedDays: null),
-				Stat(Morning, deliveryDays: 1, probability: 90, guaranteedDays: null, supplier: Supplier.Tmtr),
+				Stat(Morning, deliveryDays: 1, probability: 90, guaranteedDays: null, supplier: TmtrMarketSource.SourceKey),
 				Stat(Morning, deliveryDays: 1, probability: 90, guaranteedDays: null, productId: OtherProductId)
 			],
 			CancellationToken);
@@ -142,10 +143,10 @@ public sealed class DeliveryDailyStatRepositoryTests : IntegrationTest
 		int deliveryDays,
 		int probability,
 		int? guaranteedDays,
-		Supplier supplier = Supplier.Armtek,
+		MarketSourceKey? supplier = null,
 		int? productId = null)
 		=> DeliveryDailyStat.Create(
-			supplier,
+			supplier ?? ArmtekMarketSource.SourceKey,
 			StorageCode,
 			productId ?? ProductId,
 			deliveryDays,

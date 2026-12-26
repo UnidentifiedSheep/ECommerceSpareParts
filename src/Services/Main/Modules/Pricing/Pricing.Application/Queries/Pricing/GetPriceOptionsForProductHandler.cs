@@ -1,4 +1,3 @@
-using Enums;
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Repositories;
@@ -7,6 +6,7 @@ using Application.Common.Models;
 using Application.Common.Querying;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Interfaces;
+using MarketSources.Models;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application.Commands.Pricing;
@@ -99,12 +99,12 @@ public class GetPriceOptionsForProductHandler(
 		return new GetPriceOptionsForProductResult(result);
 	}
 
-	private async Task<Dictionary<(Supplier, string), IReadOnlyDictionary<int, DateTime>>> GetArrivalDatesAsync(
+	private async Task<Dictionary<(MarketSourceKey, string), IReadOnlyDictionary<int, DateTime>>> GetArrivalDatesAsync(
 		IReadOnlyCollection<ProductPriceOption> options,
 		CancellationToken cancellationToken)
 	{
 		var now = DateTime.UtcNow;
-		var result = new Dictionary<(Supplier, string), IReadOnlyDictionary<int, DateTime>>();
+		var result = new Dictionary<(MarketSourceKey, string), IReadOnlyDictionary<int, DateTime>>();
 
 		var groups = options
 			.Select(x => x.PriceOffer)
@@ -126,7 +126,7 @@ public class GetPriceOptionsForProductHandler(
 	}
 
 	private static DateTime? GetArrivalDate(
-		Dictionary<(Supplier, string), IReadOnlyDictionary<int, DateTime>> arrivalDates,
+		Dictionary<(MarketSourceKey, string), IReadOnlyDictionary<int, DateTime>> arrivalDates,
 		PriceOffer offer,
 		int? deliveryDays)
 	{

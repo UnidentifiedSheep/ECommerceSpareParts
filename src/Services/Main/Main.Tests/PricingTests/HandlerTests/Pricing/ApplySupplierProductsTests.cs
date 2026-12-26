@@ -1,7 +1,8 @@
-using Enums;
 using FluentAssertions;
 using Integrations.Supplier.Models;
 using Main.Modules.Product.Abstractions;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Moq;
 using Pricing.Application.Commands.Pricing;
 using Pricing.Application.Interfaces.Pricing;
@@ -51,7 +52,7 @@ public sealed class ApplySupplierProductsTests
 				.Arguments[0];
 		references.Select(reference => reference.ProducerName).Should().Equal("Brand A", "Brand B");
 		references.Select(reference => reference.Sku).Should().Equal("ABC-123", "ABC-456");
-		references.Should().OnlyContain(reference => reference.Supplier == Supplier.Armtek);
+		references.Should().OnlyContain(reference => reference.Supplier == ArmtekMarketSource.SourceKey);
 		var positions = RefreshInput(refresh);
 		positions.Keys.Should().Equal(10);
 		positions[10].Should().Equal(position);
@@ -169,7 +170,7 @@ public sealed class ApplySupplierProductsTests
 		refresh.Setup(service => service.RefreshOffersAsync(
 				It.IsAny<DateTime>(),
 				It.IsAny<string>(),
-				It.IsAny<Supplier>(),
+				It.IsAny<MarketSourceKey>(),
 				It.IsAny<IReadOnlyDictionary<int, IReadOnlyList<SupplierPosition>>>(),
 				It.IsAny<CancellationToken>()))
 			.ReturnsAsync(Array.Empty<PriceOffer>());
@@ -187,7 +188,7 @@ public sealed class ApplySupplierProductsTests
 	private static ApplySupplierProductsCommand Command(IReadOnlyList<SupplierProduct> products)
 		=> new(
 			DateTime.UtcNow,
-			Supplier.Armtek,
+			ArmtekMarketSource.SourceKey,
 			"main",
 			products);
 
@@ -214,5 +215,5 @@ public sealed class ApplySupplierProductsTests
 			productId,
 			sku,
 			brand,
-			Supplier.Armtek);
+			ArmtekMarketSource.SourceKey);
 }

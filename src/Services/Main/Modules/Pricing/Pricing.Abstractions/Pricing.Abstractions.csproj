@@ -10,7 +10,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\..\..\..\Core\Domain\Domain.csproj"/>
-        <ProjectReference Include="..\..\..\..\..\Core\Enums\Enums.csproj"/>
+        <ProjectReference Include="..\..\..\..\..\Infrastructure\MarketSources\MarketSources.csproj"/>
     </ItemGroup>
 
 </Project>

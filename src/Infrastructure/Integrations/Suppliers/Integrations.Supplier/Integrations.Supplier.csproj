@@ -8,6 +8,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\..\..\Core\Enums\Enums.csproj"/>
+        <ProjectReference Include="..\..\..\MarketSources\MarketSources.csproj"/>
         <ProjectReference Include="..\..\Integrations.Common\Integrations.Common.csproj"/>
     </ItemGroup>
 

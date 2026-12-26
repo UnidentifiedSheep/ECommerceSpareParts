@@ -1,8 +1,8 @@
-using Enums;
 using FluentAssertions;
 using Main.Modules.Product.Application.Interfaces.Services;
 using Main.Modules.Product.Application.Models.Producer;
 using Main.Modules.Product.Application.Services;
+using MarketSources.Sources;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Tests.ServicesTests;
@@ -130,7 +130,7 @@ public sealed class ProducerLookupServiceTests
 		var aliases = new Dictionary<string, int> { ["ALIAS"] = 1 };
 		var mappings = new Dictionary<ProducerSupplierLookupKey, int>
 		{
-			[new ProducerSupplierLookupKey(Supplier.Armtek, "SUPPLIER NAME")] = 1
+			[new ProducerSupplierLookupKey(ArmtekMarketSource.SourceKey, "SUPPLIER NAME")] = 1
 		};
 		var snapshot = new SupplierProducerLookup(new ProducerLookup(names, aliases), mappings);
 
@@ -140,7 +140,7 @@ public sealed class ProducerLookupServiceTests
 
 		snapshot.ResolveId("producer").Should().Be(1);
 		snapshot.ResolveId("alias").Should().Be(1);
-		snapshot.ResolveId("supplier name", Supplier.Armtek).Should().Be(1);
+		snapshot.ResolveId("supplier name", ArmtekMarketSource.SourceKey).Should().Be(1);
 	}
 
 	private static TaskCompletionSource<IProducerLookup> Completion()

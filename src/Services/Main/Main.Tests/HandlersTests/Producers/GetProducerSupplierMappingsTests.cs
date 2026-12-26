@@ -1,8 +1,8 @@
 using Application.Common.Models;
-using Enums;
 using FluentAssertions;
 using Main.Entities.Product.Producer;
 using Main.Modules.Product.Application.Queries.ProducerSupplierMappings.GetProducerSupplierMappings;
+using MarketSources.Sources;
 using Tests.Abstractions.Test;
 using Tests.DataBuilders;
 using Tests.TestContexts;
@@ -40,13 +40,13 @@ public class GetProducerSupplierMappingsTests(
 		var result = await Mediator.Send(
 			new GetProducerSupplierMappingsQuery(
 				expected.ProducerId,
-				[Supplier.Armtek],
+				[ArmtekMarketSource.SourceKey],
 				new Pagination(0, 10)),
 			CancellationToken);
 
 		result.Mappings.Should().ContainSingle();
 		result.Mappings[0].Id.Should().Be(expected.Id);
-		result.Mappings[0].Supplier.Should().Be(Supplier.Armtek);
+		result.Mappings[0].Supplier.Should().Be(ArmtekMarketSource.SourceKey);
 	}
 
 	[Fact]
@@ -75,15 +75,15 @@ public class GetProducerSupplierMappingsTests(
 			var producers = Get<ProducerTestContext>().Producers;
 			ArmtekMapping = new ProducerSupplierMappingBuilder(Faker)
 				.WithProducerId(producers[0].Id)
-				.WithSupplier(Supplier.Armtek)
+				.WithSupplier(ArmtekMarketSource.SourceKey)
 				.Build();
 			var favoritMapping = new ProducerSupplierMappingBuilder(Faker)
 				.WithProducerId(producers[0].Id)
-				.WithSupplier(Supplier.FavoritParts)
+				.WithSupplier(FavoritPartsMarketSource.SourceKey)
 				.Build();
 			OtherProducerMapping = new ProducerSupplierMappingBuilder(Faker)
 				.WithProducerId(producers[1].Id)
-				.WithSupplier(Supplier.Armtek)
+				.WithSupplier(ArmtekMarketSource.SourceKey)
 				.WithSupplierProducerName("Armtek producer")
 				.Build();
 			return [ArmtekMapping, favoritMapping, OtherProducerMapping];

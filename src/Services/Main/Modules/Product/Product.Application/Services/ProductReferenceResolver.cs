@@ -1,7 +1,7 @@
-using Enums;
 using Main.Modules.Product.Abstractions;
 using Main.Modules.Product.Application.Dtos.Product.References;
 using Main.Modules.Product.Application.Queries.Products;
+using MarketSources.Models;
 using MediatR;
 
 namespace Main.Modules.Product.Application.Services;
@@ -35,7 +35,7 @@ public sealed class ProductReferenceResolver(ISender sender) : IProductReference
 
 	public async Task<IReadOnlyList<SupplierProductReference>> GetSupplierReferencesAsync(
 		IReadOnlyCollection<int> productIds,
-		Supplier supplier,
+		MarketSourceKey supplier,
 		CancellationToken cancellationToken = default)
 	{
 		var result = await sender.Send(

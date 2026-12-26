@@ -1,7 +1,7 @@
-using Enums;
 using HotChocolate;
 using Main.Api.GraphQl.Types.Producer;
 using Main.Modules.Product.Application.Dtos.Product.References;
+using MarketSources.Models;
 
 namespace Main.Api.GraphQl.Types.Product;
 
@@ -16,7 +16,7 @@ public sealed record GqlResolvedProductReference([property: GraphQLIgnore]
 	public string ProducerName => Reference.ProducerName;
 
 	[GraphQLName("supplier")]
-	public Supplier? Supplier => Reference.Supplier;
+	public MarketSourceKey? Supplier => Reference.Supplier;
 
 	[GraphQLName("productId")]
 	public int? ProductId => Reference.ProductId;

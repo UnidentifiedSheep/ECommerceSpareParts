@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
+using MarketSources.Models;
 using Domain;
 using Domain.Interfaces;
-using Enums;
 
 namespace Main.Entities.Logistics.Statistics;
 
@@ -14,7 +14,7 @@ public sealed class DeliveryDailyStat : Entity<DeliveryDailyStat, DeliveryDailyS
 
 	public DateOnly Day { get; private set; }
 
-	public Supplier Supplier { get; private set; }
+	public MarketSourceKey Supplier { get; private set; }
 
 	public string StorageCode { get; private set; } = string.Empty;
 
@@ -43,7 +43,7 @@ public sealed class DeliveryDailyStat : Entity<DeliveryDailyStat, DeliveryDailyS
 			x.DeliveryDays == key.DeliveryDays;
 
 	public static DeliveryDailyStat Create(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		int productId,
 		int deliveryDays,
@@ -88,7 +88,7 @@ public sealed class DeliveryDailyStat : Entity<DeliveryDailyStat, DeliveryDailyS
 
 public readonly record struct DeliveryDailyStatKey(
 	int ProductId,
-	Supplier Supplier,
+	MarketSourceKey Supplier,
 	string StorageCode,
 	DateOnly Day,
 	int DeliveryDays) : ICompositeKey

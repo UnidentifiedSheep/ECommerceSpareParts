@@ -1,5 +1,6 @@
 using System.Data;
 using System.Diagnostics.CodeAnalysis;
+using MarketSources.Models;
 using Application.Common;
 using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
@@ -24,7 +25,7 @@ namespace Main.Modules.Product.Application.Commands.ProductEnrichment;
 	3,
 	TransactionErrorKind.UniqueConstraintViolation)]
 public record ImportSupplierProductCommand(
-	Supplier Supplier,
+	MarketSourceKey Supplier,
 	IReadOnlyCollection<ContractSupplierProductDto> Products) : ICommand;
 
 public class ImportSupplierProductHandler(
@@ -81,7 +82,7 @@ public class ImportSupplierProductHandler(
 	}
 
 	private async Task<Dictionary<SupplierProductKey, SupplierProduct>> GetExistingProducts(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		IReadOnlyCollection<SupplierProductKey> keys,
 		CancellationToken cancellationToken)
 	{

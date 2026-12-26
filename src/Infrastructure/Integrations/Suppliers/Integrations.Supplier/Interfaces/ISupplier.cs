@@ -1,12 +1,13 @@
 using Integrations.Common;
 using Integrations.Supplier.Models;
 using Integrations.Supplier.Models.Requests;
+using MarketSources.Models;
 
 namespace Integrations.Supplier.Interfaces;
 
 public interface ISupplier
 {
-	Enums.Supplier Supplier { get; }
+	MarketSourceKey Supplier { get; }
 
 	Task<Response<IReadOnlyList<SupplierProduct>>> GetProductsAsync(
 		GetProductsRequest request,

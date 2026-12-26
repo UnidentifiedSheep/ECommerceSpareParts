@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Integrations.Common;
 using Integrations.Supplier.Connections;
 using Integrations.Supplier.Interfaces;
@@ -17,7 +19,7 @@ public class TmtrSupplier(
 	ISupplierSettingsProvider<TmtrSettings> settingsProvider,
 	IConnectionProvider<TmtrConnection> connectionProvider) : ISupplier
 {
-	public global::Enums.Supplier Supplier => global::Enums.Supplier.Tmtr;
+	public MarketSourceKey Supplier => TmtrMarketSource.SourceKey;
 
 	public async Task<Response<IReadOnlyList<SupplierProduct>>> GetProductsAsync(
 		GetProductsRequest request,

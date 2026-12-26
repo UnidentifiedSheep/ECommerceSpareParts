@@ -1,8 +1,8 @@
 using Contracts.Models.Supplier;
-using Enums;
 using FluentAssertions;
 using Main.Entities.Product.Product.Enrichment;
 using Main.Modules.Product.Application.Commands.ProductEnrichment;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Tests.TestContainers.Combined;
 
@@ -23,7 +23,7 @@ public class ImportSupplierProductTests(CombinedContainerFixture fixture) : Inte
 			["Oil filter", "filter"]);
 
 		await Mediator.Send(
-			new ImportSupplierProductCommand(Supplier.Armtek, [first, second]),
+			new ImportSupplierProductCommand(ArmtekMarketSource.SourceKey, [first, second]),
 			CancellationToken);
 
 		var products = await GetProducts();
@@ -37,7 +37,7 @@ public class ImportSupplierProductTests(CombinedContainerFixture fixture) : Inte
 	{
 		await Mediator.Send(
 			new ImportSupplierProductCommand(
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				[
 					CreateProduct(
 						"ABC-123",
@@ -48,7 +48,7 @@ public class ImportSupplierProductTests(CombinedContainerFixture fixture) : Inte
 
 		await Mediator.Send(
 			new ImportSupplierProductCommand(
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				[
 					CreateProduct(
 						"ABC123",
@@ -68,7 +68,7 @@ public class ImportSupplierProductTests(CombinedContainerFixture fixture) : Inte
 	{
 		await Mediator.Send(
 			new ImportSupplierProductCommand(
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				[
 					CreateProduct(
 						"ABC-123",
@@ -91,7 +91,7 @@ public class ImportSupplierProductTests(CombinedContainerFixture fixture) : Inte
 	{
 		var act = () => Mediator.Send(
 			new ImportSupplierProductCommand(
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				[
 					CreateProduct(
 						" ",
@@ -116,7 +116,7 @@ public class ImportSupplierProductTests(CombinedContainerFixture fixture) : Inte
 			["Product name"],
 			[analogue]);
 
-		await Mediator.Send(new ImportSupplierProductCommand(Supplier.Armtek, [product]), CancellationToken);
+		await Mediator.Send(new ImportSupplierProductCommand(ArmtekMarketSource.SourceKey, [product]), CancellationToken);
 
 		var products = await GetProducts();
 		products.Should().HaveCount(2);
@@ -143,7 +143,7 @@ public class ImportSupplierProductTests(CombinedContainerFixture fixture) : Inte
 	{
 		await Mediator.Send(
 			new ImportSupplierProductCommand(
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				[
 					CreateProduct(
 						"PRODUCT-1",
@@ -160,7 +160,7 @@ public class ImportSupplierProductTests(CombinedContainerFixture fixture) : Inte
 
 		await Mediator.Send(
 			new ImportSupplierProductCommand(
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				[
 					CreateProduct(
 						"PRODUCT1",

@@ -1,6 +1,6 @@
-using Enums;
 using FluentAssertions;
 using Main.Modules.Product.Abstractions;
+using MarketSources.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Tests.DataBuilders;
 using Tests.Extensions;
@@ -45,7 +45,7 @@ public sealed class ProductReferenceResolverTests : IntegrationTest
 		=> (await Resolver()
 			.GetSupplierReferencesAsync(
 				[],
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				CancellationToken)).Should()
 			.BeEmpty();
 

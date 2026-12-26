@@ -1,8 +1,8 @@
 using Domain.Events;
-using Enums;
 using FluentAssertions;
 using Main.Entities.Product.DomainEvents.CatalogueCandidate;
 using Main.Entities.Product.Product.Enrichment;
+using MarketSources.Sources;
 using Sku = Main.Entities.Product.Product.ValueObjects.Sku;
 
 namespace Tests.Domain.Product.Enrichment;
@@ -272,5 +272,5 @@ public sealed class CatalogueCandidateTests
 		=> SupplierProduct.Create(
 			new Sku(sku),
 			"Supplier producer",
-			Supplier.FavoritParts);
+			FavoritPartsMarketSource.SourceKey);
 }

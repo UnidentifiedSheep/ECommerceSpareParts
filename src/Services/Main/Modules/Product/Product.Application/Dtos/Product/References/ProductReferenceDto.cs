@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using Enums;
+using MarketSources.Models;
 
 namespace Main.Modules.Product.Application.Dtos.Product.References;
 
@@ -12,5 +12,5 @@ public record ProductReferenceDto
 	public required string ProducerName { get; init; }
 
 	[JsonPropertyName("supplier")]
-	public Supplier? Supplier { get; init; }
+	public MarketSourceKey? Supplier { get; init; }
 }

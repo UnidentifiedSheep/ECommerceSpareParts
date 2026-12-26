@@ -1,8 +1,8 @@
-using Enums;
 using FluentAssertions;
 using Main.Entities.Logistics.DomainEvents;
 using Main.Entities.Logistics.Enums;
 using Main.Entities.Logistics.Schedule;
+using MarketSources.Sources;
 
 namespace Tests.Domain.Logistics;
 
@@ -97,7 +97,7 @@ public class DeliveryCalendarTests
 	[Fact]
 	public void ScheduleChanges_RaiseSingleKeyedChangedEvent()
 	{
-		var schedule = DeliverySchedule.Create(Supplier.Armtek, "MAIN-01", DeliveryDays.Monday, Arrival);
+		var schedule = DeliverySchedule.Create(ArmtekMarketSource.SourceKey, "MAIN-01", DeliveryDays.Monday, Arrival);
 		schedule.FlushDomainEvents();
 
 		schedule.SetDays(DeliveryDays.Friday);
@@ -109,6 +109,6 @@ public class DeliveryCalendarTests
 			.Should().ContainSingle()
 			.Which.Should().BeOfType<DeliveryScheduleChangedDomainEvent>()
 			.Which.Should().Match<DeliveryScheduleChangedDomainEvent>(x =>
-				x.Supplier == Supplier.Armtek && x.StorageCode == "MAIN-01");
+				x.Supplier == ArmtekMarketSource.SourceKey && x.StorageCode == "MAIN-01");
 	}
 }

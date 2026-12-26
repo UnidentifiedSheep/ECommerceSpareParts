@@ -1,5 +1,4 @@
 using Application.Common.Models;
-using Enums;
 using FluentAssertions;
 using Main.Entities.Logistics.Enums;
 using Main.Entities.Logistics.Exceptions;
@@ -7,6 +6,8 @@ using Main.Entities.Logistics.Schedule;
 using Main.Entities.Storage.Exceptions;
 using Main.Modules.Logistics.Application.Commands.DeliverySchedules;
 using Main.Modules.Logistics.Application.Commands.DeliverySchedules.CreateDeliverySchedule;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Tests.Abstractions.Test;
@@ -33,12 +34,12 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 	{
 		await Mediator.Send(
 			new CreateDeliveryScheduleCommand(
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				$"  {StorageCode}  ",
 				DeliveryDays.Monday | DeliveryDays.Thursday, new TimeOnly(14, 0)),
 			CancellationToken);
 
-		var schedule = await LoadAsync(Supplier.Armtek, StorageCode);
+		var schedule = await LoadAsync(ArmtekMarketSource.SourceKey, StorageCode);
 		schedule.Should().NotBeNull();
 		schedule.Days.Should().Be(DeliveryDays.Monday | DeliveryDays.Thursday);
 		schedule.ArrivalTime.Should().Be(new TimeOnly(14, 0));
@@ -50,7 +51,7 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 		await CreateScheduleAsync();
 
 		var exception = await Assert.ThrowsAsync<DbValidationException>(() => Mediator.Send(
-			new CreateDeliveryScheduleCommand(Supplier.Armtek, StorageCode, DeliveryDays.Friday, new TimeOnly(14, 0)),
+			new CreateDeliveryScheduleCommand(ArmtekMarketSource.SourceKey, StorageCode, DeliveryDays.Friday, new TimeOnly(14, 0)),
 			CancellationToken));
 
 		exception.Failures.Should().Contain(x => x.Error is DeliveryScheduleAlreadyExistsException);
@@ -60,7 +61,7 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 	public async Task Create_UnknownStorage_ThrowsStorageNotFound()
 	{
 		var exception = await Assert.ThrowsAsync<DbValidationException>(() => Mediator.Send(
-			new CreateDeliveryScheduleCommand(Supplier.Armtek, "missing-storage", DeliveryDays.Friday, new TimeOnly(14, 0)),
+			new CreateDeliveryScheduleCommand(ArmtekMarketSource.SourceKey, "missing-storage", DeliveryDays.Friday, new TimeOnly(14, 0)),
 			CancellationToken));
 
 		exception.Failures.Should().Contain(x => x.Error is StorageNotFoundException);
@@ -72,10 +73,10 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 		await CreateScheduleAsync();
 
 		await Mediator.Send(
-			new UpdateDeliveryScheduleCommand(Supplier.Armtek, StorageCode, DeliveryDays.Saturday, new TimeOnly(9, 30)),
+			new UpdateDeliveryScheduleCommand(ArmtekMarketSource.SourceKey, StorageCode, DeliveryDays.Saturday, new TimeOnly(9, 30)),
 			CancellationToken);
 
-		var schedule = (await LoadAsync(Supplier.Armtek, StorageCode))!;
+		var schedule = (await LoadAsync(ArmtekMarketSource.SourceKey, StorageCode))!;
 		schedule.Days.Should().Be(DeliveryDays.Saturday);
 		schedule.ArrivalTime.Should().Be(new TimeOnly(9, 30));
 	}
@@ -84,7 +85,7 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 	public async Task Update_MissingSchedule_ThrowsNotFound()
 	{
 		var act = () => Mediator.Send(
-			new UpdateDeliveryScheduleCommand(Supplier.Armtek, StorageCode, DeliveryDays.Saturday, new TimeOnly(14, 0)),
+			new UpdateDeliveryScheduleCommand(ArmtekMarketSource.SourceKey, StorageCode, DeliveryDays.Saturday, new TimeOnly(14, 0)),
 			CancellationToken);
 
 		await act.Should().ThrowAsync<DeliveryScheduleNotFoundException>();
@@ -95,9 +96,9 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 	{
 		await CreateScheduleAsync(Today.AddDays(3));
 
-		await Mediator.Send(new DeleteDeliveryScheduleCommand(Supplier.Armtek, StorageCode), CancellationToken);
+		await Mediator.Send(new DeleteDeliveryScheduleCommand(ArmtekMarketSource.SourceKey, StorageCode), CancellationToken);
 
-		(await LoadAsync(Supplier.Armtek, StorageCode)).Should().BeNull();
+		(await LoadAsync(ArmtekMarketSource.SourceKey, StorageCode)).Should().BeNull();
 		(await Context.Set<DeliveryScheduleException>().AnyAsync(CancellationToken)).Should().BeFalse();
 	}
 
@@ -108,10 +109,10 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 		var date = Today.AddDays(2);
 
 		await Mediator.Send(
-			new AddDeliveryScheduleExceptionCommand(Supplier.Armtek, StorageCode, date),
+			new AddDeliveryScheduleExceptionCommand(ArmtekMarketSource.SourceKey, StorageCode, date),
 			CancellationToken);
 
-		(await LoadAsync(Supplier.Armtek, StorageCode))!.Exceptions.Select(x => x.Date).Should().Equal(date);
+		(await LoadAsync(ArmtekMarketSource.SourceKey, StorageCode))!.Exceptions.Select(x => x.Date).Should().Equal(date);
 	}
 
 	[Fact]
@@ -121,7 +122,7 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 		await CreateScheduleAsync(date);
 
 		var act = () => Mediator.Send(
-			new AddDeliveryScheduleExceptionCommand(Supplier.Armtek, StorageCode, date),
+			new AddDeliveryScheduleExceptionCommand(ArmtekMarketSource.SourceKey, StorageCode, date),
 			CancellationToken);
 
 		await act.Should().ThrowAsync<ScheduleExceptionAlreadyExistsException>();
@@ -133,11 +134,11 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 		await CreateScheduleAsync();
 
 		var act = () => Mediator.Send(
-			new AddDeliveryScheduleExceptionCommand(Supplier.Armtek, StorageCode, Today.AddDays(-1)),
+			new AddDeliveryScheduleExceptionCommand(ArmtekMarketSource.SourceKey, StorageCode, Today.AddDays(-1)),
 			CancellationToken);
 
 		await act.Should().ThrowAsync<Exception>();
-		(await LoadAsync(Supplier.Armtek, StorageCode))!.Exceptions.Should().BeEmpty();
+		(await LoadAsync(ArmtekMarketSource.SourceKey, StorageCode))!.Exceptions.Should().BeEmpty();
 	}
 
 	[Fact]
@@ -147,10 +148,10 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 		await CreateScheduleAsync(date, Today.AddDays(4));
 
 		await Mediator.Send(
-			new RemoveDeliveryScheduleExceptionCommand(Supplier.Armtek, StorageCode, date),
+			new RemoveDeliveryScheduleExceptionCommand(ArmtekMarketSource.SourceKey, StorageCode, date),
 			CancellationToken);
 
-		(await LoadAsync(Supplier.Armtek, StorageCode))!
+		(await LoadAsync(ArmtekMarketSource.SourceKey, StorageCode))!
 			.Exceptions
 			.Select(x => x.Date)
 			.Should()
@@ -163,7 +164,7 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 		await CreateScheduleAsync();
 
 		var act = () => Mediator.Send(
-			new RemoveDeliveryScheduleExceptionCommand(Supplier.Armtek, StorageCode, Today.AddDays(2)),
+			new RemoveDeliveryScheduleExceptionCommand(ArmtekMarketSource.SourceKey, StorageCode, Today.AddDays(2)),
 			CancellationToken);
 
 		await act.Should().ThrowAsync<ScheduleExceptionNotFoundException>();
@@ -172,7 +173,7 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 	private async Task CreateScheduleAsync(params DateOnly[] exceptions)
 	{
 		var builder = new DeliveryScheduleBuilder(Faker)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithStorageCode(StorageCode)
 			.WithDays(DeliveryDays.Monday);
 		foreach (var date in exceptions)
@@ -181,7 +182,7 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 		Context.ChangeTracker.Clear();
 	}
 
-	private Task<DeliverySchedule?> LoadAsync(Supplier supplier, string storageCode)
+	private Task<DeliverySchedule?> LoadAsync(MarketSourceKey supplier, string storageCode)
 		=> Context.Set<DeliverySchedule>()
 			.AsNoTracking()
 			.Include(x => x.Exceptions)
@@ -191,6 +192,18 @@ public sealed class DeliveryScheduleCommandsTests : IntegrationTest
 public class CreateDeliveryScheduleValidationTests
 	: ValidationTest<CreateDeliveryScheduleValidation, CreateDeliveryScheduleCommand>
 {
+	protected override CreateDeliveryScheduleValidation CreateValidator()
+		=> new(MarketSourceRegistryStub.Create());
+
+	[Fact]
+	public async Task UnknownSupplier_FailsValidation()
+	{
+		var result = await ValidateAsync(
+			new CreateDeliveryScheduleCommand("Unknown", "storage", DeliveryDays.Monday, new TimeOnly(14, 0)));
+
+		result.ShouldHaveValidationErrorFor(x => x.Supplier);
+	}
+
 	[Theory]
 	[InlineData("", DeliveryDays.Monday, nameof(CreateDeliveryScheduleCommand.StorageCode))]
 	[InlineData("   ", DeliveryDays.Monday, nameof(CreateDeliveryScheduleCommand.StorageCode))]
@@ -198,7 +211,7 @@ public class CreateDeliveryScheduleValidationTests
 	[InlineData("storage", (DeliveryDays)128, nameof(CreateDeliveryScheduleCommand.Days))]
 	public async Task InvalidCommand_FailsValidation(string storageCode, DeliveryDays days, string property)
 	{
-		var result = await ValidateAsync(new CreateDeliveryScheduleCommand(Supplier.Armtek, storageCode, days, new TimeOnly(14, 0)));
+		var result = await ValidateAsync(new CreateDeliveryScheduleCommand(ArmtekMarketSource.SourceKey, storageCode, days, new TimeOnly(14, 0)));
 
 		result.ShouldHaveValidationErrorFor(property);
 	}
@@ -207,7 +220,7 @@ public class CreateDeliveryScheduleValidationTests
 	public async Task TooLongStorageCode_FailsValidation()
 	{
 		var command = new CreateDeliveryScheduleCommand(
-			Supplier.Armtek,
+			ArmtekMarketSource.SourceKey,
 			new string('a', DeliverySchedule.StorageCodeMaxLength + 1),
 			DeliveryDays.Monday, new TimeOnly(14, 0));
 

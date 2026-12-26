@@ -1,7 +1,7 @@
 using EFCore.BulkExtensions;
-using Enums;
 using Main.Entities.Product.Product.Enrichment;
 using Main.Modules.Product.Application.Interfaces.Persistence;
+using MarketSources.Models;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 using Persistence.Repository;
@@ -14,7 +14,7 @@ public class SupplierProductRepository(UnifiedDbContext context, QueryExtensions
 		ISupplierProductRepository
 {
 	public async Task<IReadOnlyList<SupplierProduct>> GetBySupplierKeysAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		IEnumerable<(string NormalizedSku, string Producer)> keys,
 		CancellationToken cancellationToken = default)
 	{

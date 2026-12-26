@@ -1,8 +1,8 @@
 using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
-using Enums;
 using Integrations.Supplier.Models;
 using Main.Modules.Product.Abstractions;
+using MarketSources.Models;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Entities.Offers;
 
@@ -11,7 +11,7 @@ namespace Pricing.Application.Commands.Pricing;
 [Transactional]
 public record ApplySupplierProductsCommand(
 	DateTime DataExtractionTime,
-	Supplier Supplier,
+	MarketSourceKey Supplier,
 	string StorageCode,
 	IReadOnlyList<SupplierProduct> Products) : ICommand<ApplySupplierProductsResult>;
 
@@ -71,7 +71,7 @@ public class ApplySupplierProductsHandler(IOfferRefreshService refreshService,
 	}
 
 	private async Task<Dictionary<ProductKey, int>> ResolveProductIdsAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		Dictionary<ProductKey, List<SupplierPosition>> dict,
 		CancellationToken cancellationToken)
 	{

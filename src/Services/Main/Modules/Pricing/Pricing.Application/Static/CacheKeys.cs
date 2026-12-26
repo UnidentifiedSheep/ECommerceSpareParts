@@ -1,4 +1,4 @@
-﻿using Enums;
+﻿using MarketSources.Models;
 using Pricing.Entities.Settings;
 
 namespace Pricing.Application.Static;
@@ -21,7 +21,7 @@ public static class CacheKeys
 			public static TimeSpan Ttl(PricingSettingData setting) => setting.OfferTtl;
 
 			public static string Key(
-				Supplier supplier,
+				MarketSourceKey supplier,
 				int productId,
 				string storageCode)
 				=> $"offer:refresh:ok:{supplier.ToString()}:{productId}:{storageCode}";
@@ -32,7 +32,7 @@ public static class CacheKeys
 			public static readonly TimeSpan Ttl = TimeSpan.FromMinutes(5);
 
 			public static string Key(
-				Supplier supplier,
+				MarketSourceKey supplier,
 				int productId,
 				string storageCode)
 				=> $"offer:refresh:failed:{supplier.ToString()}:{productId}:{storageCode}";
@@ -43,7 +43,7 @@ public static class CacheKeys
 			public static readonly TimeSpan Ttl = TimeSpan.FromSeconds(60);
 
 			public static string Key(
-				Supplier supplier,
+				MarketSourceKey supplier,
 				int productId,
 				string storageCode)
 				=> $"offer:refresh:lock:{supplier.ToString()}:{productId}:{storageCode}";

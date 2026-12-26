@@ -1,15 +1,15 @@
-using Enums;
 using Main.Entities.Logistics.Schedule;
 using Main.Modules.Logistics.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Models;
 using Main.Modules.Logistics.Application.Interfaces;
+using MarketSources.Models;
 
 namespace Main.Modules.Logistics.Application.Services;
 
 public sealed class DeliveryEstimator(IDeliveryScheduleCacheRepository cacheRepository) : IDeliveryEstimator
 {
 	public async Task<IReadOnlyDictionary<DateOnly, DeliveryEstimate>> EstimateAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		DateOnly from,
 		IEnumerable<DateOnly> supplierDates,
@@ -23,7 +23,7 @@ public sealed class DeliveryEstimator(IDeliveryScheduleCacheRepository cacheRepo
 	}
 
 	public async Task<IReadOnlyDictionary<int, DateTime>> GetArrivalDatesAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		DateTime from,
 		IEnumerable<int> deliveryDays,
@@ -39,7 +39,7 @@ public sealed class DeliveryEstimator(IDeliveryScheduleCacheRepository cacheRepo
 	}
 
 	private async Task<DeliveryCalendar> GetCalendarAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		CancellationToken cancellationToken)
 	{
