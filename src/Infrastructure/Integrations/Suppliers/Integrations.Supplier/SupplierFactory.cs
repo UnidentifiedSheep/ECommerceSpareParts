@@ -1,9 +1,14 @@
 using Integrations.Supplier.Interfaces;
+using MarketSources.Enums;
+using MarketSources.Interfaces;
 using MarketSources.Models;
+using NamedObject.Core.Interfaces;
 
 namespace Integrations.Supplier;
 
-public class SupplierFactory(IEnumerable<ISupplier> suppliers) : ISupplierFactory
+public class SupplierFactory(
+	IEnumerable<ISupplier> suppliers,
+	INamedObjectRegistry<IMarketSource> marketSources) : ISupplierFactory
 {
 	private readonly Dictionary<MarketSourceKey, ISupplier> _suppliers =
 		suppliers.ToDictionary(s => s.Supplier);
@@ -11,9 +16,12 @@ public class SupplierFactory(IEnumerable<ISupplier> suppliers) : ISupplierFactor
 	public ISupplier Create(MarketSourceKey supplier) => _suppliers[supplier];
 
 	public async Task<IReadOnlyList<ISupplier>> GetAvailableSuppliers(
+		MarketSourceRoles roles,
 		CancellationToken cancellationToken = default)
 	{
-		var suppliers = _suppliers.Values.ToList();
+		var suppliers = _suppliers.Values
+			.Where(x => (marketSources.GetBySystemName(x.Supplier).Roles & roles) != MarketSourceRoles.None)
+			.ToList();
 
 		var tasks = suppliers.Select(x => x.CheckConnectionAsync(cancellationToken)).ToList();
 

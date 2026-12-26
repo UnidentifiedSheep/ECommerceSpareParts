@@ -2,6 +2,7 @@ using Application.Common.Interfaces.Cache;
 using Integrations.Supplier.Interfaces;
 using Integrations.Supplier.Models.Requests;
 using Main.Modules.Product.Abstractions;
+using MarketSources.Enums;
 using Microsoft.Extensions.Logging;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models;
@@ -21,7 +22,7 @@ public class SupplierOfferExtractorService(
 		int productId,
 		CancellationToken token = default)
 	{
-		var suppliers = await supplierFactory.GetAvailableSuppliers(token);
+		var suppliers = await supplierFactory.GetAvailableSuppliers(MarketSourceRoles.Supplier, token);
 		if (suppliers.Count == 0)
 			return [];
 

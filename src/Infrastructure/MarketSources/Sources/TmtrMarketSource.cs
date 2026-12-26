@@ -1,3 +1,4 @@
+using MarketSources.Enums;
 using MarketSources.Interfaces;
 using MarketSources.Models;
 
@@ -10,6 +11,8 @@ public sealed class TmtrMarketSource : IMarketSource
 	public static readonly MarketSourceKey SourceKey = new(Name);
 
 	public MarketSourceKey Key => SourceKey;
+
+	public MarketSourceRoles Roles => MarketSourceRoles.Supplier;
 
 	public string SystemName => Name;
 }
