@@ -7,5 +7,7 @@ public enum MarketSourceRoles
 
 	Supplier = 1 << 0,
 
-	Competitor = 1 << 1
+	Competitor = 1 << 1,
+
+	Own = 1 << 2
 }

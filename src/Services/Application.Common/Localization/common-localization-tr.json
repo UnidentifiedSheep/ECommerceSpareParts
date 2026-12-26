@@ -12,7 +12,7 @@
     "pagination.size.description": "İstek başına döndürülen en fazla öğe sayısı.",
     "pagination.size.range.default": "Öğe sayısı 1 ile 100 arasında olmalıdır.",
     "pagination.size.range": "Öğe sayısı {Start} ile {End} arasında olmalıdır.",
-    "market.source.unknown": "Bilinmeyen tedarikçi veya teklif kaynağı.",
+    "market.source.unavailable": "Bu kaynak bilinmiyor veya burada kullanılamaz.",
     "row.is.out.dated": "Güncellemeye çalıştığınız veri güncel değil. Lütfen veriyi yeniden yükleyin.",
     "sorting.invalid": "Geçersiz sıralama: {Sort}"
   }

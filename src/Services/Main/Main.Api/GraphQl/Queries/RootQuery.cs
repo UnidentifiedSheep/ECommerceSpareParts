@@ -3,6 +3,7 @@ using HotChocolate.Types.Composite;
 using Main.Api.GraphQl.Analytics.Queries;
 using Main.Api.GraphQl.Jobs.Queries;
 using Main.Api.GraphQl.Logistics.Queries;
+using Main.Api.GraphQl.MarketSources.Queries;
 using Main.Api.GraphQl.Pricing.Queries;
 
 namespace Main.Api.GraphQl.Queries;
@@ -86,4 +87,7 @@ public sealed class RootQuery
 
 	[GraphQLName("deliverySchedules")]
 	public DeliveryScheduleQueries DeliverySchedules => new();
+
+	[GraphQLName("marketSources")]
+	public MarketSourceQueries MarketSources => new();
 }

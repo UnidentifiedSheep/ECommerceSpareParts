@@ -195,11 +195,13 @@ public class CreateDeliveryScheduleValidationTests
 	protected override CreateDeliveryScheduleValidation CreateValidator()
 		=> new(MarketSourceRegistryStub.Create());
 
-	[Fact]
-	public async Task UnknownSupplier_FailsValidation()
+	[Theory]
+	[InlineData("Unknown")]
+	[InlineData(OurWarehouseMarketSource.Name)]
+	public async Task NotSupplier_FailsValidation(string source)
 	{
 		var result = await ValidateAsync(
-			new CreateDeliveryScheduleCommand(new MarketSourceKey("Unknown"), "storage", DeliveryDays.Monday, new TimeOnly(14, 0)));
+			new CreateDeliveryScheduleCommand(new MarketSourceKey(source), "storage", DeliveryDays.Monday, new TimeOnly(14, 0)));
 
 		result.ShouldHaveValidationErrorFor(x => x.Supplier);
 	}

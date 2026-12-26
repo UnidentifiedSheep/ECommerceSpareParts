@@ -4,9 +4,9 @@ using Main.Entities.Storage.Storage;
 using Main.Modules.Storage.Application.Commands.StorageContents.AddContent;
 using Main.Modules.Storage.Application.Commands.StorageContents.SetToZeroContent;
 using Main.Modules.Storage.Application.Dtos.Storage;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Entities.Offers;
-using Pricing.Entities.Static;
 using Tests.DataBuilders.Storage;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
@@ -43,7 +43,7 @@ public sealed class StorageContentChangedTests : IntegrationTest
 			.ToListAsync(CancellationToken);
 		var offers = await Context.Set<PriceOffer>()
 			.AsNoTracking()
-			.Where(x => x.Source == PriceOfferSources.OurWarehouse && x.OfferForStorage == storage.Code)
+			.Where(x => x.Source == OurWarehouseMarketSource.SourceKey && x.OfferForStorage == storage.Code)
 			.ToListAsync(CancellationToken);
 
 		storageContents.Should().NotBeEmpty();
@@ -83,7 +83,7 @@ public sealed class StorageContentChangedTests : IntegrationTest
 
 		var offerKeys = await Context.Set<PriceOffer>()
 			.AsNoTracking()
-			.Where(x => x.Source == PriceOfferSources.OurWarehouse && x.OfferForStorage == storage.Code)
+			.Where(x => x.Source == OurWarehouseMarketSource.SourceKey && x.OfferForStorage == storage.Code)
 			.Select(x => x.SourceOfferKey)
 			.ToListAsync(CancellationToken);
 		offerKeys.Should().BeEquivalentTo(storageContents.Skip(1).Select(x => x.Id.ToString()));

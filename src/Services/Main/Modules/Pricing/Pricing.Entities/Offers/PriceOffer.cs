@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using Domain;
 using Domain.Interfaces;
 using MarketSources.Models;
-using Pricing.Entities.Static;
+using MarketSources.Sources;
 
 namespace Pricing.Entities.Offers;
 
@@ -104,7 +104,7 @@ public class PriceOffer : AuditableEntity<PriceOffer, Guid>, ILinqEntity<PriceOf
 			OfferForStorage = offerForStorage,
 			CurrencyId = currencyId,
 			PurchasePrice = price,
-			Source = PriceOfferSources.OurWarehouse,
+			Source = OurWarehouseMarketSource.SourceKey,
 			SourceOfferKey = sourceOfferKey,
 			AvailableQuantity = availableQuantity,
 			MinimumPurchaseQuantity = minimumPurchaseQuantity,

@@ -13,7 +13,7 @@ public static class ServiceCollectionExtensions
 	public static IServiceCollection AddGraphQlServices(this IServiceCollection services, string name)
 	{
 		services.AddCommonGraphQl(name)
-			.AddMarketSourceKey()
+			.AddMarketSourceTypes()
 			.AddMutationType<RootMutation>()
 			.AddQueryType<RootQuery>()
 			.AddMainGraphQL()

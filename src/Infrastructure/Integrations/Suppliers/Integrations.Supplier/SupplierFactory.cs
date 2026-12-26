@@ -1,5 +1,6 @@
 using Integrations.Supplier.Interfaces;
 using MarketSources.Enums;
+using MarketSources.Extensions;
 using MarketSources.Interfaces;
 using MarketSources.Models;
 using NamedObject.Core.Interfaces;
@@ -20,7 +21,7 @@ public class SupplierFactory(
 		CancellationToken cancellationToken = default)
 	{
 		var suppliers = _suppliers.Values
-			.Where(x => (marketSources.GetBySystemName(x.Supplier).Roles & roles) != MarketSourceRoles.None)
+			.Where(x => marketSources.GetBySystemName(x.Supplier).HasAnyRole(roles))
 			.ToList();
 
 		var tasks = suppliers.Select(x => x.CheckConnectionAsync(cancellationToken)).ToList();

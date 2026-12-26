@@ -54,8 +54,8 @@ public sealed record PriceOfferHistoryChartQuery : CursorChartQueryInput<DateTim
 	public int? CurrencyId { get; init; }
 
 	[JsonPropertyName("source")]
-	[SchemaInputControl(InputControlType.NamedObjectSelector)]
-	[SchemaDependsOnEntity(SchemaEntity.MarketSource)]
+	[SchemaInputControl(InputControlType.EntitySelector)]
+	[SchemaDependsOnEntity(SchemaEntity.MarketSource, "key")]
 	[SchemaFieldLabel(PriceOfferHistoryQuerySourceNameMessage.Key)]
 	[SchemaFieldDescription(PriceOfferHistoryQuerySourceDescriptionMessage.Key)]
 	public MarketSourceKey? Source { get; init; }

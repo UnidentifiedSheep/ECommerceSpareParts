@@ -7,6 +7,7 @@ using Application.Common.Querying;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Interfaces;
 using MarketSources.Models;
+using MarketSources.Sources;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application.Commands.Pricing;
@@ -15,7 +16,6 @@ using Pricing.Application.Interfaces.Markup;
 using Pricing.Application.Interfaces.Pricing.PriceApplier;
 using Pricing.Entities.Offers;
 using Pricing.Entities.Settings;
-using Pricing.Entities.Static;
 
 namespace Pricing.Application.Queries.Pricing;
 
@@ -107,7 +107,7 @@ public class GetPriceOptionsForProductHandler(
 
 		var groups = options
 			.Select(x => x.PriceOffer)
-			.Where(x => x.Source != PriceOfferSources.OurWarehouse)
+			.Where(x => x.Source != OurWarehouseMarketSource.SourceKey)
 			.GroupBy(x => (Supplier: x.Source, x.OfferForStorage));
 
 		foreach (var group in groups)

@@ -1,11 +1,11 @@
 using EFCore.BulkExtensions;
 using MarketSources.Models;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 using Persistence.Repository;
 using Pricing.Application.Interfaces.Persistence;
 using Pricing.Entities.Offers;
-using Pricing.Entities.Static;
 using Security.Core.Interfaces;
 using IQueryableExtensions = Persistence.Interfaces.IQueryableExtensions;
 
@@ -78,7 +78,7 @@ public class PriceOfferRepository(UnifiedDbContext context,
 		var keys = sourceKeys.ToList();
 		return Context
 			.Set<PriceOffer>()
-			.Where(x => x.Source == PriceOfferSources.OurWarehouse)
+			.Where(x => x.Source == OurWarehouseMarketSource.SourceKey)
 			.Where(x => keys.Contains(x.SourceOfferKey))
 			.ExecuteDeleteAsync(cancellationToken);
 	}
@@ -86,7 +86,7 @@ public class PriceOfferRepository(UnifiedDbContext context,
 	public Task DeleteEmptyOurWarehouseOffersAsync(CancellationToken cancellationToken = default)
 		=> Context
 			.Set<PriceOffer>()
-			.Where(x => x.Source == PriceOfferSources.OurWarehouse)
+			.Where(x => x.Source == OurWarehouseMarketSource.SourceKey)
 			.Where(x => x.AvailableQuantity <= 0)
 			.ExecuteDeleteAsync(cancellationToken);
 }

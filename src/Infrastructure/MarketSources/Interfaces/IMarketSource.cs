@@ -4,7 +4,7 @@ using NamedObject.Core.Interfaces;
 
 namespace MarketSources.Interfaces;
 
-public interface IMarketSource : INamedObject
+public interface IMarketSource : INamedObject, ILocalizableName
 {
 	MarketSourceKey Key { get; }
 

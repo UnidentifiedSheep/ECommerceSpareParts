@@ -12,7 +12,6 @@ using Pricing.Application.Models.Pricing.MarketInfo;
 using Pricing.Application.Models.Pricing.PriceCandidates;
 using Pricing.Application.Services.Pricing;
 using Pricing.Entities.Settings;
-using Pricing.Entities.Static;
 
 namespace Tests.PricingTests.Services.Pricing;
 
@@ -72,7 +71,7 @@ public class ProductPriceCalculatorTests
 	public async Task CalculateAsync_ReturnsVersionsUsedForCalculation()
 	{
 		var supplier = Candidate(ArmtekMarketSource.SourceKey);
-		var internalCandidate = Candidate(PriceOfferSources.OurWarehouse);
+		var internalCandidate = Candidate(OurWarehouseMarketSource.SourceKey);
 		var supplierCalculated = Calculated(supplier);
 		var internalCalculated = Calculated(internalCandidate);
 		IReadOnlyList<CalculatedScoredPriceCandidate> scored =

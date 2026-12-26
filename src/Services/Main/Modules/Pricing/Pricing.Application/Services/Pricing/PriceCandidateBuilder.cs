@@ -1,7 +1,7 @@
+using MarketSources.Sources;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models.Pricing.PriceCandidates;
 using Pricing.Entities.Offers;
-using Pricing.Entities.Static;
 
 namespace Pricing.Application.Services.Pricing;
 
@@ -29,7 +29,7 @@ public sealed class PriceCandidateBuilder : IPriceCandidateBuilder
 					offer.AvailableQuantity,
 					offer.DeliveryDays ?? 0,
 					offer.GuaranteedDeliveryDays ?? 0,
-					offer.Source == PriceOfferSources.OurWarehouse ? 100 : offer.DeliveryProbability));
+					offer.Source == OurWarehouseMarketSource.SourceKey ? 100 : offer.DeliveryProbability));
 		}
 
 		return result;

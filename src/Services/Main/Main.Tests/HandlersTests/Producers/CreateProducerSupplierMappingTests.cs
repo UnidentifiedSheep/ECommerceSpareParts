@@ -155,14 +155,16 @@ public class CreateProducerSupplierMappingValidationTests : ValidationTest<
 	protected override CreateProducerSupplierMappingValidation CreateValidator()
 		=> new(MarketSourceRegistryStub.Create());
 
-	[Fact]
-	public async Task CreateProducerSupplierMapping_UnknownSupplier_FailsValidation()
+	[Theory]
+	[InlineData("armtek")]
+	[InlineData(OurWarehouseMarketSource.Name)]
+	public async Task CreateProducerSupplierMapping_UnavailableSource_FailsValidation(string source)
 	{
 		var command = new CreateProducerSupplierMappingCommand(
 			new NewProducerSupplierMapping
 			{
 				ProducerId = 1,
-				Supplier = new MarketSourceKey("armtek"),
+				Supplier = new MarketSourceKey(source),
 				SupplierProducerName = "Bosch"
 			});
 

@@ -12,6 +12,8 @@ using Main.Modules.Product.Application.Interfaces.Persistence;
 using Main.Modules.Product.Application.Interfaces.Services;
 using Main.Modules.Product.Application.Lrts.Base;
 using Main.Modules.Product.Application.Models.Producer;
+using MarketSources.Enums;
+using MarketSources.Extensions;
 using MarketSources.Interfaces;
 using MarketSources.Models;
 using Microsoft.Extensions.Logging;
@@ -58,6 +60,7 @@ public class ProducerSupplierMappingImportLrt(
 				var lookup = await context.GetRequiredService<IProducerLookupService>().Load(ct);
 				var marketSources = context.GetRequiredService<INamedObjectRegistry<IMarketSource>>()
 					.All
+					.Where(source => source.HasAnyRole(MarketSourceRoles.Supplier | MarketSourceRoles.Competitor))
 					.Select(source => source.Key)
 					.ToHashSet();
 				return (lookup, marketSources);
@@ -75,7 +78,7 @@ public class ProducerSupplierMappingImportLrt(
 
 		if (!_marketSources.Contains(row.Supplier))
 		{
-			errors.Add(CreateError(rowIdx, StringLocalizer.Get(MarketSourceUnknownMessage.Instance)));
+			errors.Add(CreateError(rowIdx, StringLocalizer.Get(MarketSourceUnavailableMessage.Instance)));
 			return false;
 		}
 

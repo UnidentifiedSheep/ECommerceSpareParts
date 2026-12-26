@@ -1,0 +1,12 @@
+{
+  "culture": "en",
+  "messages": {
+    "market.source.armtek.name": "Armtek",
+    "market.source.favorit.parts.name": "Favorit",
+    "market.source.tmtr.name": "TMTR",
+    "market.source.our.warehouse.name": "Our warehouse",
+    "market.source.role.supplier.name": "Supplier",
+    "market.source.role.competitor.name": "Competitor",
+    "market.source.role.own.name": "Our warehouse"
+  }
+}

@@ -3,6 +3,7 @@ using Domain.Validation;
 using FluentValidation;
 using Main.Entities.Logistics;
 using Main.Entities.Logistics.Schedule;
+using MarketSources.Enums;
 using MarketSources.Interfaces;
 using NamedObject.Core.Interfaces;
 
@@ -12,7 +13,7 @@ public class CreateDeliveryScheduleValidation : AbstractValidator<CreateDelivery
 {
 	public CreateDeliveryScheduleValidation(INamedObjectRegistry<IMarketSource> marketSources)
 	{
-		RuleFor(x => x.Supplier).KnownMarketSource(marketSources);
+		RuleFor(x => x.Supplier).MarketSourceWithRole(marketSources, MarketSourceRoles.Supplier);
 
 		RuleFor(x => x.StorageCode)
 			.Must(x => !string.IsNullOrWhiteSpace(x))

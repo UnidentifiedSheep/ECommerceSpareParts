@@ -16,7 +16,6 @@ using Pricing.Application.Interfaces.Pricing.PriceApplier;
 using Pricing.Application.Queries.Pricing;
 using Pricing.Entities.Offers;
 using Pricing.Entities.Settings;
-using Pricing.Entities.Static;
 using Tests.DataBuilders.Logistics;
 using Tests.Extensions;
 using Tests.PricingTests.DataBuilders.Offers;
@@ -68,7 +67,7 @@ public sealed class GetPriceOptionsDeliveryDatesTests : IntegrationTest
 	[Fact]
 	public async Task Handle_OurWarehouseOffer_ReturnsNoDates()
 	{
-		await AddOptionAsync(PriceOfferSources.OurWarehouse, deliveryDays: 2);
+		await AddOptionAsync(OurWarehouseMarketSource.SourceKey, deliveryDays: 2);
 
 		var result = await HandleAsync();
 

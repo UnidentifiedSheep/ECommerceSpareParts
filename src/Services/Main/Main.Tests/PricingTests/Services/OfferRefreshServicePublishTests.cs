@@ -13,7 +13,6 @@ using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models;
 using Pricing.Application.Services;
 using Pricing.Entities.Offers;
-using Pricing.Entities.Static;
 using Tests.PricingTests.DataBuilders.Offers;
 
 namespace Tests.PricingTests.Services;
@@ -29,7 +28,7 @@ public sealed class OfferRefreshServicePublishTests
 		var faker = new Faker();
 		var supplierOffer = Offer(faker, 1, ArmtekMarketSource.SourceKey, StorageCode);
 		var otherStorageOffer = Offer(faker, 1, ArmtekMarketSource.SourceKey, "other");
-		var warehouseOffer = Offer(faker, 1, PriceOfferSources.OurWarehouse, StorageCode);
+		var warehouseOffer = Offer(faker, 1, OurWarehouseMarketSource.SourceKey, StorageCode);
 
 		var converter = new Mock<ISupplierOfferConverterService>();
 		converter

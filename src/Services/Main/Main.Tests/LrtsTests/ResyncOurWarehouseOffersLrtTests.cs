@@ -5,7 +5,6 @@ using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application.Lrts.ResyncOurWarehouseOffers;
 using Pricing.Entities.Offers;
-using Pricing.Entities.Static;
 using Tests.Extensions;
 using Tests.PricingTests.DataBuilders.Offers;
 using Tests.TestContainers.Combined;
@@ -27,8 +26,8 @@ public sealed class ResyncOurWarehouseOffersLrtTests : LrtIntegrationTest<Resync
 	[Fact]
 	public async Task Execute_RemovesEmptyOurWarehouseOffersAndKeepsSupplierOnes()
 	{
-		await AddOfferAsync(PriceOfferSources.OurWarehouse, 0);
-		await AddOfferAsync(PriceOfferSources.OurWarehouse, -2);
+		await AddOfferAsync(OurWarehouseMarketSource.SourceKey, 0);
+		await AddOfferAsync(OurWarehouseMarketSource.SourceKey, -2);
 		var supplierEmpty = await AddOfferAsync(ArmtekMarketSource.SourceKey, 0);
 
 		var execution = await ExecuteLrt(new NoneInputState());

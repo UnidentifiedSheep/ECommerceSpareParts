@@ -1,3 +1,5 @@
+using MarketSources.Enums;
+using MarketSources.Extensions;
 using MarketSources.Interfaces;
 using MarketSources.Models;
 using MarketSources.Sources;
@@ -12,10 +14,14 @@ internal static class MarketSourceRegistryStub
 	[
 		new ArmtekMarketSource(),
 		new FavoritPartsMarketSource(),
-		new TmtrMarketSource()
+		new TmtrMarketSource(),
+		new OurWarehouseMarketSource()
 	];
 
-	public static MarketSourceKey[] Keys { get; } = Sources.Select(source => source.Key).ToArray();
+	public static MarketSourceKey[] Keys { get; } = Sources
+		.Where(source => source.HasAnyRole(MarketSourceRoles.Supplier))
+		.Select(source => source.Key)
+		.ToArray();
 
 	public static INamedObjectRegistry<IMarketSource> Create()
 	{

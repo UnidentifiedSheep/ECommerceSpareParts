@@ -1,6 +1,7 @@
 ﻿using Application.Common.Extensions;
 using FluentValidation;
 using Main.Entities.Product;
+using MarketSources.Enums;
 using MarketSources.Interfaces;
 using NamedObject.Core.Interfaces;
 
@@ -10,7 +11,8 @@ public class CreateProducerSupplierMappingValidation : AbstractValidator<CreateP
 {
 	public CreateProducerSupplierMappingValidation(INamedObjectRegistry<IMarketSource> marketSources)
 	{
-		RuleFor(x => x.ProducerSupplierMapping.Supplier).KnownMarketSource(marketSources);
+		RuleFor(x => x.ProducerSupplierMapping.Supplier)
+			.MarketSourceWithRole(marketSources, MarketSourceRoles.Supplier | MarketSourceRoles.Competitor);
 
 		RuleFor(x => x.ProducerSupplierMapping.SupplierProducerName)
 			.NotEmpty()

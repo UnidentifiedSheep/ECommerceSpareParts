@@ -98,11 +98,15 @@ public sealed class
 			CsvRow(
 				producer.Name,
 				"Unknown supplier",
+				"Valeo"),
+			CsvRow(
+				producer.Name,
+				OurWarehouseMarketSource.Name,
 				"Valeo"));
 
 		execution.ShouldSucceed();
 		var state = execution.State;
-		state.Errors.Should().HaveCount(4);
+		state.Errors.Should().HaveCount(5);
 
 		var mapping = await Context.Set<ProducerSupplierMapping>()
 			.AsNoTracking()

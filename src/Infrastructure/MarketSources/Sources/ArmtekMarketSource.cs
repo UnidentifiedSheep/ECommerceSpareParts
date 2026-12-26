@@ -1,3 +1,4 @@
+using Locan.Core.Interfaces;
 using MarketSources.Enums;
 using MarketSources.Interfaces;
 using MarketSources.Models;
@@ -15,4 +16,6 @@ public sealed class ArmtekMarketSource : IMarketSource
 	public MarketSourceRoles Roles => MarketSourceRoles.Supplier;
 
 	public string SystemName => Name;
+
+	public ILocalizableMessage NameLocalizationMessage => MarketSourceArmtekNameMessage.Instance;
 }

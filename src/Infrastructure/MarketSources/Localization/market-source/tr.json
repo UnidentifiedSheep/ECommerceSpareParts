@@ -1,0 +1,12 @@
+{
+  "culture": "tr",
+  "messages": {
+    "market.source.armtek.name": "Armtek",
+    "market.source.favorit.parts.name": "Favorit",
+    "market.source.tmtr.name": "TMTR",
+    "market.source.our.warehouse.name": "Depomuz",
+    "market.source.role.supplier.name": "Tedarikçi",
+    "market.source.role.competitor.name": "Rakip",
+    "market.source.role.own.name": "Depomuz"
+  }
+}
