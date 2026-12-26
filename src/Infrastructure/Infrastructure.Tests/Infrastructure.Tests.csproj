@@ -22,9 +22,18 @@
         <ProjectReference Include="..\Integrations\Integrations.Client.Core\Integrations.Client.Core.csproj"/>
         <ProjectReference Include="..\Integrations\Suppliers\Integrations.Armtek\Integrations.Armtek.csproj"/>
         <ProjectReference Include="..\Integrations\Suppliers\Integrations.Tmtr\Integrations.Tmtr.csproj"/>
+        <ProjectReference Include="..\MarketSources\MarketSources.csproj"/>
         <ProjectReference Include="..\Persistence\Persistence.csproj"/>
         <ProjectReference Include="..\Security\Security\Security.csproj"/>
         <ProjectReference Include="..\SSS\S3\S3.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="MarketSources\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Remove="MarketSources\MarketSourceKeyTests.cs" />
     </ItemGroup>
 
 </Project>

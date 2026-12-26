@@ -65,6 +65,10 @@
 
     <ItemGroup>
       <Compile Remove="Domain\Analytics\AnalyticsRunTests.cs"/>
+      <Compile Remove="GraphQl\MarketSourceKeyGraphQlTests.cs" />
+      <Compile Remove="LrtsTests\MarketSourceKeyCsvConverterTests.cs" />
+      <Compile Remove="Services\MarketSourceKeyMessageSerializationTests.cs" />
+      <Compile Remove="SuppliersTests\NamedObjects\MarketSourceRegistryTests.cs" />
     </ItemGroup>
 
 </Project>

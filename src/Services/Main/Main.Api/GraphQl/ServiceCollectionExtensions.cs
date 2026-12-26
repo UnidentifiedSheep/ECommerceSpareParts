@@ -1,6 +1,7 @@
 using GraphQL.Common.Extensions;
 using Main.Api.GraphQl.History;
 using Main.Api.GraphQl.Jobs.Types;
+using Main.Api.GraphQl.MarketSources;
 using Main.Api.GraphQl.Mutations;
 using Main.Api.GraphQl.Queries;
 using Main.Modules.History.Abstractions.Interfaces;
@@ -12,6 +13,7 @@ public static class ServiceCollectionExtensions
 	public static IServiceCollection AddGraphQlServices(this IServiceCollection services, string name)
 	{
 		services.AddCommonGraphQl(name)
+			.AddMarketSourceKey()
 			.AddMutationType<RootMutation>()
 			.AddQueryType<RootQuery>()
 			.AddMainGraphQL()
