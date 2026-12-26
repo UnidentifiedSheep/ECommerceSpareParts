@@ -105,6 +105,7 @@ public class PricingSettingDefinitionTests
 			SelectedMarkupId = 1,
 			DefaultMarkup = 0.2m,
 			OfferTtl = TimeSpan.FromDays(1),
+			CompetitorOfferTtl = TimeSpan.FromDays(1),
 			PriceRoundingStep = 0.01m,
 			DeliveryDayPenalty = 2m,
 			UniqProductAdditionalMarkup = 0.2m

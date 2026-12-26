@@ -39,9 +39,9 @@ public sealed class OfferRefreshServicePublishTests
 				It.IsAny<CancellationToken>()))
 			.ReturnsAsync(
 			[
-				new SupplierOfferConversionResult
+				new OfferConversionResult
 				{
-					Supplier = ArmtekMarketSource.SourceKey,
+					Source = ArmtekMarketSource.SourceKey,
 					Offers = [supplierOffer, otherStorageOffer, warehouseOffer],
 					NotFoundCurrencies = []
 				}
@@ -57,10 +57,11 @@ public sealed class OfferRefreshServicePublishTests
 
 		var service = new OfferRefreshService(
 			converter.Object,
+			Mock.Of<ICompetitorOfferConverterService>(),
 			Mock.Of<IPriceOfferRepository>(),
 			Mock.Of<IIntegrationEventScope>(),
 			states.Object,
-			Mock.Of<ISupplierOfferRequestMarkerService>(),
+			Mock.Of<IOfferRequestMarkerService>(),
 			eventScope,
 			NullLogger<OfferRefreshService>.Instance);
 
@@ -75,10 +76,10 @@ public sealed class OfferRefreshServicePublishTests
 			});
 
 		var published = eventScope.Flush()
-			.OfType<Batch<SupplierOffersRefreshedEvent>>()
+			.OfType<Batch<OffersRefreshedEvent>>()
 			.SelectMany(x => x.Items)
 			.Should().ContainSingle().Subject;
-		published.Supplier.Should().Be(ArmtekMarketSource.SourceKey);
+		published.Source.Should().Be(ArmtekMarketSource.SourceKey);
 		published.StorageCode.Should().Be(StorageCode);
 		published.SeenAt.Should().Be(SeenAt);
 		published.Offers.Should().ContainSingle()
@@ -98,10 +99,11 @@ public sealed class OfferRefreshServicePublishTests
 
 		var service = new OfferRefreshService(
 			Mock.Of<ISupplierOfferConverterService>(),
+			Mock.Of<ICompetitorOfferConverterService>(),
 			Mock.Of<IPriceOfferRepository>(),
 			Mock.Of<IIntegrationEventScope>(),
 			states.Object,
-			Mock.Of<ISupplierOfferRequestMarkerService>(),
+			Mock.Of<IOfferRequestMarkerService>(),
 			eventScope,
 			NullLogger<OfferRefreshService>.Instance);
 

@@ -25,6 +25,8 @@
     "pricing.setting.default.markup.description": "Temel fiyat yapılandırılmış hiçbir kâr marjı aralığıyla eşleşmediğinde kullanılan kâr marjı değeri.",
     "pricing.setting.offer.ttl.name": "Teklif geçerlilik süresi",
     "pricing.setting.offer.ttl.description": "Önbelleğe alınmış tedarikçi tekliflerinin geçerli kaldığı süre.",
+    "pricing.setting.competitor.offer.ttl.name": "Rakip teklifi geçerlilik süresi",
+    "pricing.setting.competitor.offer.ttl.description": "Rakip fiyatlarının geçerli kaldığı süre. Bu süre dolana kadar aynı ürün için rakibe yeniden istek gönderilmez.",
     "pricing.setting.price.rounding.step.name": "Fiyat yuvarlama adımı",
     "pricing.setting.price.rounding.step.description": "Hesaplanan fiyatları yuvarlamak için kullanılan adım.",
     "pricing.setting.delivery.day.penalty.name": "Teslimat günü cezası",

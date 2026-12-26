@@ -38,6 +38,7 @@ public class PricingSettingDefinition(
 			SelectedMarkupId = input.SelectedMarkupId,
 			DefaultMarkup = input.DefaultMarkup,
 			OfferTtl = input.OfferTtl,
+			CompetitorOfferTtl = input.CompetitorOfferTtl,
 			PriceRoundingStep = input.PriceRoundingStep,
 			DeliveryDayPenalty = input.DeliveryDayPenalty,
 			UniqProductAdditionalMarkup = input.UniqProductAdditionalMarkup
@@ -73,6 +74,13 @@ public record PricingSettingInputData
 	[SchemaFieldLabel(PricingSettingOfferTtlNameMessage.Key)]
 	[SchemaFieldDescription(PricingSettingOfferTtlDescriptionMessage.Key)]
 	public required TimeSpan OfferTtl { get; init; }
+
+	[JsonPropertyName("competitorOfferTtl")]
+	[RequiredSchemaField]
+	[SchemaInputControl(InputControlType.TextField)]
+	[SchemaFieldLabel(PricingSettingCompetitorOfferTtlNameMessage.Key)]
+	[SchemaFieldDescription(PricingSettingCompetitorOfferTtlDescriptionMessage.Key)]
+	public required TimeSpan CompetitorOfferTtl { get; init; }
 
 	[JsonPropertyName("priceRoundingStep")]
 	[RequiredSchemaField]

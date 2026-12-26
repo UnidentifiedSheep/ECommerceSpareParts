@@ -25,6 +25,8 @@
     "pricing.setting.default.markup.description": "Markup value used when no configured markup range matches the base price.",
     "pricing.setting.offer.ttl.name": "Offer lifetime",
     "pricing.setting.offer.ttl.description": "Time period during which cached supplier offers remain valid.",
+    "pricing.setting.competitor.offer.ttl.name": "Competitor offer lifetime",
+    "pricing.setting.competitor.offer.ttl.description": "Time period during which competitor prices remain valid. The competitor is not requested again for the same product until it ends.",
     "pricing.setting.price.rounding.step.name": "Price rounding step",
     "pricing.setting.price.rounding.step.description": "Step used to round calculated prices.",
     "pricing.setting.delivery.day.penalty.name": "Delivery day penalty",

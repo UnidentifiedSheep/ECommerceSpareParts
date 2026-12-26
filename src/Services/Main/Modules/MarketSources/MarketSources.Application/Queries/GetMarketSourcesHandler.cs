@@ -1,6 +1,7 @@
 using Application.Common.Interfaces.Cqrs;
 using Locan.Core.Interfaces.Localizers;
 using Main.Modules.MarketSources.Application.Dtos;
+using Main.Modules.MarketSources.Application.Extensions;
 using MarketSources.Enums;
 using MarketSources.Extensions;
 using MarketSources.Interfaces;
@@ -22,17 +23,7 @@ public class GetMarketSourcesHandler(
 	{
 		var sources = registry.All
 			.Where(source => request.Roles == MarketSourceRoles.None || source.HasAnyRole(request.Roles))
-			.Select(source => new MarketSourceDto
-			{
-				Key = source.Key,
-				Name = localizer.Get(source.NameLocalizationMessage),
-				Roles = source.Roles.Split()
-					.Select(role => new MarketSourceRoleDto
-					{
-						Role = role, Name = localizer.Get(role.GetNameMessage())
-					})
-					.ToArray()
-			})
+			.Select(source => source.ToDto(localizer))
 			.OrderBy(source => source.Name, StringComparer.CurrentCultureIgnoreCase)
 			.ToArray();
 

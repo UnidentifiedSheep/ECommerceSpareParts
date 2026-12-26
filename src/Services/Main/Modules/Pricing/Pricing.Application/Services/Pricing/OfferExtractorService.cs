@@ -10,24 +10,25 @@ using Pricing.Application.Static;
 
 namespace Pricing.Application.Services.Pricing;
 
-public class SupplierOfferExtractorService(
-	ILogger<SupplierOfferExtractorService> logger,
+public class OfferExtractorService(
+	ILogger<OfferExtractorService> logger,
 	IDistributedLockProvider distributedLockProvider,
 	IProductReferenceResolver referenceResolver,
-	ISupplierOfferRequestMarkerService markerService,
-	IMarketSourceClientFactory supplierFactory) : ISupplierOfferExtractorService
+	IOfferRequestMarkerService markerService,
+	IMarketSourceClientFactory clientFactory) : IOfferExtractorService
 {
-	public async Task<SupplierOfferExtractionResult[]> ExtractOffers(
-		string storageCode,
+	public async Task<OfferExtractionResult[]> ExtractOffers(
+		MarketSourceRoles roles,
+		string? storageCode,
 		int productId,
 		CancellationToken token = default)
 	{
-		var suppliers = await supplierFactory.GetAvailableClients(MarketSourceRoles.Supplier, token);
-		if (suppliers.Count == 0)
+		var clients = await clientFactory.GetAvailableClients(roles, token);
+		if (clients.Count == 0)
 			return [];
 
-		var tasks = suppliers
-			.Select(x => GetFromSupplier(
+		var tasks = clients
+			.Select(x => GetFromClient(
 				x,
 				productId,
 				storageCode,
@@ -37,16 +38,16 @@ public class SupplierOfferExtractorService(
 		return await Task.WhenAll(tasks);
 	}
 
-	private async Task<SupplierOfferExtractionResult> GetFromSupplier(
-		IMarketSourceClient supplier,
+	private async Task<OfferExtractionResult> GetFromClient(
+		IMarketSourceClient client,
 		int productId,
-		string storageCode,
+		string? storageCode,
 		CancellationToken token)
 	{
 		try
 		{
-			return await GetFromSupplierCore(
-				supplier,
+			return await GetFromClientCore(
+				client,
 				productId,
 				storageCode,
 				token);
@@ -59,96 +60,96 @@ public class SupplierOfferExtractorService(
 		{
 			logger.LogError(
 				ex,
-				"Supplier offer extraction failed. Supplier: {Supplier}, ProductId: {ProductId}, Storage: {StorageCode}",
-				supplier.Source,
+				"Offer extraction failed. Source: {Source}, ProductId: {ProductId}, Storage: {StorageCode}",
+				client.Source,
 				productId,
 				storageCode);
 			await markerService.MarkAsFailedAsync(
-				supplier.Source,
+				client.Source,
 				productId,
 				storageCode);
-			return SupplierOfferExtractionResult.Failed(supplier.Source);
+			return OfferExtractionResult.Failed(client.Source);
 		}
 	}
 
-	private async Task<SupplierOfferExtractionResult> GetFromSupplierCore(
-		IMarketSourceClient supplier,
+	private async Task<OfferExtractionResult> GetFromClientCore(
+		IMarketSourceClient client,
 		int productId,
-		string storageCode,
+		string? storageCode,
 		CancellationToken token)
 	{
 		if (await markerService.HasAnyMarkerAsync(
-				supplier.Source,
+				client.Source,
 				productId,
 				storageCode,
 				token))
-			return SupplierOfferExtractionResult.SkippedByRefreshMarker(supplier.Source);
+			return OfferExtractionResult.SkippedByRefreshMarker(client.Source);
 
 		var result = await distributedLockProvider.TryExecuteWithLock(
 			CacheKeys.Offer.Lock.Key(
-				supplier.Source,
+				client.Source,
 				productId,
 				storageCode),
 			CacheKeys.Offer.Lock.Ttl,
 			async ct =>
 			{
 				if (await markerService.HasAnyMarkerAsync(
-						supplier.Source,
+						client.Source,
 						productId,
 						storageCode,
 						ct))
-					return SupplierOfferExtractionResult.SkippedByRefreshMarker(supplier.Source);
+					return OfferExtractionResult.SkippedByRefreshMarker(client.Source);
 
 				var references = await referenceResolver.GetSupplierReferencesAsync(
 					[productId],
-					supplier.Source,
+					client.Source,
 					ct);
 
 				if (references.Count == 0)
 				{
 					await markerService.MarkAsFailedAsync(
-						supplier.Source,
+						client.Source,
 						productId,
 						storageCode);
-					return SupplierOfferExtractionResult.NoSupplierReference(supplier.Source);
+					return OfferExtractionResult.NoReference(client.Source);
 				}
 
 				var reference = references[0];
 
-				var response = await supplier.GetProductsAsync(
+				var response = await client.GetProductsAsync(
 					new GetProductsRequest
 					{
 						StorageCode = storageCode,
 						Brand = reference.SupplierProducerName,
 						Number = reference.Sku,
-						ShowAnalogues = true
+						ShowAnalogues = storageCode is not null
 					},
 					ct);
 
 				if (!response.Success || response.Value == null)
 				{
 					await markerService.MarkAsFailedAsync(
-						supplier.Source,
+						client.Source,
 						productId,
 						storageCode);
-					return SupplierOfferExtractionResult.SupplierRequestFailed(supplier.Source);
+					return OfferExtractionResult.RequestFailed(client.Source);
 				}
 
 				await markerService.MarkAsOkAsync(
-					supplier.Source,
+					client.Source,
 					productId,
 					storageCode,
 					ct);
 
 				return response.ValueOrThrow.Count switch
 				{
-					1 => SupplierOfferExtractionResult.Success(supplier.Source, response.ValueOrThrow[0]),
-					0 => SupplierOfferExtractionResult.SupplierReturnedEmpty(supplier.Source),
-					_ => SupplierOfferExtractionResult.InvalidSupplierResponse(supplier.Source)
+					1 => OfferExtractionResult.Success(client.Source, response.ValueOrThrow[0]),
+					0 => OfferExtractionResult.ReturnedEmpty(client.Source),
+					_ => OfferExtractionResult.InvalidResponse(client.Source)
 				};
 			},
 			token);
 
-		return result ?? SupplierOfferExtractionResult.AlreadyRefreshing(supplier.Source);
+		return result ?? OfferExtractionResult.AlreadyRefreshing(client.Source);
 	}
 }

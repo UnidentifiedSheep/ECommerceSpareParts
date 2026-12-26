@@ -18,13 +18,14 @@ public static class CacheKeys
 	{
 		public static class Ok
 		{
-			public static TimeSpan Ttl(PricingSettingData setting) => setting.OfferTtl;
+			public static TimeSpan Ttl(PricingSettingData setting, string? storageCode)
+				=> storageCode is null ? setting.CompetitorOfferTtl : setting.OfferTtl;
 
 			public static string Key(
-				MarketSourceKey supplier,
+				MarketSourceKey source,
 				int productId,
-				string storageCode)
-				=> $"offer:refresh:ok:{supplier.ToString()}:{productId}:{storageCode}";
+				string? storageCode)
+				=> $"offer:refresh:ok:{source.ToString()}:{productId}:{storageCode}";
 		}
 
 		public static class Failed
@@ -32,10 +33,10 @@ public static class CacheKeys
 			public static readonly TimeSpan Ttl = TimeSpan.FromMinutes(5);
 
 			public static string Key(
-				MarketSourceKey supplier,
+				MarketSourceKey source,
 				int productId,
-				string storageCode)
-				=> $"offer:refresh:failed:{supplier.ToString()}:{productId}:{storageCode}";
+				string? storageCode)
+				=> $"offer:refresh:failed:{source.ToString()}:{productId}:{storageCode}";
 		}
 
 		public static class Lock
@@ -43,10 +44,10 @@ public static class CacheKeys
 			public static readonly TimeSpan Ttl = TimeSpan.FromSeconds(60);
 
 			public static string Key(
-				MarketSourceKey supplier,
+				MarketSourceKey source,
 				int productId,
-				string storageCode)
-				=> $"offer:refresh:lock:{supplier.ToString()}:{productId}:{storageCode}";
+				string? storageCode)
+				=> $"offer:refresh:lock:{source.ToString()}:{productId}:{storageCode}";
 		}
 	}
 

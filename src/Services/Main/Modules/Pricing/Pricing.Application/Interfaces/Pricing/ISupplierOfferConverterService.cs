@@ -6,13 +6,13 @@ namespace Pricing.Application.Interfaces.Pricing;
 
 public interface ISupplierOfferConverterService
 {
-	Task<IReadOnlyList<SupplierOfferConversionResult>> ConvertAsync(
+	Task<IReadOnlyList<OfferConversionResult>> ConvertAsync(
 		int productId,
 		string storageCode,
 		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>> offers,
 		CancellationToken token = default);
 
-	Task<SupplierOfferConversionResult> ConvertAsync(
+	Task<OfferConversionResult> ConvertAsync(
 		int productId,
 		string storageCode,
 		MarketSourceKey supplier,

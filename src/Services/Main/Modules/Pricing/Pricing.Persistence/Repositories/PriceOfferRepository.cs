@@ -62,7 +62,7 @@ public class PriceOfferRepository(UnifiedDbContext context,
 	}
 	public Task DeleteOffersAsync(
 		int productId,
-		string storageCode,
+		string? storageCode,
 		IEnumerable<MarketSourceKey> sources,
 		CancellationToken cancellationToken = default)
 		=> Context

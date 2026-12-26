@@ -12,6 +12,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application.Commands.Pricing;
 using Pricing.Application.Dtos.Price;
+using Pricing.Application.Extensions;
 using Pricing.Application.Interfaces.Markup;
 using Pricing.Application.Interfaces.Pricing.PriceApplier;
 using Pricing.Entities.Offers;
@@ -72,27 +73,9 @@ public class GetPriceOptionsForProductHandler(
 						cancellationToken),
 					Score = option.Score,
 					PriceOfferId = option.PriceOfferId,
-					PriceOffer = new PriceOfferDto
-					{
-						AvailableQuantity = option.PriceOffer.AvailableQuantity,
-						CurrencyId = option.PriceOffer.CurrencyId,
-						DaysToRefund = option.PriceOffer.DaysToRefund,
-						DeliveryProbability = option.PriceOffer.DeliveryProbability,
-						ExpiresAt = option.PriceOffer.ExpiresAt,
-						DeliveryDate = GetArrivalDate(arrivalDates, option, option.PriceOffer.DeliveryDays),
-						GuaranteedDeliveryDate = GetArrivalDate(
-							arrivalDates,
-							option,
-							option.PriceOffer.GuaranteedDeliveryDays),
-						OrderTill = option.PriceOffer.OrderTill,
-						Id = option.PriceOffer.Id,
-						MinimumPurchaseQuantity = option.PriceOffer.MinimumPurchaseQuantity,
-						OfferForStorage = option.ForStorageCode,
-						ProductId = option.PriceOffer.ProductId,
-						PurchasePrice = option.PriceOffer.PurchasePrice,
-						Source = option.PriceOffer.Source,
-						QuantityCoefficient = option.PriceOffer.QuantityCoefficient
-					}
+					PriceOffer = option.PriceOffer.ToDto(
+						GetArrivalDate(arrivalDates, option, option.PriceOffer.DeliveryDays),
+						GetArrivalDate(arrivalDates, option, option.PriceOffer.GuaranteedDeliveryDays))
 				});
 
 		return new GetPriceOptionsForProductResult(result);

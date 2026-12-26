@@ -1,5 +1,8 @@
+using Application.Common.Attributes;
+using Application.Common.Extensions;
 using Application.Common.Interfaces.Cqrs;
-using MediatR;
+using Application.Common.Interfaces.Persistence;
+using MarketSources.Enums;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Entities.Offers;
 
@@ -10,24 +13,35 @@ public record RefreshOffersCommand(int ProductId, string StorageCode, bool Force
 
 public record RefreshOffersResult(IReadOnlyList<PriceOffer> CreatedOffers);
 
-public class RefreshOffersHandler(ISupplierOfferExtractorService extractorService, ISender sender)
-	: ICommandHandler<RefreshOffersCommand, RefreshOffersResult>
+public class RefreshOffersHandler(
+	IOfferExtractorService extractorService,
+	IApplicationTransaction transaction) : ICommandHandler<RefreshOffersCommand, RefreshOffersResult>
 {
 	public async Task<RefreshOffersResult> Handle(
 		RefreshOffersCommand request,
 		CancellationToken cancellationToken)
 	{
 		var extracted = await extractorService.ExtractOffers(
+			MarketSourceRoles.Supplier,
 			request.StorageCode,
 			request.ProductId,
 			cancellationToken);
 
-		return await sender.Send(
-			new ApplyExtractedOffersCommand(
-				DateTime.UtcNow,
-				request.ProductId,
-				request.StorageCode,
-				extracted),
-			CancellationToken.None);
+		var extractedAt = DateTime.UtcNow;
+
+		var offers = await transaction
+			.WithSettingsIfIdle(new TransactionalAttribute())
+			.ExecuteAsync(
+				(context, token) => context
+					.GetRequiredService<IOfferRefreshService>()
+					.ApplyExtractedOffersAsync(
+						extractedAt,
+						request.ProductId,
+						request.StorageCode,
+						extracted,
+						token),
+				CancellationToken.None);
+
+		return new RefreshOffersResult(offers);
 	}
 }

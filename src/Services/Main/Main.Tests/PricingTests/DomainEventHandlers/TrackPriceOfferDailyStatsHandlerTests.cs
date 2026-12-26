@@ -94,14 +94,14 @@ public class TrackPriceOfferDailyStatsHandlerTests : IntegrationTest
 		stats.Should().OnlyContain(x => x.OffersCount == 1);
 	}
 
-	private Task HandleAsync(params SupplierOffersRefreshedEvent[] events)
+	private Task HandleAsync(params OffersRefreshedEvent[] events)
 		=> ActivatorUtilities.CreateInstance<TrackPriceOfferDailyStatsHandler>(Scope.ServiceProvider)
-			.Handle(new Batch<SupplierOffersRefreshedEvent>(events), CancellationToken);
+			.Handle(new Batch<OffersRefreshedEvent>(events), CancellationToken);
 
-	private SupplierOffersRefreshedEvent Event(MarketSourceKey supplier, DateTime seenAt, params SupplierOfferSnapshot[] offers)
+	private OffersRefreshedEvent Event(MarketSourceKey supplier, DateTime seenAt, params OfferSnapshot[] offers)
 		=> new(supplier, StorageCode, seenAt, offers);
 
-	private SupplierOfferSnapshot Offer(decimal price)
+	private OfferSnapshot Offer(decimal price)
 		=> new(ProductId, CurrencyId, price, 3, null, 95);
 
 	private Task<List<PriceOfferDailyStat>> GetStatsAsync()

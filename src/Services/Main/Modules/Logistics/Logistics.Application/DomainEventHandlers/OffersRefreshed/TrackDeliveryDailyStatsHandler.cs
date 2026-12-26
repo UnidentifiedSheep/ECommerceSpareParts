@@ -4,19 +4,20 @@ using Main.Entities.Logistics.Statistics;
 using Main.Modules.Logistics.Application.Interfaces.Persistence;
 using Pricing.Abstractions.Events;
 
-namespace Main.Modules.Logistics.Application.DomainEventHandlers.SupplierOffersRefreshed;
+namespace Main.Modules.Logistics.Application.DomainEventHandlers.OffersRefreshed;
 
 public sealed class TrackDeliveryDailyStatsHandler(IDeliveryDailyStatRepository repository)
-	: BatchableDomainEventHandler<SupplierOffersRefreshedEvent>
+	: BatchableDomainEventHandler<OffersRefreshedEvent>
 {
 	public override async Task Handle(
-		Batch<SupplierOffersRefreshedEvent> notification,
+		Batch<OffersRefreshedEvent> notification,
 		CancellationToken cancellationToken)
 	{
 		var stats = notification.Items
+			.Where(refreshed => refreshed.StorageCode != null)
 			.SelectMany(refreshed => refreshed.Offers.Select(x => DeliveryDailyStat.Create(
-				refreshed.Supplier,
-				refreshed.StorageCode,
+				refreshed.Source,
+				refreshed.StorageCode!,
 				x.ProductId,
 				x.DeliveryDays,
 				x.DeliveryProbability,

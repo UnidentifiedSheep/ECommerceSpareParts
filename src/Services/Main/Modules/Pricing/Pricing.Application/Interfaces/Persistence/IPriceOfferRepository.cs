@@ -10,7 +10,7 @@ public interface IPriceOfferRepository : IRepository<PriceOffer, Guid>
 
 	Task DeleteOffersAsync(
 		int productId,
-		string storageCode,
+		string? storageCode,
 		IEnumerable<MarketSourceKey> sources,
 		CancellationToken cancellationToken = default);
 

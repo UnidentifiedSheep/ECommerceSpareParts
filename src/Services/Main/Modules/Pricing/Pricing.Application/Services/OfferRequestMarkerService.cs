@@ -7,49 +7,51 @@ using Pricing.Entities.Settings;
 
 namespace Pricing.Application.Services;
 
-public class SupplierOfferRequestMarkerService(ISettingsService settingsService, ICache cache)
-	: ISupplierOfferRequestMarkerService
+public class OfferRequestMarkerService(ISettingsService settingsService, ICache cache)
+	: IOfferRequestMarkerService
 {
 	public async Task<bool> HasAnyMarkerAsync(
-		MarketSourceKey supplier,
+		MarketSourceKey source,
 		int productId,
-		string storageCode,
+		string? storageCode,
 		CancellationToken token)
 		=> (await cache.KeyExistsAsync(
 			[
 				CacheKeys.Offer.Failed.Key(
-					supplier,
+					source,
 					productId,
 					storageCode),
 				CacheKeys.Offer.Ok.Key(
-					supplier,
+					source,
 					productId,
 					storageCode)
 			],
 			token)).Any(x => x.Value);
 
 	public async Task MarkAsOkAsync(
-		MarketSourceKey supplier,
+		MarketSourceKey source,
 		int productId,
-		string storageCode,
+		string? storageCode,
 		CancellationToken token)
 		=> await cache.SetAsync(
 			CacheKeys.Offer.Ok.Key(
-				supplier,
+				source,
 				productId,
 				storageCode),
 			true,
-			CacheKeys.Offer.Ok.Ttl((await settingsService.GetOrDefault<PricingSetting>(token)).Data));
+			CacheKeys.Offer.Ok.Ttl(
+				(await settingsService.GetOrDefault<PricingSetting>(token)).Data,
+				storageCode));
 
 	public async Task MarkAsOkAsync(
 		IEnumerable<int> productId,
-		MarketSourceKey supplier,
-		string storageCode,
+		MarketSourceKey source,
+		string? storageCode,
 		CancellationToken token)
 	{
 		var keys = productId
 			.Select(x => (CacheKeys.Offer.Ok.Key(
-				supplier,
+				source,
 				x,
 				storageCode), true))
 			.ToArray();
@@ -59,16 +61,18 @@ public class SupplierOfferRequestMarkerService(ISettingsService settingsService,
 
 		await cache.SetAsync(
 			keys,
-			CacheKeys.Offer.Ok.Ttl((await settingsService.GetOrDefault<PricingSetting>(token)).Data));
+			CacheKeys.Offer.Ok.Ttl(
+				(await settingsService.GetOrDefault<PricingSetting>(token)).Data,
+				storageCode));
 	}
 
 	public async Task MarkAsFailedAsync(
-		MarketSourceKey supplier,
+		MarketSourceKey source,
 		int productId,
-		string storageCode)
+		string? storageCode)
 		=> await cache.SetAsync(
 			CacheKeys.Offer.Failed.Key(
-				supplier,
+				source,
 				productId,
 				storageCode),
 			true,

@@ -47,6 +47,13 @@ public record PricingSettingData
 	[SchemaFieldDescription(PricingSettingOfferTtlDescriptionMessage.Key)]
 	public TimeSpan OfferTtl { get; init; } = TimeSpan.FromDays(1);
 
+	[JsonPropertyName("competitorOfferTtl")]
+	[RequiredSchemaField]
+	[SchemaInputControl(InputControlType.TextField)]
+	[SchemaFieldLabel(PricingSettingCompetitorOfferTtlNameMessage.Key)]
+	[SchemaFieldDescription(PricingSettingCompetitorOfferTtlDescriptionMessage.Key)]
+	public TimeSpan CompetitorOfferTtl { get; init; } = TimeSpan.FromDays(1);
+
 	[JsonPropertyName("priceRoundingStep")]
 	[RequiredSchemaField]
 	[SchemaInputControl(InputControlType.TextField)]

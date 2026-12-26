@@ -25,6 +25,8 @@
     "pricing.setting.default.markup.description": "Значение наценки, используемое, если базовая цена не попала ни в один настроенный диапазон.",
     "pricing.setting.offer.ttl.name": "Срок жизни предложения",
     "pricing.setting.offer.ttl.description": "Период времени, в течение которого кэшированные предложения поставщиков остаются актуальными.",
+    "pricing.setting.competitor.offer.ttl.name": "Срок жизни предложения конкурента",
+    "pricing.setting.competitor.offer.ttl.description": "Период времени, в течение которого цены конкурентов остаются актуальными. До его окончания конкурент по этому товару повторно не запрашивается.",
     "pricing.setting.price.rounding.step.name": "Шаг округления цены",
     "pricing.setting.price.rounding.step.description": "Шаг, используемый для округления рассчитанных цен.",
     "pricing.setting.delivery.day.penalty.name": "Штраф за день доставки",

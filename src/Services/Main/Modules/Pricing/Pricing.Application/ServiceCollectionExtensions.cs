@@ -53,9 +53,10 @@ public static class ServiceCollectionExtensions
 		services.AddScoped<IMarkupRefresher, MarkupRefresher>();
 		services.AddScoped<IPriceApplierService, PriceApplierService>();
 
-		services.AddScoped<ISupplierOfferRequestMarkerService, SupplierOfferRequestMarkerService>();
-		services.AddScoped<ISupplierOfferExtractorService, SupplierOfferExtractorService>();
+		services.AddScoped<IOfferRequestMarkerService, OfferRequestMarkerService>();
+		services.AddScoped<IOfferExtractorService, OfferExtractorService>();
 		services.AddScoped<ISupplierOfferConverterService, SupplierOfferConverterService>();
+		services.AddScoped<ICompetitorOfferConverterService, CompetitorOfferConverterService>();
 		services.AddScoped<IOfferRefreshService, OfferRefreshService>();
 
 		services

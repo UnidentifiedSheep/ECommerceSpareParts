@@ -3,9 +3,9 @@ using Pricing.Entities.Offers;
 
 namespace Pricing.Application.Models;
 
-public record SupplierOfferConversionResult
+public record OfferConversionResult
 {
-	public required MarketSourceKey Supplier { get; init; }
+	public required MarketSourceKey Source { get; init; }
 
 	public required IReadOnlyList<PriceOffer> Offers { get; init; }
 

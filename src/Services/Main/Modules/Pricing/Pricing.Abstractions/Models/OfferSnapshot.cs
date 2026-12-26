@@ -1,6 +1,6 @@
 namespace Pricing.Abstractions.Models;
 
-public sealed record SupplierOfferSnapshot(
+public sealed record OfferSnapshot(
 	int ProductId,
 	int CurrencyId,
 	decimal PurchasePrice,

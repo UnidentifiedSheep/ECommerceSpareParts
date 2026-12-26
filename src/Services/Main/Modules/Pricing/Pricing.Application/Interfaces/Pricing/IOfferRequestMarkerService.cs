@@ -3,28 +3,28 @@ using MarketSources.Models;
 
 namespace Pricing.Application.Interfaces.Pricing;
 
-public interface ISupplierOfferRequestMarkerService
+public interface IOfferRequestMarkerService
 {
 	Task<bool> HasAnyMarkerAsync(
-		MarketSourceKey supplier,
+		MarketSourceKey source,
 		int productId,
-		string storageCode,
+		string? storageCode,
 		CancellationToken token = default);
 
 	Task MarkAsOkAsync(
-		MarketSourceKey supplier,
+		MarketSourceKey source,
 		int productId,
-		string storageCode,
+		string? storageCode,
 		CancellationToken token = default);
 
 	Task MarkAsOkAsync(
 		IEnumerable<int> productId,
-		MarketSourceKey supplier,
-		string storageCode,
+		MarketSourceKey source,
+		string? storageCode,
 		CancellationToken token);
 
 	Task MarkAsFailedAsync(
-		MarketSourceKey supplier,
+		MarketSourceKey source,
 		int productId,
-		string storageCode);
+		string? storageCode);
 }

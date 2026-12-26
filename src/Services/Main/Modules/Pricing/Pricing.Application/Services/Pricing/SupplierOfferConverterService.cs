@@ -15,13 +15,13 @@ public class SupplierOfferConverterService(
 	ISettingsService settingsService,
 	IDeliveryEstimator deliveryEstimator) : ISupplierOfferConverterService
 {
-	public async Task<IReadOnlyList<SupplierOfferConversionResult>> ConvertAsync(
+	public async Task<IReadOnlyList<OfferConversionResult>> ConvertAsync(
 		int productId,
 		string storageCode,
 		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>> offers,
 		CancellationToken token = default)
 	{
-		var results = new List<SupplierOfferConversionResult>();
+		var results = new List<OfferConversionResult>();
 		if (offers.Count == 0)
 			return results;
 
@@ -37,7 +37,7 @@ public class SupplierOfferConverterService(
 		return results;
 	}
 
-	public async Task<SupplierOfferConversionResult> ConvertAsync(
+	public async Task<OfferConversionResult> ConvertAsync(
 		int productId,
 		string storageCode,
 		MarketSourceKey supplier,
@@ -102,9 +102,9 @@ public class SupplierOfferConverterService(
 					expiresAt));
 		}
 
-		return new SupplierOfferConversionResult
+		return new OfferConversionResult
 		{
-			Supplier = supplier,
+			Source = supplier,
 			NotFoundCurrencies = notFoundCurrencies.ToList(),
 			Offers = offers
 		};
