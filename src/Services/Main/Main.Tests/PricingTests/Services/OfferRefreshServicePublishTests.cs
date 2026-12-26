@@ -12,8 +12,8 @@ using Pricing.Application.Interfaces.Persistence;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models;
 using Pricing.Application.Services;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
+using Pricing.Entities.Static;
 using Tests.PricingTests.DataBuilders.Offers;
 
 namespace Tests.PricingTests.Services;
@@ -27,9 +27,9 @@ public sealed class OfferRefreshServicePublishTests
 	public async Task RefreshOffers_PublishesOnlySupplierOffersOfRequestedStorage()
 	{
 		var faker = new Faker();
-		var supplierOffer = Offer(faker, 1, PriceOfferSource.Armtek, StorageCode);
-		var otherStorageOffer = Offer(faker, 1, PriceOfferSource.Armtek, "other");
-		var warehouseOffer = Offer(faker, 1, PriceOfferSource.OurWarehouse, StorageCode);
+		var supplierOffer = Offer(faker, 1, ArmtekMarketSource.SourceKey, StorageCode);
+		var otherStorageOffer = Offer(faker, 1, ArmtekMarketSource.SourceKey, "other");
+		var warehouseOffer = Offer(faker, 1, PriceOfferSources.OurWarehouse, StorageCode);
 
 		var converter = new Mock<ISupplierOfferConverterService>();
 		converter
@@ -115,7 +115,7 @@ public sealed class OfferRefreshServicePublishTests
 		eventScope.Flush().Should().BeEmpty();
 	}
 
-	private static PriceOffer Offer(Faker faker, int productId, PriceOfferSource source, string storageCode)
+	private static PriceOffer Offer(Faker faker, int productId, MarketSourceKey source, string storageCode)
 		=> new PriceOfferDataBuilder(faker)
 			.WithProductId(productId)
 			.WithSource(source)

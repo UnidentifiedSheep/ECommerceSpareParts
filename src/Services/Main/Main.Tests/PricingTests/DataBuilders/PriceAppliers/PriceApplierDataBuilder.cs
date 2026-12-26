@@ -7,7 +7,7 @@ namespace Tests.PricingTests.DataBuilders.PriceAppliers;
 
 public class PriceApplierDataBuilder(Faker faker) : BuilderBase<PriceApplier>(faker)
 {
-	private readonly List<(PriceOfferSourceType Usage, int Order, bool Enabled)> _states = [];
+	private readonly List<(PriceApplierUsage Usage, int Order, bool Enabled)> _states = [];
 
 	public string? SystemName { get; private set; }
 
@@ -43,7 +43,7 @@ public class PriceApplierDataBuilder(Faker faker) : BuilderBase<PriceApplier>(fa
 	}
 
 	public PriceApplierDataBuilder WithState(
-		PriceOfferSourceType usage,
+		PriceApplierUsage usage,
 		int order,
 		bool enabled = true)
 	{

@@ -2,9 +2,9 @@ using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Settings;
 using Application.Common.Querying;
 using Extensions;
+using MarketSources.Models;
 using MediatR;
 using Pricing.Application.Dtos.Price;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Settings;
 
 namespace Pricing.Application.Queries.Pricing.GetRecommendedPrice;
@@ -14,7 +14,7 @@ public sealed record GetRecommendedPriceQuery(
 	int CurrencyId,
 	string StorageCode,
 	int Quantity,
-	IReadOnlyCollection<PriceOfferSource> Sources) : IQuery<GetRecommendedPriceResult>;
+	IReadOnlyCollection<MarketSourceKey> Sources) : IQuery<GetRecommendedPriceResult>;
 
 public sealed record GetRecommendedPriceResult(PriceRecommendationDto Item);
 

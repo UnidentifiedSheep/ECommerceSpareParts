@@ -1,9 +1,10 @@
 using System.Reflection;
 using FluentAssertions;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pricing.Application.Interfaces.Persistence;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
@@ -95,7 +96,7 @@ public sealed class PriceOfferDailyStatRepositoryTests : IntegrationTest
 				Stat(Morning, 1500m, offersCount: 1),
 				Stat(Morning, 1480m, offersCount: 1),
 				Stat(Morning.AddDays(1), 1500m, offersCount: 1),
-				Stat(Morning, 1500m, offersCount: 1, source: PriceOfferSource.Tmtr),
+				Stat(Morning, 1500m, offersCount: 1, source: TmtrMarketSource.SourceKey),
 				Stat(Morning, 1500m, offersCount: 1, productId: OtherProductId),
 				Stat(Morning, 1500m, offersCount: 1, currencyId: OtherCurrencyId)
 			],
@@ -119,12 +120,12 @@ public sealed class PriceOfferDailyStatRepositoryTests : IntegrationTest
 		DateTime seenAt,
 		decimal price,
 		int offersCount,
-		PriceOfferSource source = PriceOfferSource.Armtek,
+		MarketSourceKey? source = null,
 		int? productId = null,
 		int? currencyId = null)
 		=> PriceOfferDailyStat.Create(
 			productId ?? ProductId,
-			source,
+			source ?? ArmtekMarketSource.SourceKey,
 			StorageCode,
 			currencyId ?? CurrencyId,
 			price,

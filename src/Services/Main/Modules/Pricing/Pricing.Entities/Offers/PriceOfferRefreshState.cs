@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using Domain;
 using Domain.Interfaces;
 using Domain.Validation;
-using Pricing.Entities.Enums;
+using MarketSources.Models;
 
 namespace Pricing.Entities.Offers;
 
@@ -15,7 +15,7 @@ public class PriceOfferRefreshState : Entity<PriceOfferRefreshState, PriceOfferR
 
 	public int ProductId { get; private set; }
 
-	public PriceOfferSource Source { get; private set; }
+	public MarketSourceKey Source { get; private set; }
 
 	public string StorageCode { get; private set; } = null!;
 
@@ -36,7 +36,7 @@ public class PriceOfferRefreshState : Entity<PriceOfferRefreshState, PriceOfferR
 
 	public static PriceOfferRefreshState Create(
 		int productId,
-		PriceOfferSource source,
+		MarketSourceKey source,
 		string storageCode)
 		=> new()
 		{
@@ -60,7 +60,7 @@ public class PriceOfferRefreshState : Entity<PriceOfferRefreshState, PriceOfferR
 			StorageCode);
 }
 
-public readonly record struct PriceOfferRefreshStateKey(int ProductId, PriceOfferSource Source, string StorageCode)
+public readonly record struct PriceOfferRefreshStateKey(int ProductId, MarketSourceKey Source, string StorageCode)
 	: ICompositeKey
 {
 	public object[] ToArray() => [ProductId, Source, StorageCode];

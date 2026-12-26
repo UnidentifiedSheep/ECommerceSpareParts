@@ -18,7 +18,7 @@ public record CalculatedScoredPriceCandidate : CalculatedPriceCandidate
 			CurrencyId = candidate.CurrencyId,
 			ProductId = candidate.ProductId,
 			PriceOfferId = candidate.PriceOfferId,
-			SourceType = candidate.SourceType,
+			Source = candidate.Source,
 			StorageCode = candidate.StorageCode
 		};
 }

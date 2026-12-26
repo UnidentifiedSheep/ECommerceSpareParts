@@ -1,9 +1,9 @@
+using MarketSources.Models;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 using Persistence.Interfaces;
 using Persistence.Repository;
 using Pricing.Application.Interfaces.Persistence;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 
 namespace Pricing.Persistence.Repositories;
@@ -27,7 +27,7 @@ public class PriceOfferRefreshStateRepository(UnifiedDbContext context, IQueryab
 			.ToList();
 
 		var productIds = items.Select(x => x.ProductId).ToArray();
-		var sources = items.Select(x => x.Source.ToString()).ToArray();
+		var sources = items.Select(x => x.Source.Value).ToArray();
 		var storages = items.Select(x => x.StorageCode).ToArray();
 		var updatedAts = items.Select(x => x.LastOffersUpdatedAt).ToArray();
 		var counts = items.Select(x => x.LastOffersCount).ToArray();
@@ -64,7 +64,7 @@ public class PriceOfferRefreshStateRepository(UnifiedDbContext context, IQueryab
 		return rows
 			.Select(x => new PriceOfferRefreshStateKey(
 				x.ProductId,
-				Enum.Parse<PriceOfferSource>(x.Source),
+				new MarketSourceKey(x.Source),
 				x.StorageCode))
 			.ToHashSet();
 	}

@@ -53,7 +53,7 @@ public class PriceApplier : AuditableEntity<PriceApplier, string>, ILinqEntity<P
 
 	public void AddState(PriceApplierState state) => _states.Add(state);
 
-	public void RemoveStatesExcept(IEnumerable<PriceOfferSourceType> usages)
+	public void RemoveStatesExcept(IEnumerable<PriceApplierUsage> usages)
 	{
 		var usagesToKeep = usages.ToHashSet();
 		_states.RemoveAll(x => !usagesToKeep.Contains(x.Usage));

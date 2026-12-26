@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using Domain;
 using Domain.Interfaces;
-using Pricing.Entities.Enums;
+using MarketSources.Models;
 
 namespace Pricing.Entities.Offers;
 
@@ -16,7 +16,7 @@ public class PriceOfferDailyStat : Entity<PriceOfferDailyStat, PriceOfferDailySt
 
 	public int ProductId { get; private set; }
 
-	public PriceOfferSource Source { get; private set; }
+	public MarketSourceKey Source { get; private set; }
 
 	public string ForStorage { get; private set; } = string.Empty;
 
@@ -49,7 +49,7 @@ public class PriceOfferDailyStat : Entity<PriceOfferDailyStat, PriceOfferDailySt
 
 	public static PriceOfferDailyStat Create(
 		int productId,
-		PriceOfferSource source,
+		MarketSourceKey source,
 		string forStorage,
 		int currencyId,
 		decimal purchasePrice,
@@ -94,7 +94,7 @@ public class PriceOfferDailyStat : Entity<PriceOfferDailyStat, PriceOfferDailySt
 
 public readonly record struct PriceOfferDailyStatKey(
 	int ProductId,
-	PriceOfferSource Source,
+	MarketSourceKey Source,
 	string ForStorage,
 	DateOnly Day,
 	int CurrencyId,

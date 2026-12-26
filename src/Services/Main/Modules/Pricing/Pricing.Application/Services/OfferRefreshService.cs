@@ -7,11 +7,9 @@ using Microsoft.Extensions.Logging;
 using Pricing.Abstractions.Events;
 using Pricing.Abstractions.Models;
 using Pricing.Application.Events;
-using Pricing.Application.Extensions;
 using Pricing.Application.Interfaces.Persistence;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 
 namespace Pricing.Application.Services;
@@ -84,8 +82,6 @@ public class OfferRefreshService(
 		if (supplierPositions.Count == 0)
 			return [];
 
-		var source = supplier.ToSource();
-
 		var events = new List<ProductPriceOffersUpdatedEvent>();
 		var offers = new List<PriceOffer>();
 		var notFoundCurrencies = new HashSet<string>();
@@ -94,12 +90,12 @@ public class OfferRefreshService(
 		var allowed = await UpsertStatesAsync(
 			dataExtractionTime,
 			storageCode,
-			supplierPositions.Select(x => (x.Key, source, x.Value.Count)),
+			supplierPositions.Select(x => (x.Key, supplier, x.Value.Count)),
 			token);
 
 		foreach (var (productId, positions) in supplierPositions)
 		{
-			if (!allowed.Contains(new PriceOfferRefreshStateKey(productId, source, storageCode)))
+			if (!allowed.Contains(new PriceOfferRefreshStateKey(productId, supplier, storageCode)))
 				continue;
 
 			refreshed.Add(productId);
@@ -127,7 +123,7 @@ public class OfferRefreshService(
 			await offerRepository.DeleteOffersAsync(
 				productId,
 				storageCode,
-				[source],
+				[supplier],
 				token);
 		}
 
@@ -183,22 +179,20 @@ public class OfferRefreshService(
 		var allowed = await UpsertStatesAsync(
 			dataExtractionTime,
 			storageCode,
-			supplierPositions.Select(x => (productId, x.Key.ToSource(), x.Value.Count)),
+			supplierPositions.Select(x => (productId, x.Key, x.Value.Count)),
 			token);
 
 		var refreshedSuppliers = supplierPositions.Keys
-			.Where(x => allowed.Contains(new PriceOfferRefreshStateKey(productId, x.ToSource(), storageCode)))
+			.Where(x => allowed.Contains(new PriceOfferRefreshStateKey(productId, x, storageCode)))
 			.ToList();
 
-		var sourcesToRemove = refreshedSuppliers.Select(x => x.ToSource()).ToList();
-
-		if (sourcesToRemove.Count == 0)
+		if (refreshedSuppliers.Count == 0)
 			return [];
 
 		await offerRepository.DeleteOffersAsync(
 			productId,
 			storageCode,
-			sourcesToRemove,
+			refreshedSuppliers,
 			token);
 
 		foreach (var supplier in refreshedSuppliers)
@@ -211,7 +205,7 @@ public class OfferRefreshService(
 		if (offers.Count == 0)
 			return [];
 
-		var allowedSources = sourcesToRemove.ToHashSet();
+		var allowedSources = refreshedSuppliers.ToHashSet();
 
 		var filteredOffers = offers.Where(x => allowedSources.Contains(x.Source)).ToList();
 
@@ -231,7 +225,7 @@ public class OfferRefreshService(
 	private async Task<IReadOnlySet<PriceOfferRefreshStateKey>> UpsertStatesAsync(
 		DateTime dataExtractionTime,
 		string storageCode,
-		IEnumerable<(int ProductId, PriceOfferSource Source, int OffersCount)> items,
+		IEnumerable<(int ProductId, MarketSourceKey Source, int OffersCount)> items,
 		CancellationToken token)
 	{
 		var states = items
@@ -257,10 +251,8 @@ public class OfferRefreshService(
 		IReadOnlyCollection<PriceOffer> offers,
 		DateTime seenAt)
 	{
-		var source = supplier.ToSource();
-
 		var snapshots = offers
-			.Where(x => x.Source == source && x.OfferForStorage == storageCode)
+			.Where(x => x.Source == supplier && x.OfferForStorage == storageCode)
 			.Select(x => new SupplierOfferSnapshot(
 				x.ProductId,
 				x.CurrencyId,

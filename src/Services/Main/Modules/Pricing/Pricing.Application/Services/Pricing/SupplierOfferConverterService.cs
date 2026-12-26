@@ -3,7 +3,6 @@ using Integrations.Supplier.Models;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Interfaces;
 using MarketSources.Models;
-using Pricing.Application.Extensions;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models;
 using Pricing.Entities.Offers;
@@ -89,7 +88,7 @@ public class SupplierOfferConverterService(
 					currencyId.Value,
 					storageCode,
 					supplierOffer.PurchaseInfo.PriceInfo.Price,
-					supplier.ToSource(),
+					supplier,
 					supplierOffer.Id,
 					supplierOffer.PurchaseInfo.AvailableQuantity,
 					supplierOffer.PurchaseInfo.MinimumPurchaseQuantity,

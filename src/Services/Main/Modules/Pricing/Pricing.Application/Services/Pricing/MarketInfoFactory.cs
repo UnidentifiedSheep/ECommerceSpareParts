@@ -3,7 +3,7 @@ using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models.Pricing;
 using Pricing.Application.Models.Pricing.MarketInfo;
 using Pricing.Application.Models.Pricing.PriceCandidates;
-using Pricing.Entities.Enums;
+using Pricing.Entities.Static;
 
 namespace Pricing.Application.Services.Pricing;
 
@@ -14,7 +14,7 @@ public sealed class MarketInfoFactory(IOfferScorer offerScorer, ICurrencyConvert
 		IReadOnlyCollection<CalculatedPriceCandidate> calculatedSupplierCandidates)
 	{
 		var candidates = calculatedSupplierCandidates
-			.Where(x => x.SourceType == PriceOfferSourceType.Supplier)
+			.Where(x => x.Source != PriceOfferSources.OurWarehouse)
 			.Where(x => x.AvailableQuantity > 0)
 			.Where(x => x.Cost > 0)
 			.Where(x => x.Price > 0)

@@ -48,7 +48,7 @@ public sealed class SupplierOfferConverterDeliveryDaysTests : IntegrationTest
 			[Position("fast", now.AddDays(3), now.AddDays(5)), Position("past", now.AddDays(-2), now)],
 			CancellationToken);
 
-		var offers = result.Offers.ToDictionary(x => x.SourceKey);
+		var offers = result.Offers.ToDictionary(x => x.SourceOfferKey);
 		offers["fast"].DeliveryDays.Should().Be(3);
 		offers["fast"].GuaranteedDeliveryDays.Should().Be(5);
 		offers["past"].DeliveryDays.Should().Be(0);

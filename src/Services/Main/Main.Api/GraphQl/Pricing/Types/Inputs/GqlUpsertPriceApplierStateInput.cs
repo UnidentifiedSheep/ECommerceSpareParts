@@ -7,7 +7,7 @@ namespace Main.Api.GraphQl.Pricing.Types.Inputs;
 public sealed record GqlUpsertPriceApplierStateInput
 {
 	[GraphQLName("usage")]
-	public required PriceOfferSourceType Usage { get; init; }
+	public required PriceApplierUsage Usage { get; init; }
 
 	[GraphQLName("order")]
 	public int? Order { get; init; }

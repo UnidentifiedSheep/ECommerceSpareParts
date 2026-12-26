@@ -3,6 +3,7 @@ using Main.Entities.Product.Exceptions;
 using Main.Entities.Product.Producer;
 using Main.Modules.Product.Application.Commands.ProducerSupplierMappings.CreateProducerSupplierMapping;
 using Main.Modules.Product.Application.Dtos.Producer.SupplierMappings;
+using MarketSources.Models;
 using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Tests.Abstractions.Test;
@@ -161,7 +162,7 @@ public class CreateProducerSupplierMappingValidationTests : ValidationTest<
 			new NewProducerSupplierMapping
 			{
 				ProducerId = 1,
-				Supplier = "armtek",
+				Supplier = new MarketSourceKey("armtek"),
 				SupplierProducerName = "Bosch"
 			});
 

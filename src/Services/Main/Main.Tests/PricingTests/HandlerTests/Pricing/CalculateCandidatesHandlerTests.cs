@@ -165,7 +165,7 @@ public class CalculateCandidatesHandlerTests : IntegrationTest
 			PriceOfferId = offer.Id,
 			ProductId = offer.ProductId,
 			StorageCode = offer.OfferForStorage,
-			SourceType = PriceOfferSourceType.Supplier,
+			Source = offer.Source,
 			CurrencyId = offer.CurrencyId,
 			Cost = offer.PurchasePrice,
 			Price = offer.PurchasePrice * 1.2m,

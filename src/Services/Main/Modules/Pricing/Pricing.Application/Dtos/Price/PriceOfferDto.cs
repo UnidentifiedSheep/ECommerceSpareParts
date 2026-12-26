@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using Pricing.Entities.Enums;
+using MarketSources.Models;
 
 namespace Pricing.Application.Dtos.Price;
 
@@ -21,8 +21,7 @@ public record PriceOfferDto
 	public required decimal PurchasePrice { get; init; }
 
 	[JsonPropertyName("source")]
-	[JsonConverter(typeof(JsonStringEnumConverter))]
-	public required PriceOfferSource Source { get; init; }
+	public required MarketSourceKey Source { get; init; }
 
 	[JsonPropertyName("availableQuantity")]
 	public required int AvailableQuantity { get; init; }

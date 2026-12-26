@@ -12,7 +12,7 @@ public sealed record GqlPriceApplierState([property: GraphQLIgnore]
 	public string PriceApplierSystemName => Dto.PriceApplierSystemName;
 
 	[GraphQLName("usage")]
-	public PriceOfferSourceType Usage => Dto.Usage;
+	public PriceApplierUsage Usage => Dto.Usage;
 
 	[GraphQLName("order")]
 	public int Order => Dto.Order;

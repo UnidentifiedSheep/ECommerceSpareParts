@@ -1,5 +1,5 @@
 using Application.Common.Interfaces.Repositories;
-using Pricing.Entities.Enums;
+using MarketSources.Models;
 using Pricing.Entities.Offers;
 
 namespace Pricing.Application.Interfaces.Persistence;
@@ -11,7 +11,7 @@ public interface IPriceOfferRepository : IRepository<PriceOffer, Guid>
 	Task DeleteOffersAsync(
 		int productId,
 		string storageCode,
-		IEnumerable<PriceOfferSource> sources,
+		IEnumerable<MarketSourceKey> sources,
 		CancellationToken cancellationToken = default);
 
 	Task DeleteOurWarehouseOffersAsync(

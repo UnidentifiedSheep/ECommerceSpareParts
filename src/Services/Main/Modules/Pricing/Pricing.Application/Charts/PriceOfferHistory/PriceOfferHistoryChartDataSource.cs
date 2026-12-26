@@ -6,9 +6,9 @@ using Extensions;
 using Locan.Core.Interfaces;
 using Main.Modules.Analytics.Abstractions.Charts;
 using Main.Modules.Currency.Abstractions.Interfaces;
+using MarketSources.Models;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Entities;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using SchemaGeneration.Abstractions;
 
@@ -143,7 +143,7 @@ public sealed class PriceOfferHistoryChartDataSource(
 	private static IReadOnlyList<PriceOfferHistoryDataPointSource> ToSources(IEnumerable<ConvertedStat> prices)
 		=> prices
 			.GroupBy(price => price.Source)
-			.OrderBy(group => group.Key)
+			.OrderBy(group => group.Key.Value, StringComparer.Ordinal)
 			.Select(group =>
 			{
 				var offersCount = group.Sum(price => price.OffersCount);
@@ -160,5 +160,5 @@ public sealed class PriceOfferHistoryChartDataSource(
 
 	private static DateTime ToUtc(DateOnly day) => day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
-	private sealed record ConvertedStat(DateOnly PeriodStart, PriceOfferSource Source, decimal Price, int OffersCount);
+	private sealed record ConvertedStat(DateOnly PeriodStart, MarketSourceKey Source, decimal Price, int OffersCount);
 }

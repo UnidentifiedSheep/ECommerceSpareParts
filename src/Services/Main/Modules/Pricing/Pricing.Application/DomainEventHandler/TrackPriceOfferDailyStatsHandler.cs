@@ -1,7 +1,6 @@
 using Application.Common.Abstractions;
 using Application.Common.Services.Events;
 using Pricing.Abstractions.Events;
-using Pricing.Application.Extensions;
 using Pricing.Application.Interfaces.Persistence;
 using Pricing.Entities.Offers;
 
@@ -19,7 +18,7 @@ public sealed class TrackPriceOfferDailyStatsHandler(IPriceOfferDailyStatReposit
 				.GroupBy(x => (x.ProductId, x.CurrencyId, x.PurchasePrice))
 				.Select(group => PriceOfferDailyStat.Create(
 					group.Key.ProductId,
-					refreshed.Supplier.ToSource(),
+					refreshed.Supplier,
 					refreshed.StorageCode,
 					group.Key.CurrencyId,
 					group.Key.PurchasePrice,

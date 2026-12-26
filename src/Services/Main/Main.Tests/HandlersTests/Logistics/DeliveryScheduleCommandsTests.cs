@@ -199,7 +199,7 @@ public class CreateDeliveryScheduleValidationTests
 	public async Task UnknownSupplier_FailsValidation()
 	{
 		var result = await ValidateAsync(
-			new CreateDeliveryScheduleCommand("Unknown", "storage", DeliveryDays.Monday, new TimeOnly(14, 0)));
+			new CreateDeliveryScheduleCommand(new MarketSourceKey("Unknown"), "storage", DeliveryDays.Monday, new TimeOnly(14, 0)));
 
 		result.ShouldHaveValidationErrorFor(x => x.Supplier);
 	}

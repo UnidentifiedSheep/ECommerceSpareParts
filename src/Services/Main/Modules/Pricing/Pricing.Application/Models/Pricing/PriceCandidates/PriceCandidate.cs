@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using Pricing.Entities.Enums;
+using MarketSources.Models;
 
 namespace Pricing.Application.Models.Pricing.PriceCandidates;
 
@@ -10,8 +10,8 @@ public sealed record PriceCandidate(
 	int ProductId,
 	[property: JsonPropertyName("targetStorageCode")]
 	string TargetStorageCode,
-	[property: JsonPropertyName("sourceType")]
-	PriceOfferSourceType SourceType,
+	[property: JsonPropertyName("source")]
+	MarketSourceKey Source,
 	[property: JsonPropertyName("cost")]
 	decimal Cost,
 	[property: JsonPropertyName("currencyId")]

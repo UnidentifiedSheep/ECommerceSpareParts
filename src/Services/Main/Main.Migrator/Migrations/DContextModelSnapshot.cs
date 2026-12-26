@@ -3696,15 +3696,15 @@ namespace Main.Migrator.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("source");
 
-                    b.Property<string>("SourceKey")
+                    b.Property<DateTime?>("SourceOccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("source_occurred_at");
+
+                    b.Property<string>("SourceOfferKey")
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)")
                         .HasColumnName("source_key");
-
-                    b.Property<DateTime?>("SourceOccurredAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("source_occurred_at");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -3721,7 +3721,7 @@ namespace Main.Migrator.Migrations
                     b.HasKey("Id")
                         .HasName("price_offer_pk");
 
-                    b.HasAlternateKey("ProductId", "Source", "SourceKey", "OfferForStorage")
+                    b.HasAlternateKey("ProductId", "Source", "SourceOfferKey", "OfferForStorage")
                         .HasName("price_offer_source_source_key_uq");
 
                     b.HasIndex("WhoCreated")

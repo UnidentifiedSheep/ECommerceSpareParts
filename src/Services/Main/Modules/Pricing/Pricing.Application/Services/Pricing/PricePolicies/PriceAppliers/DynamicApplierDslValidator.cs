@@ -1,9 +1,9 @@
 using System.Text.Json;
 using Json.Logic;
+using MarketSources.Sources;
 using Pricing.Application.Models.Pricing;
 using Pricing.Application.Models.Pricing.MarketInfo;
 using Pricing.Application.Models.Pricing.PriceCandidates;
-using Pricing.Entities.Enums;
 
 namespace Pricing.Application.Services.Pricing.PricePolicies.PriceAppliers;
 
@@ -39,7 +39,7 @@ public static class DynamicApplierDslValidator
 			Guid.Empty,
 			1,
 			"validation-storage",
-			PriceOfferSourceType.Supplier,
+			ArmtekMarketSource.SourceKey,
 			100m,
 			1,
 			1,

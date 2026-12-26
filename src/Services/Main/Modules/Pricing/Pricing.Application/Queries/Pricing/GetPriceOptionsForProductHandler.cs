@@ -11,12 +11,11 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application.Commands.Pricing;
 using Pricing.Application.Dtos.Price;
-using Pricing.Application.Extensions;
 using Pricing.Application.Interfaces.Markup;
 using Pricing.Application.Interfaces.Pricing.PriceApplier;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Pricing.Entities.Settings;
+using Pricing.Entities.Static;
 
 namespace Pricing.Application.Queries.Pricing;
 
@@ -24,7 +23,7 @@ public record GetPriceOptionsForProductQuery(
 	int ProductId,
 	int CurrencyId,
 	string StorageCode,
-	IReadOnlyCollection<PriceOfferSource> Sources,
+	IReadOnlyCollection<MarketSourceKey> Sources,
 	Pagination? Pagination,
 	IReadOnlyCollection<SortExpression> SortBy) : IQuery<GetPriceOptionsForProductResult>;
 
@@ -108,8 +107,8 @@ public class GetPriceOptionsForProductHandler(
 
 		var groups = options
 			.Select(x => x.PriceOffer)
-			.Where(x => x.Source.ToSupplier() != null)
-			.GroupBy(x => (Supplier: x.Source.ToSupplier()!.Value, x.OfferForStorage));
+			.Where(x => x.Source != PriceOfferSources.OurWarehouse)
+			.GroupBy(x => (Supplier: x.Source, x.OfferForStorage));
 
 		foreach (var group in groups)
 			result[group.Key] = await deliveryEstimator.GetArrivalDatesAsync(
@@ -130,10 +129,10 @@ public class GetPriceOptionsForProductHandler(
 		PriceOffer offer,
 		int? deliveryDays)
 	{
-		if (deliveryDays is not { } days || offer.Source.ToSupplier() is not { } supplier)
+		if (deliveryDays is not { } days)
 			return null;
 
-		return arrivalDates.TryGetValue((supplier, offer.OfferForStorage), out var dates) &&
+		return arrivalDates.TryGetValue((offer.Source, offer.OfferForStorage), out var dates) &&
 			dates.TryGetValue(days, out var date)
 				? date
 				: null;

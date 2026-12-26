@@ -1,7 +1,8 @@
 using System.Linq.Expressions;
 using Domain;
 using Domain.Interfaces;
-using Pricing.Entities.Enums;
+using MarketSources.Models;
+using Pricing.Entities.Static;
 
 namespace Pricing.Entities.Offers;
 
@@ -21,9 +22,9 @@ public class PriceOffer : AuditableEntity<PriceOffer, Guid>, ILinqEntity<PriceOf
 
 	public decimal PurchasePrice { get; private set; }
 
-	public PriceOfferSource Source { get; private set; }
+	public MarketSourceKey Source { get; private set; }
 
-	public string SourceKey { get; private set; } = string.Empty;
+	public string SourceOfferKey { get; private set; } = string.Empty;
 
 	public int AvailableQuantity { get; private set; }
 
@@ -54,8 +55,8 @@ public class PriceOffer : AuditableEntity<PriceOffer, Guid>, ILinqEntity<PriceOf
 		int currencyId,
 		string offerForStorage,
 		decimal price,
-		PriceOfferSource source,
-		string sourceKey,
+		MarketSourceKey source,
+		string sourceOfferKey,
 		int availableQuantity,
 		int minimumPurchaseQuantity,
 		int quantityCoefficient,
@@ -73,7 +74,7 @@ public class PriceOffer : AuditableEntity<PriceOffer, Guid>, ILinqEntity<PriceOf
 			CurrencyId = currencyId,
 			PurchasePrice = price,
 			Source = source,
-			SourceKey = sourceKey,
+			SourceOfferKey = sourceOfferKey,
 			AvailableQuantity = availableQuantity,
 			MinimumPurchaseQuantity = minimumPurchaseQuantity,
 			QuantityCoefficient = quantityCoefficient,
@@ -90,7 +91,7 @@ public class PriceOffer : AuditableEntity<PriceOffer, Guid>, ILinqEntity<PriceOf
 		int currencyId,
 		string offerForStorage,
 		decimal price,
-		string sourceKey,
+		string sourceOfferKey,
 		int availableQuantity,
 		int minimumPurchaseQuantity,
 		int quantityCoefficient,
@@ -103,8 +104,8 @@ public class PriceOffer : AuditableEntity<PriceOffer, Guid>, ILinqEntity<PriceOf
 			OfferForStorage = offerForStorage,
 			CurrencyId = currencyId,
 			PurchasePrice = price,
-			Source = PriceOfferSource.OurWarehouse,
-			SourceKey = sourceKey,
+			Source = PriceOfferSources.OurWarehouse,
+			SourceOfferKey = sourceOfferKey,
 			AvailableQuantity = availableQuantity,
 			MinimumPurchaseQuantity = minimumPurchaseQuantity,
 			QuantityCoefficient = quantityCoefficient,

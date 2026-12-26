@@ -1,7 +1,7 @@
 using HotChocolate;
 using Main.Api.GraphQl.Types;
+using MarketSources.Models;
 using Pricing.Application.Dtos.Price;
-using Pricing.Entities.Enums;
 
 namespace Main.Api.GraphQl.Pricing.Types;
 
@@ -25,7 +25,7 @@ public sealed record GqlPriceOffer([property: GraphQLIgnore]
 	public decimal PurchasePrice => Dto.PurchasePrice;
 
 	[GraphQLName("source")]
-	public PriceOfferSource Source => Dto.Source;
+	public MarketSourceKey Source => Dto.Source;
 
 	[GraphQLName("availableQuantity")]
 	public int AvailableQuantity => Dto.AvailableQuantity;

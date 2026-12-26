@@ -20,7 +20,7 @@ public class PriceOfferDailyStatRepository(UnifiedDbContext context, IQueryableE
 
 		var days = stats.Select(x => x.Day).ToArray();
 		var productIds = stats.Select(x => x.ProductId).ToArray();
-		var sources = stats.Select(x => x.Source.ToString()).ToArray();
+		var sources = stats.Select(x => x.Source.Value).ToArray();
 		var storages = stats.Select(x => x.ForStorage).ToArray();
 		var currencyIds = stats.Select(x => x.CurrencyId).ToArray();
 		var prices = stats.Select(x => x.PurchasePrice).ToArray();

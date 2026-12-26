@@ -1,4 +1,5 @@
-using Pricing.Entities.Enums;
+using MarketSources.Models;
+
 
 namespace Pricing.Application.Models.Pricing.PriceCandidates;
 
@@ -10,7 +11,7 @@ public record CalculatedPriceCandidate
 
 	public required string StorageCode { get; init; }
 
-	public required PriceOfferSourceType SourceType { get; init; }
+	public required MarketSourceKey Source { get; init; }
 
 	public required int CurrencyId { get; init; }
 

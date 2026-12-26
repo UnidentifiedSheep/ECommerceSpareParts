@@ -1,9 +1,9 @@
 using Application.Common.LRT;
 using Domain.CommonEntities.Job;
 using FluentAssertions;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application.Lrts.PriceCandidateCalculation;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Pricing.Persistence.ProductMerging;
 using Tests.TestContainers.Combined;
@@ -32,7 +32,7 @@ public abstract class PricingMergeParticipantTestsBase<TParticipant> : ProductMe
 			CurrencyId,
 			storageCode,
 			100,
-			PriceOfferSource.Armtek,
+			ArmtekMarketSource.SourceKey,
 			sourceKey,
 			5,
 			1,
@@ -78,9 +78,9 @@ public sealed class PriceOfferDailyStatMergeParticipantTests(CombinedContainerFi
 		var storage = StorageCodes[0];
 		var seenAt = new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);
 		await AddAsync(
-			PriceOfferDailyStat.Create(SourceId, PriceOfferSource.Armtek, storage, CurrencyId, 100, 1, seenAt),
-			PriceOfferDailyStat.Create(SourceId, PriceOfferSource.Armtek, storage, CurrencyId, 200, 2, seenAt),
-			PriceOfferDailyStat.Create(TargetId, PriceOfferSource.Armtek, storage, CurrencyId, 200, 7, seenAt));
+			PriceOfferDailyStat.Create(SourceId, ArmtekMarketSource.SourceKey, storage, CurrencyId, 100, 1, seenAt),
+			PriceOfferDailyStat.Create(SourceId, ArmtekMarketSource.SourceKey, storage, CurrencyId, 200, 2, seenAt),
+			PriceOfferDailyStat.Create(TargetId, ArmtekMarketSource.SourceKey, storage, CurrencyId, 200, 7, seenAt));
 
 		(await CountAsync()).Should().Be(2);
 		await MergeAsync();

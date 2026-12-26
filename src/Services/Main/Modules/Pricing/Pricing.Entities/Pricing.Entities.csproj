@@ -17,6 +17,7 @@
     <ItemGroup>
         <ProjectReference Include="..\..\..\..\..\Core\Domain\Domain.csproj"/>
         <ProjectReference Include="..\..\..\..\..\Core\Exceptions\Exceptions.csproj"/>
+        <ProjectReference Include="..\..\..\..\..\Infrastructure\MarketSources\MarketSources.csproj"/>
         <ProjectReference Include="..\..\..\..\..\Infrastructure\SchemaGeneration\SchemaGeneration.Abstractions\SchemaGeneration.Abstractions.csproj"/>
     </ItemGroup>
 

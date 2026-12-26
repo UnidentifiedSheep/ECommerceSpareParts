@@ -5,6 +5,7 @@ using Main.Entities.Logistics.Enums;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Interfaces;
 using Main.Modules.Logistics.Application.Interfaces;
+using MarketSources.Models;
 using MarketSources.Sources;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,9 +14,9 @@ using Pricing.Application.Commands.Pricing;
 using Pricing.Application.Interfaces.Markup;
 using Pricing.Application.Interfaces.Pricing.PriceApplier;
 using Pricing.Application.Queries.Pricing;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Pricing.Entities.Settings;
+using Pricing.Entities.Static;
 using Tests.DataBuilders.Logistics;
 using Tests.Extensions;
 using Tests.PricingTests.DataBuilders.Offers;
@@ -54,7 +55,7 @@ public sealed class GetPriceOptionsDeliveryDatesTests : IntegrationTest
 			.BuildAndAddToDb(Context, CancellationToken);
 		await Scope.ServiceProvider.GetRequiredService<IDeliveryScheduleCacheRepository>()
 			.InvalidateAsync(ArmtekMarketSource.SourceKey, StorageCode, CancellationToken);
-		await AddOptionAsync(PriceOfferSource.Armtek, deliveryDays: 2);
+		await AddOptionAsync(ArmtekMarketSource.SourceKey, deliveryDays: 2);
 		var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
 		var result = await HandleAsync();
@@ -67,7 +68,7 @@ public sealed class GetPriceOptionsDeliveryDatesTests : IntegrationTest
 	[Fact]
 	public async Task Handle_OurWarehouseOffer_ReturnsNoDates()
 	{
-		await AddOptionAsync(PriceOfferSource.OurWarehouse, deliveryDays: 2);
+		await AddOptionAsync(PriceOfferSources.OurWarehouse, deliveryDays: 2);
 
 		var result = await HandleAsync();
 
@@ -113,7 +114,7 @@ public sealed class GetPriceOptionsDeliveryDatesTests : IntegrationTest
 				CancellationToken);
 	}
 
-	private async Task AddOptionAsync(PriceOfferSource source, int deliveryDays)
+	private async Task AddOptionAsync(MarketSourceKey source, int deliveryDays)
 	{
 		var offer = await new PriceOfferDataBuilder(Faker)
 			.WithProductId(ProductId)

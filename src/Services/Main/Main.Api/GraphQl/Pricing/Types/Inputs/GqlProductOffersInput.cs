@@ -1,7 +1,7 @@
 using GraphQL.Common.Attributes;
 using GraphQL.Common.Types;
 using HotChocolate;
-using Pricing.Entities.Enums;
+using MarketSources.Models;
 
 namespace Main.Api.GraphQl.Pricing.Types.Inputs;
 
@@ -15,7 +15,7 @@ public sealed record GqlProductOffersInput
 	public required string StorageCode { get; init; }
 
 	[GraphQLName("sources")]
-	public IReadOnlyCollection<PriceOfferSource> Sources { get; init; } = [];
+	public IReadOnlyCollection<MarketSourceKey> Sources { get; init; } = [];
 
 	[GraphQLName("pagination")]
 	public required GqlPagination Pagination { get; init; }

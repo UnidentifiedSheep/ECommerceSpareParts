@@ -1,5 +1,7 @@
 using Application.Common.Interfaces.Settings;
 using FluentAssertions;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Moq;
 using Pricing.Application.Interfaces.Markup;
 using Pricing.Application.Interfaces.Pricing;
@@ -9,8 +11,8 @@ using Pricing.Application.Models.Pricing;
 using Pricing.Application.Models.Pricing.MarketInfo;
 using Pricing.Application.Models.Pricing.PriceCandidates;
 using Pricing.Application.Services.Pricing;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Settings;
+using Pricing.Entities.Static;
 
 namespace Tests.PricingTests.Services.Pricing;
 
@@ -69,8 +71,8 @@ public class ProductPriceCalculatorTests
 	[Fact]
 	public async Task CalculateAsync_ReturnsVersionsUsedForCalculation()
 	{
-		var supplier = Candidate(PriceOfferSourceType.Supplier);
-		var internalCandidate = Candidate(PriceOfferSourceType.OurWarehouse);
+		var supplier = Candidate(ArmtekMarketSource.SourceKey);
+		var internalCandidate = Candidate(PriceOfferSources.OurWarehouse);
 		var supplierCalculated = Calculated(supplier);
 		var internalCalculated = Calculated(internalCandidate);
 		IReadOnlyList<CalculatedScoredPriceCandidate> scored =
@@ -134,12 +136,12 @@ public class ProductPriceCalculatorTests
 		result.Candidates.Should().BeEmpty();
 	}
 
-	private static PriceCandidate Candidate(PriceOfferSourceType sourceType)
+	private static PriceCandidate Candidate(MarketSourceKey source)
 		=> new(
 			Guid.NewGuid(),
 			10,
 			"main",
-			sourceType,
+			source,
 			100m,
 			1,
 			10,
@@ -153,7 +155,7 @@ public class ProductPriceCalculatorTests
 			PriceOfferId = candidate.PriceOfferId,
 			ProductId = candidate.ProductId,
 			StorageCode = candidate.TargetStorageCode,
-			SourceType = candidate.SourceType,
+			Source = candidate.Source,
 			CurrencyId = candidate.CurrencyId,
 			Cost = candidate.Cost,
 			Price = 120m,

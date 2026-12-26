@@ -17,7 +17,7 @@ public class PriceOfferConfiguration : IEntityTypeConfiguration<PriceOffer>
 			{
 				e.ProductId,
 				e.Source,
-				e.SourceKey,
+				e.SourceOfferKey,
 				e.OfferForStorage
 			})
 			.HasName("price_offer_source_source_key_uq");
@@ -47,7 +47,7 @@ public class PriceOfferConfiguration : IEntityTypeConfiguration<PriceOffer>
 
 		builder.Property(e => e.Source).HasMaxLength(64).HasColumnName("source");
 
-		builder.Property(e => e.SourceKey).HasMaxLength(256).HasColumnName("source_key");
+		builder.Property(e => e.SourceOfferKey).HasMaxLength(256).HasColumnName("source_key");
 
 		builder.Property(e => e.AvailableQuantity).HasColumnName("available_quantity");
 

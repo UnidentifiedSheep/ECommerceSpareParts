@@ -1,9 +1,10 @@
 using System.Reflection;
 using FluentAssertions;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pricing.Application.Interfaces.Persistence;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
@@ -25,7 +26,7 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 	[Fact]
 	public async Task Upsert_NewState_PersistsEveryPropertyAndIsAllowed()
 	{
-		var state = State(7, PriceOfferSource.Tmtr, Morning, 12);
+		var state = State(7, TmtrMarketSource.SourceKey, Morning, 12);
 
 		var properties = typeof(PriceOfferRefreshState)
 			.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
@@ -43,10 +44,10 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 	[Fact]
 	public async Task Upsert_NewerData_UpdatesAndIsAllowed()
 	{
-		await Repository.UpsertStatesAsync([State(1, PriceOfferSource.Armtek, Morning, 3)], CancellationToken);
+		await Repository.UpsertStatesAsync([State(1, ArmtekMarketSource.SourceKey, Morning, 3)], CancellationToken);
 
 		var allowed = await Repository.UpsertStatesAsync(
-			[State(1, PriceOfferSource.Armtek, Afternoon, 5)],
+			[State(1, ArmtekMarketSource.SourceKey, Afternoon, 5)],
 			CancellationToken);
 
 		allowed.Should().ContainSingle();
@@ -60,10 +61,10 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 	[InlineData(-1)]
 	public async Task Upsert_SameOrOlderData_NotAllowedAndUnchanged(int hoursShift)
 	{
-		await Repository.UpsertStatesAsync([State(1, PriceOfferSource.Armtek, Afternoon, 3)], CancellationToken);
+		await Repository.UpsertStatesAsync([State(1, ArmtekMarketSource.SourceKey, Afternoon, 3)], CancellationToken);
 
 		var allowed = await Repository.UpsertStatesAsync(
-			[State(1, PriceOfferSource.Armtek, Afternoon.AddHours(hoursShift), 9)],
+			[State(1, ArmtekMarketSource.SourceKey, Afternoon.AddHours(hoursShift), 9)],
 			CancellationToken);
 
 		allowed.Should().BeEmpty();
@@ -76,11 +77,11 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 	public async Task Upsert_ExistingWithoutUpdateTime_IsAllowed()
 	{
 		await Repository.UpsertStatesAsync(
-			[PriceOfferRefreshState.Create(ProductId(1), PriceOfferSource.Armtek, StorageCode)],
+			[PriceOfferRefreshState.Create(ProductId(1), ArmtekMarketSource.SourceKey, StorageCode)],
 			CancellationToken);
 
 		var allowed = await Repository.UpsertStatesAsync(
-			[State(1, PriceOfferSource.Armtek, Morning, 2)],
+			[State(1, ArmtekMarketSource.SourceKey, Morning, 2)],
 			CancellationToken);
 
 		allowed.Should().ContainSingle();
@@ -92,15 +93,15 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 	{
 		await Repository.UpsertStatesAsync(
 			[
-				State(1, PriceOfferSource.Armtek, Afternoon, 1),
-				State(2, PriceOfferSource.Armtek, Morning, 1)
+				State(1, ArmtekMarketSource.SourceKey, Afternoon, 1),
+				State(2, ArmtekMarketSource.SourceKey, Morning, 1)
 			],
 			CancellationToken);
 
-		var stale = State(1, PriceOfferSource.Armtek, Morning, 4);
-		var newer = State(2, PriceOfferSource.Armtek, Afternoon, 4);
-		var created = State(3, PriceOfferSource.Armtek, Morning, 4);
-		var otherSource = State(1, PriceOfferSource.Tmtr, Morning, 4);
+		var stale = State(1, ArmtekMarketSource.SourceKey, Morning, 4);
+		var newer = State(2, ArmtekMarketSource.SourceKey, Afternoon, 4);
+		var created = State(3, ArmtekMarketSource.SourceKey, Morning, 4);
+		var otherSource = State(1, TmtrMarketSource.SourceKey, Morning, 4);
 
 		var allowed = await Repository.UpsertStatesAsync([stale, newer, created, otherSource], CancellationToken);
 
@@ -113,8 +114,8 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 	{
 		var allowed = await Repository.UpsertStatesAsync(
 			[
-				State(1, PriceOfferSource.Armtek, Morning, 1),
-				State(1, PriceOfferSource.Armtek, Afternoon, 2)
+				State(1, ArmtekMarketSource.SourceKey, Morning, 1),
+				State(1, ArmtekMarketSource.SourceKey, Afternoon, 2)
 			],
 			CancellationToken);
 
@@ -137,7 +138,7 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 
 	private PriceOfferRefreshState State(
 		int productIndex,
-		PriceOfferSource source,
+		MarketSourceKey source,
 		DateTime updatedAt,
 		int offersCount)
 	{

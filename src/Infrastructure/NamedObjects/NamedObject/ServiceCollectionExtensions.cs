@@ -47,6 +47,9 @@ public static class ServiceCollectionExtensions
 			}
 		});
 
+		if (objectsLifetime == ServiceLifetime.Singleton)
+			services.TryAddSingleton<INamedObjectRegistry<TBaseObject>, NamedObjectRegistry<TBaseObject>>();
+
 		services.AddNamedObjectRegistry();
 
 		return services;

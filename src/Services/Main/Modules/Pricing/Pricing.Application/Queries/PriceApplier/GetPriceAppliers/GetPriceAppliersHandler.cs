@@ -5,7 +5,7 @@ using Pricing.Entities.Enums;
 
 namespace Pricing.Application.Queries.PriceApplier.GetPriceAppliers;
 
-public record GetPriceAppliersQuery(PriceOfferSourceType Usage) : IQuery<GetPriceAppliersResult>;
+public record GetPriceAppliersQuery(PriceApplierUsage Usage) : IQuery<GetPriceAppliersResult>;
 
 public record GetPriceAppliersResult(IReadOnlyList<PriceApplierDto> Appliers);
 

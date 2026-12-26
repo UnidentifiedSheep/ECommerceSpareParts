@@ -3,6 +3,8 @@ using Application.Common.Interfaces.Settings;
 using FluentAssertions;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Interfaces;
+using MarketSources.Models;
+using MarketSources.Sources;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -12,7 +14,6 @@ using Pricing.Application.Interfaces.Markup;
 using Pricing.Application.Interfaces.Pricing.PriceApplier;
 using Pricing.Application.Queries.Pricing;
 using Pricing.Application.Queries.Pricing.GetRecommendedPrice;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Pricing.Entities.Settings;
 using Tests.Extensions;
@@ -158,13 +159,13 @@ public sealed class GetRecommendedPriceTests : IntegrationTest
 			100,
 			1m,
 			10m,
-			source: PriceOfferSource.FavoriteParts);
+			source: FavoritPartsMarketSource.SourceKey);
 		await AddOption(
 			2,
 			150m,
 			1m);
 
-		var result = await GetRecommendation(3, [PriceOfferSource.Armtek]);
+		var result = await GetRecommendation(3, [ArmtekMarketSource.SourceKey]);
 
 		result.MissingQuantity.Should().Be(1);
 		result.Items.Should().ContainSingle(item => item.Quantity == 2 && item.Option.Price == 150m);
@@ -253,7 +254,7 @@ public sealed class GetRecommendedPriceTests : IntegrationTest
 
 	private async Task<PriceRecommendationDto> GetRecommendation(
 		int quantity,
-		IReadOnlyCollection<PriceOfferSource>? sources = null,
+		IReadOnlyCollection<MarketSourceKey>? sources = null,
 		decimal roundingStep = 0.01m)
 	{
 		var sender = new Mock<ISender>(MockBehavior.Strict);
@@ -307,7 +308,7 @@ public sealed class GetRecommendedPriceTests : IntegrationTest
 		int? productId = null,
 		string? storageCode = null,
 		int? currencyId = null,
-		PriceOfferSource source = PriceOfferSource.Armtek,
+		MarketSourceKey? source = null,
 		Action<PriceOfferDataBuilder>? configure = null)
 	{
 		productId ??= ProductId;
@@ -319,7 +320,7 @@ public sealed class GetRecommendedPriceTests : IntegrationTest
 			.WithStorageCode(storageCode)
 			.WithCurrencyId(currencyId.Value)
 			.WithAvailableQuantity(quantity)
-			.WithSource(source);
+			.WithSource(source ?? ArmtekMarketSource.SourceKey);
 		configure?.Invoke(offerBuilder);
 		var offer = await offerBuilder.BuildAndAddToDb(Context, CancellationToken);
 		return await new ProductPriceOptionDataBuilder(Faker)

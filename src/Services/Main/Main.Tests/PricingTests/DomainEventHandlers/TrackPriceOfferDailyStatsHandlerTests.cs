@@ -7,7 +7,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Pricing.Abstractions.Events;
 using Pricing.Abstractions.Models;
 using Pricing.Application.DomainEventHandler;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
@@ -46,7 +45,7 @@ public class TrackPriceOfferDailyStatsHandlerTests : IntegrationTest
 		stats.Single(x => x.PurchasePrice == 1480m).OffersCount.Should().Be(1);
 		stats.Should().OnlyContain(x =>
 			x.Day == new DateOnly(2026, 11, 25) &&
-			x.Source == PriceOfferSource.Armtek &&
+			x.Source == ArmtekMarketSource.SourceKey &&
 			x.ForStorage == StorageCode &&
 			x.CurrencyId == CurrencyId &&
 			x.FirstSeenAt == Morning &&

@@ -5,10 +5,11 @@ using Exceptions;
 using FluentAssertions;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Currency.Application.Services;
+using MarketSources.Models;
+using MarketSources.Sources;
 using MockQueryable;
 using Moq;
 using Pricing.Application.Charts.PriceOfferHistory;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using SchemaGeneration.Abstractions;
 
@@ -38,27 +39,27 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 	[Fact]
 	public async Task QueryAsync_AggregatesPricesPerPeriodAndSource()
 	{
-		Add(Stat(PriceOfferSource.Tmtr, 120m, 1, At(2)));
-		Add(Stat(PriceOfferSource.Armtek, 100m, 3, At(2)));
-		Add(Stat(PriceOfferSource.Armtek, 140m, 1, At(2)));
-		Add(Stat(PriceOfferSource.Armtek, 90m, 2, At(1)));
-		Add(Stat(PriceOfferSource.Armtek, 1m, 1, At(2), productId: OtherProductId));
+		Add(Stat(TmtrMarketSource.SourceKey, 120m, 1, At(2)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 100m, 3, At(2)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 140m, 1, At(2)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 90m, 2, At(1)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 1m, 1, At(2), productId: OtherProductId));
 
 		var result = await DataSource().QueryAsync(Query(currencyId: Usd), Token);
 
 		result.DataPoints.Select(x => x.PeriodStart).Should().Equal(Day(2), Day(1));
 		result.DataPoints[0].Sources.Should().BeEquivalentTo(
-			[Source(PriceOfferSource.Armtek, 100m, 140m, 110m, 4), Source(PriceOfferSource.Tmtr, 120m, 120m, 120m, 1)],
+			[Source(ArmtekMarketSource.SourceKey, 100m, 140m, 110m, 4), Source(TmtrMarketSource.SourceKey, 120m, 120m, 120m, 1)],
 			options => options.WithStrictOrdering());
-		result.DataPoints[1].Sources.Should().BeEquivalentTo([Source(PriceOfferSource.Armtek, 90m, 90m, 90m, 2)]);
+		result.DataPoints[1].Sources.Should().BeEquivalentTo([Source(ArmtekMarketSource.SourceKey, 90m, 90m, 90m, 2)]);
 		_rates.VerifyNoOtherCalls();
 	}
 
 	[Fact]
 	public async Task QueryAsync_WithoutCurrency_ConvertsToBaseAtRateOfOfferDate()
 	{
-		Add(Stat(PriceOfferSource.Armtek, 100m, 1, At(2)));
-		Add(Stat(PriceOfferSource.Armtek, 100m, 1, At(1)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 100m, 1, At(2)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 100m, 1, At(1)));
 		SetupRate(Usd, At(2), 0.04m);
 		SetupRate(Usd, At(1), 0.02m);
 
@@ -70,7 +71,7 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 	[Fact]
 	public async Task QueryAsync_WithCurrency_ConvertsToRequestedCurrencyAtRateOfOfferDate()
 	{
-		Add(Stat(PriceOfferSource.Armtek, 100m, 1, At(1)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 100m, 1, At(1)));
 		SetupRate(Usd, At(1), 2m);
 		SetupRate(Eur, At(1), 3m);
 
@@ -88,9 +89,9 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 		int cursorDay,
 		int[] secondPage)
 	{
-		Add(Stat(PriceOfferSource.Armtek, 10m, 1, At(1)));
-		Add(Stat(PriceOfferSource.Armtek, 10m, 1, At(2)));
-		Add(Stat(PriceOfferSource.Armtek, 10m, 1, At(3)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 10m, 1, At(1)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 10m, 1, At(2)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 10m, 1, At(3)));
 
 		var first = await DataSource().QueryAsync(Query(currencyId: Usd, size: 2, descending: descending), Token);
 		var cursor = DateTime.Parse(first.NextCursor!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
@@ -107,12 +108,12 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 	[Fact]
 	public async Task QueryAsync_GroupsMonthsAndAppliesFilters()
 	{
-		Add(Stat(PriceOfferSource.Armtek, 10m, 1, Utc(2026, 10, 3)));
-		Add(Stat(PriceOfferSource.Armtek, 30m, 1, Utc(2026, 10, 30)));
-		Add(Stat(PriceOfferSource.Armtek, 20m, 1, Utc(2026, 11, 2)));
-		Add(Stat(PriceOfferSource.Armtek, 99m, 1, Utc(2026, 11, 25)));
-		Add(Stat(PriceOfferSource.Tmtr, 5m, 1, Utc(2026, 10, 4)));
-		Add(Stat(PriceOfferSource.Armtek, 1m, 1, Utc(2026, 10, 5), storage: "other"));
+		Add(Stat(ArmtekMarketSource.SourceKey, 10m, 1, Utc(2026, 10, 3)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 30m, 1, Utc(2026, 10, 30)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 20m, 1, Utc(2026, 11, 2)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 99m, 1, Utc(2026, 11, 25)));
+		Add(Stat(TmtrMarketSource.SourceKey, 5m, 1, Utc(2026, 10, 4)));
+		Add(Stat(ArmtekMarketSource.SourceKey, 1m, 1, Utc(2026, 10, 5), storage: "other"));
 
 		var result = await DataSource().QueryAsync(
 			Query(
@@ -120,7 +121,7 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 				granularity: TimeGranularity.Month,
 				descending: false,
 				endDate: Utc(2026, 11, 20),
-				source: PriceOfferSource.Armtek,
+				source: ArmtekMarketSource.SourceKey,
 				storageCode: "main"),
 			Token);
 
@@ -174,7 +175,7 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 		TimeGranularity granularity = TimeGranularity.Day,
 		DateTime? startDate = null,
 		DateTime? endDate = null,
-		PriceOfferSource? source = null,
+		MarketSourceKey? source = null,
 		string? storageCode = null)
 		=> new()
 		{
@@ -191,7 +192,7 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 		};
 
 	private static PriceOfferDailyStat Stat(
-		PriceOfferSource source,
+		MarketSourceKey source,
 		decimal price,
 		int offersCount,
 		DateTime seenAt,
@@ -200,7 +201,7 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 		=> PriceOfferDailyStat.Create(productId, source, storage, Usd, price, offersCount, seenAt);
 
 	private static PriceOfferHistoryDataPointSource Source(
-		PriceOfferSource source,
+		MarketSourceKey source,
 		decimal min,
 		decimal max,
 		decimal avg,

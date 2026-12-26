@@ -27,7 +27,7 @@ public readonly record struct MarketSourceKey
 
 	public static implicit operator string(MarketSourceKey key) => key.Value;
 
-	public static implicit operator MarketSourceKey(string value) => new(value);
+	public static explicit operator MarketSourceKey(string value) => new(value);
 
 	public override string ToString() => Value;
 }

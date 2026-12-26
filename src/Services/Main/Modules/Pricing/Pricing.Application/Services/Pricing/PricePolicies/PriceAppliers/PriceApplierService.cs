@@ -19,7 +19,7 @@ public class PriceApplierService(
 	}
 
 	public async Task<IReadOnlyList<PriceApplierDto>> GetPriceApplierInfosAsync(
-		PriceOfferSourceType usage,
+		PriceApplierUsage usage,
 		CancellationToken ct = default)
 	{
 		var registeredLocals = registry.All.ToList();
@@ -97,7 +97,7 @@ public class PriceApplierService(
 	}
 
 	public async Task<IReadOnlyList<IPriceApplier>> GetPriceAppliersAsync(
-		PriceOfferSourceType usage,
+		PriceApplierUsage usage,
 		CancellationToken ct = default)
 	{
 		var infos = await GetPriceApplierInfosAsync(usage, ct);
@@ -127,7 +127,7 @@ public class PriceApplierService(
 
 	private PriceApplierDto CreateLocalDto(
 		ApplierNamedObjectBase local,
-		PriceOfferSourceType usage,
+		PriceApplierUsage usage,
 		bool enabled)
 		=> new()
 		{
@@ -147,7 +147,7 @@ public class PriceApplierService(
 
 	private static PriceApplierStateDto CreateState(
 		string systemName,
-		PriceOfferSourceType usage,
+		PriceApplierUsage usage,
 		int order,
 		bool enabled)
 		=> new()
@@ -158,11 +158,11 @@ public class PriceApplierService(
 			Enabled = enabled
 		};
 
-	private static bool SupportsUsage(ApplierNamedObjectBase local, PriceOfferSourceType usage)
+	private static bool SupportsUsage(ApplierNamedObjectBase local, PriceApplierUsage usage)
 		=> usage switch
 		{
-			PriceOfferSourceType.OurWarehouse => local is IInternalPriceApplier,
-			PriceOfferSourceType.Supplier => local is ISupplierPriceApplier,
+			PriceApplierUsage.OurWarehouse => local is IInternalPriceApplier,
+			PriceApplierUsage.Supplier => local is ISupplierPriceApplier,
 			_ => false
 		};
 }

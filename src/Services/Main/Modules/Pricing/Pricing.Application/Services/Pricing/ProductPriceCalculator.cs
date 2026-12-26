@@ -6,8 +6,8 @@ using Pricing.Application.Interfaces.Pricing.PricePolicy;
 using Pricing.Application.Models.Pricing;
 using Pricing.Application.Models.Pricing.MarketInfo;
 using Pricing.Application.Models.Pricing.PriceCandidates;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Settings;
+using Pricing.Entities.Static;
 
 namespace Pricing.Application.Services.Pricing;
 
@@ -28,7 +28,7 @@ public sealed class ProductPriceCalculator(
 		var pricingSettingsVersion = (await settingsService.GetOrDefault<PricingSetting>(ct)).Data.Version;
 
 		var supplierCandidates = candidates
-			.Where(x => x.SourceType == PriceOfferSourceType.Supplier)
+			.Where(x => x.Source != PriceOfferSources.OurWarehouse)
 			.ToArray();
 
 		var supplierCalculated = await supplierPolicy.CalculateAsync(
@@ -39,7 +39,7 @@ public sealed class ProductPriceCalculator(
 		var market = await marketInfoFactory.CreateFromSupplierPrices(supplierCalculated);
 
 		var internalCandidates = candidates
-			.Where(x => x.SourceType == PriceOfferSourceType.OurWarehouse)
+			.Where(x => x.Source == PriceOfferSources.OurWarehouse)
 			.ToArray();
 
 		var internalCalculated = await internalPolicy.CalculateAsync(

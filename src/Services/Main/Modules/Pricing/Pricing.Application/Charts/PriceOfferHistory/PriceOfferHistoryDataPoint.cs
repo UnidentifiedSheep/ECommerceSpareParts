@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using Main.Modules.Analytics.Abstractions.Interfaces.ChartData;
+using MarketSources.Models;
 using Pricing.Entities;
-using Pricing.Entities.Enums;
 using SchemaGeneration.Abstractions.Attributes;
 
 namespace Pricing.Application.Charts.PriceOfferHistory;
@@ -24,11 +24,10 @@ public sealed record PriceOfferHistoryDataPoint : IChartDataPoint
 public sealed record PriceOfferHistoryDataPointSource
 {
 	[JsonPropertyName("source")]
-	[JsonConverter(typeof(JsonStringEnumConverter))]
 	[RequiredSchemaField]
 	[SchemaFieldLabel(PriceOfferHistorySourceSourceNameMessage.Key)]
 	[SchemaFieldDescription(PriceOfferHistorySourceSourceDescriptionMessage.Key)]
-	public required PriceOfferSource Source { get; init; }
+	public required MarketSourceKey Source { get; init; }
 
 	[JsonPropertyName("minPrice")]
 	[RequiredSchemaField]

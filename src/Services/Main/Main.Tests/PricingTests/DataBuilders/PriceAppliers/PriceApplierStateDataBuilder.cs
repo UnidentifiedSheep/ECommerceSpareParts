@@ -9,7 +9,7 @@ public class PriceApplierStateDataBuilder(Faker faker) : BuilderBase<PriceApplie
 {
 	public string? PriceApplierSystemName { get; private set; }
 
-	public PriceOfferSourceType Usage { get; private set; } = PriceOfferSourceType.Supplier;
+	public PriceApplierUsage Usage { get; private set; } = PriceApplierUsage.Supplier;
 
 	public int Order { get; private set; }
 
@@ -21,7 +21,7 @@ public class PriceApplierStateDataBuilder(Faker faker) : BuilderBase<PriceApplie
 		return this;
 	}
 
-	public PriceApplierStateDataBuilder WithUsage(PriceOfferSourceType usage)
+	public PriceApplierStateDataBuilder WithUsage(PriceApplierUsage usage)
 	{
 		Usage = usage;
 		return this;

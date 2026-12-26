@@ -28,7 +28,7 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 		var reference = new ProductReferenceDto
 		{
 			Sku = " ab 123 ", ProducerName = $" {producer.Name.ToLowerInvariant()} ",
-			Supplier = withSupplier ? ArmtekMarketSource.SourceKey : (MarketSourceKey?)null
+			Supplier = withSupplier ? ArmtekMarketSource.SourceKey : null
 		};
 
 		var result = await Mediator.Send(new ResolveProductReferencesQuery([reference]), CancellationToken);
@@ -59,7 +59,7 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 				new ProductReferenceDto
 				{
 					Sku = product.Sku.Value, ProducerName = " producer reference ALIAS ",
-					Supplier = withSupplier ? ArmtekMarketSource.SourceKey : (MarketSourceKey?)null
+					Supplier = withSupplier ? ArmtekMarketSource.SourceKey : null
 				}
 			]),
 			CancellationToken);
