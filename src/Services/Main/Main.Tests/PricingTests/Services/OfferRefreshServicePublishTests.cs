@@ -2,7 +2,7 @@ using Application.Common.Interfaces.Events;
 using Application.Common.Services.Events;
 using Bogus;
 using FluentAssertions;
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
 using MarketSources.Models;
 using MarketSources.Sources;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -35,7 +35,7 @@ public sealed class OfferRefreshServicePublishTests
 			.Setup(x => x.ConvertAsync(
 				1,
 				StorageCode,
-				It.IsAny<IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<SupplierPosition>>>(),
+				It.IsAny<IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>>>(),
 				It.IsAny<CancellationToken>()))
 			.ReturnsAsync(
 			[
@@ -68,7 +68,7 @@ public sealed class OfferRefreshServicePublishTests
 			SeenAt,
 			StorageCode,
 			ArmtekMarketSource.SourceKey,
-			new Dictionary<int, IReadOnlyList<SupplierPosition>>
+			new Dictionary<int, IReadOnlyList<MarketSourcePosition>>
 			{
 				[1] = [],
 				[2] = []
@@ -109,7 +109,7 @@ public sealed class OfferRefreshServicePublishTests
 			SeenAt,
 			StorageCode,
 			ArmtekMarketSource.SourceKey,
-			new Dictionary<int, IReadOnlyList<SupplierPosition>> { [1] = [] });
+			new Dictionary<int, IReadOnlyList<MarketSourcePosition>> { [1] = [] });
 
 		eventScope.Flush().Should().BeEmpty();
 	}

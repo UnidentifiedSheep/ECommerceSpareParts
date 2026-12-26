@@ -1,4 +1,4 @@
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
 using MarketSources.Models;
 using Pricing.Entities.Enums;
 
@@ -8,7 +8,7 @@ public sealed record SupplierOfferExtractionResult
 {
 	public required MarketSourceKey Supplier { get; init; }
 
-	public required SupplierProduct? Offer { get; init; }
+	public required MarketSourceProduct? Offer { get; init; }
 
 	public SupplierOfferExtractionStatus Status { get; init; }
 
@@ -47,7 +47,7 @@ public sealed record SupplierOfferExtractionResult
 			supplier,
 			SupplierOfferExtractionStatus.InvalidSupplierResponse);
 
-	public static SupplierOfferExtractionResult Success(MarketSourceKey supplier, SupplierProduct? offer)
+	public static SupplierOfferExtractionResult Success(MarketSourceKey supplier, MarketSourceProduct? offer)
 		=> new()
 		{
 			Supplier = supplier,

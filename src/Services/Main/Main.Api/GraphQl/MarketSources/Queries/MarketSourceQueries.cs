@@ -2,7 +2,7 @@ using Enums;
 using GraphQL.Common.Attributes;
 using HotChocolate;
 using Main.Api.GraphQl.MarketSources.Types;
-using Main.Modules.Suppliers.Application.Queries;
+using Main.Modules.MarketSources.Application.Queries;
 using MarketSources.Enums;
 using MediatR;
 

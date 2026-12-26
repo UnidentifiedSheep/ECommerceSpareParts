@@ -5,7 +5,7 @@ using Extensions.Options;
 using Integrations.Armtek;
 using Integrations.Armtek.Requests;
 using Integrations.Common;
-using Integrations.Supplier.Connections;
+using Integrations.MarketSource.Connections;
 
 namespace Infrastructure.Tests.Integrations;
 

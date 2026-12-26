@@ -1,4 +1,4 @@
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
 using MarketSources.Models;
 using Pricing.Application.Models;
 
@@ -9,13 +9,13 @@ public interface ISupplierOfferConverterService
 	Task<IReadOnlyList<SupplierOfferConversionResult>> ConvertAsync(
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<SupplierPosition>> offers,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>> offers,
 		CancellationToken token = default);
 
 	Task<SupplierOfferConversionResult> ConvertAsync(
 		int productId,
 		string storageCode,
 		MarketSourceKey supplier,
-		IReadOnlyList<SupplierPosition> positions,
+		IReadOnlyList<MarketSourcePosition> positions,
 		CancellationToken token = default);
 }

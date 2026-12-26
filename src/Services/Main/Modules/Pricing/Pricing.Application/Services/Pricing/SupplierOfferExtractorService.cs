@@ -1,6 +1,6 @@
 using Application.Common.Interfaces.Cache;
-using Integrations.Supplier.Interfaces;
-using Integrations.Supplier.Models.Requests;
+using Integrations.MarketSource.Interfaces;
+using Integrations.MarketSource.Models.Requests;
 using Main.Modules.Product.Abstractions;
 using MarketSources.Enums;
 using Microsoft.Extensions.Logging;
@@ -15,14 +15,14 @@ public class SupplierOfferExtractorService(
 	IDistributedLockProvider distributedLockProvider,
 	IProductReferenceResolver referenceResolver,
 	ISupplierOfferRequestMarkerService markerService,
-	ISupplierFactory supplierFactory) : ISupplierOfferExtractorService
+	IMarketSourceClientFactory supplierFactory) : ISupplierOfferExtractorService
 {
 	public async Task<SupplierOfferExtractionResult[]> ExtractOffers(
 		string storageCode,
 		int productId,
 		CancellationToken token = default)
 	{
-		var suppliers = await supplierFactory.GetAvailableSuppliers(MarketSourceRoles.Supplier, token);
+		var suppliers = await supplierFactory.GetAvailableClients(MarketSourceRoles.Supplier, token);
 		if (suppliers.Count == 0)
 			return [];
 
@@ -38,7 +38,7 @@ public class SupplierOfferExtractorService(
 	}
 
 	private async Task<SupplierOfferExtractionResult> GetFromSupplier(
-		ISupplier supplier,
+		IMarketSourceClient supplier,
 		int productId,
 		string storageCode,
 		CancellationToken token)
@@ -60,57 +60,57 @@ public class SupplierOfferExtractorService(
 			logger.LogError(
 				ex,
 				"Supplier offer extraction failed. Supplier: {Supplier}, ProductId: {ProductId}, Storage: {StorageCode}",
-				supplier.Supplier,
+				supplier.Source,
 				productId,
 				storageCode);
 			await markerService.MarkAsFailedAsync(
-				supplier.Supplier,
+				supplier.Source,
 				productId,
 				storageCode);
-			return SupplierOfferExtractionResult.Failed(supplier.Supplier);
+			return SupplierOfferExtractionResult.Failed(supplier.Source);
 		}
 	}
 
 	private async Task<SupplierOfferExtractionResult> GetFromSupplierCore(
-		ISupplier supplier,
+		IMarketSourceClient supplier,
 		int productId,
 		string storageCode,
 		CancellationToken token)
 	{
 		if (await markerService.HasAnyMarkerAsync(
-				supplier.Supplier,
+				supplier.Source,
 				productId,
 				storageCode,
 				token))
-			return SupplierOfferExtractionResult.SkippedByRefreshMarker(supplier.Supplier);
+			return SupplierOfferExtractionResult.SkippedByRefreshMarker(supplier.Source);
 
 		var result = await distributedLockProvider.TryExecuteWithLock(
 			CacheKeys.Offer.Lock.Key(
-				supplier.Supplier,
+				supplier.Source,
 				productId,
 				storageCode),
 			CacheKeys.Offer.Lock.Ttl,
 			async ct =>
 			{
 				if (await markerService.HasAnyMarkerAsync(
-						supplier.Supplier,
+						supplier.Source,
 						productId,
 						storageCode,
 						ct))
-					return SupplierOfferExtractionResult.SkippedByRefreshMarker(supplier.Supplier);
+					return SupplierOfferExtractionResult.SkippedByRefreshMarker(supplier.Source);
 
 				var references = await referenceResolver.GetSupplierReferencesAsync(
 					[productId],
-					supplier.Supplier,
+					supplier.Source,
 					ct);
 
 				if (references.Count == 0)
 				{
 					await markerService.MarkAsFailedAsync(
-						supplier.Supplier,
+						supplier.Source,
 						productId,
 						storageCode);
-					return SupplierOfferExtractionResult.NoSupplierReference(supplier.Supplier);
+					return SupplierOfferExtractionResult.NoSupplierReference(supplier.Source);
 				}
 
 				var reference = references[0];
@@ -128,27 +128,27 @@ public class SupplierOfferExtractorService(
 				if (!response.Success || response.Value == null)
 				{
 					await markerService.MarkAsFailedAsync(
-						supplier.Supplier,
+						supplier.Source,
 						productId,
 						storageCode);
-					return SupplierOfferExtractionResult.SupplierRequestFailed(supplier.Supplier);
+					return SupplierOfferExtractionResult.SupplierRequestFailed(supplier.Source);
 				}
 
 				await markerService.MarkAsOkAsync(
-					supplier.Supplier,
+					supplier.Source,
 					productId,
 					storageCode,
 					ct);
 
 				return response.ValueOrThrow.Count switch
 				{
-					1 => SupplierOfferExtractionResult.Success(supplier.Supplier, response.ValueOrThrow[0]),
-					0 => SupplierOfferExtractionResult.SupplierReturnedEmpty(supplier.Supplier),
-					_ => SupplierOfferExtractionResult.InvalidSupplierResponse(supplier.Supplier)
+					1 => SupplierOfferExtractionResult.Success(supplier.Source, response.ValueOrThrow[0]),
+					0 => SupplierOfferExtractionResult.SupplierReturnedEmpty(supplier.Source),
+					_ => SupplierOfferExtractionResult.InvalidSupplierResponse(supplier.Source)
 				};
 			},
 			token);
 
-		return result ?? SupplierOfferExtractionResult.AlreadyRefreshing(supplier.Supplier);
+		return result ?? SupplierOfferExtractionResult.AlreadyRefreshing(supplier.Source);
 	}
 }

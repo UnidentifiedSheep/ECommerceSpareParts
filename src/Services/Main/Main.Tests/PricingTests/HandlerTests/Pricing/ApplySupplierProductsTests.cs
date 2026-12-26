@@ -1,5 +1,5 @@
 using FluentAssertions;
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
 using Main.Modules.Product.Abstractions;
 using MarketSources.Models;
 using MarketSources.Sources;
@@ -31,7 +31,7 @@ public sealed class ApplySupplierProductsTests
 			]),
 			out var node,
 			out var refresh);
-		var position = new SupplierPosition { Id = "position" };
+		var position = new MarketSourcePosition { Id = "position" };
 
 		await handler.Handle(
 			Command(
@@ -75,8 +75,8 @@ public sealed class ApplySupplierProductsTests
 			]),
 			out _,
 			out var refresh);
-		var first = new SupplierPosition { Id = "first" };
-		var second = new SupplierPosition { Id = "second" };
+		var first = new MarketSourcePosition { Id = "first" };
+		var second = new MarketSourcePosition { Id = "second" };
 
 		await handler.Handle(
 			Command(
@@ -114,7 +114,7 @@ public sealed class ApplySupplierProductsTests
 			]),
 			out var node,
 			out var refresh);
-		var position = new SupplierPosition { Id = "analogue-position" };
+		var position = new MarketSourcePosition { Id = "analogue-position" };
 
 		await handler.Handle(
 			Command(
@@ -171,32 +171,32 @@ public sealed class ApplySupplierProductsTests
 				It.IsAny<DateTime>(),
 				It.IsAny<string>(),
 				It.IsAny<MarketSourceKey>(),
-				It.IsAny<IReadOnlyDictionary<int, IReadOnlyList<SupplierPosition>>>(),
+				It.IsAny<IReadOnlyDictionary<int, IReadOnlyList<MarketSourcePosition>>>(),
 				It.IsAny<CancellationToken>()))
 			.ReturnsAsync(Array.Empty<PriceOffer>());
 		return new ApplySupplierProductsHandler(refresh.Object, node.Object);
 	}
 
-	private static IReadOnlyDictionary<int, IReadOnlyList<SupplierPosition>>
+	private static IReadOnlyDictionary<int, IReadOnlyList<MarketSourcePosition>>
 		RefreshInput(Mock<IOfferRefreshService> refresh)
-		=> (IReadOnlyDictionary<int, IReadOnlyList<SupplierPosition>>)refresh.Invocations
+		=> (IReadOnlyDictionary<int, IReadOnlyList<MarketSourcePosition>>)refresh.Invocations
 			.Should()
 			.ContainSingle()
 			.Which
 			.Arguments[3];
 
-	private static ApplySupplierProductsCommand Command(IReadOnlyList<SupplierProduct> products)
+	private static ApplySupplierProductsCommand Command(IReadOnlyList<MarketSourceProduct> products)
 		=> new(
 			DateTime.UtcNow,
 			ArmtekMarketSource.SourceKey,
 			"main",
 			products);
 
-	private static SupplierProduct Product(
+	private static MarketSourceProduct Product(
 		string brand,
 		string sku,
-		IReadOnlyList<SupplierPosition>? positions = null,
-		IReadOnlyList<SupplierProduct>? analogues = null)
+		IReadOnlyList<MarketSourcePosition>? positions = null,
+		IReadOnlyList<MarketSourceProduct>? analogues = null)
 		=> new()
 		{
 			Id = brand + sku, Brand = brand, Number = sku, Names = [], Positions = positions ?? [],

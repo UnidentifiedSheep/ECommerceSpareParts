@@ -1,4 +1,4 @@
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
 using MarketSources.Models;
 using Pricing.Application.Models;
 using Pricing.Entities.Offers;
@@ -17,13 +17,13 @@ public interface IOfferRefreshService
 	Task<IReadOnlyList<PriceOffer>> RefreshOffersAsync(
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<SupplierPosition>> supplierPositions,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>> supplierPositions,
 		CancellationToken token = default);
 
 	Task<IReadOnlyList<PriceOffer>> RefreshOffersAsync(
 		DateTime dataExtractionTime,
 		string storageCode,
 		MarketSourceKey supplier,
-		IReadOnlyDictionary<int, IReadOnlyList<SupplierPosition>> supplierPositions,
+		IReadOnlyDictionary<int, IReadOnlyList<MarketSourcePosition>> supplierPositions,
 		CancellationToken token = default);
 }

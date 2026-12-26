@@ -1,6 +1,6 @@
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Events;
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
 using Main.Modules.Product.Abstractions.Events;
 using MarketSources.Models;
 using Microsoft.Extensions.Logging;
@@ -46,7 +46,7 @@ public class OfferRefreshService(
 			.GroupBy(x => x.Supplier)
 			.ToDictionary(
 				x => x.Key,
-				IReadOnlyList<SupplierPosition> (x) => x.SelectMany(r => r.Offer!.Positions).ToList());
+				IReadOnlyList<MarketSourcePosition> (x) => x.SelectMany(r => r.Offer!.Positions).ToList());
 
 		var offers = await RefreshOffersAsync(
 			extractedAt,
@@ -63,7 +63,7 @@ public class OfferRefreshService(
 	public Task<IReadOnlyList<PriceOffer>> RefreshOffersAsync(
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<SupplierPosition>> supplierPositions,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>> supplierPositions,
 		CancellationToken token = default)
 		=> RefreshOffersAsync(
 			DateTime.UtcNow,
@@ -76,7 +76,7 @@ public class OfferRefreshService(
 		DateTime dataExtractionTime,
 		string storageCode,
 		MarketSourceKey supplier,
-		IReadOnlyDictionary<int, IReadOnlyList<SupplierPosition>> supplierPositions,
+		IReadOnlyDictionary<int, IReadOnlyList<MarketSourcePosition>> supplierPositions,
 		CancellationToken token = default)
 	{
 		if (supplierPositions.Count == 0)
@@ -108,7 +108,7 @@ public class OfferRefreshService(
 			var result = await converterService.ConvertAsync(
 				productId,
 				storageCode,
-				new Dictionary<MarketSourceKey, IReadOnlyList<SupplierPosition>>
+				new Dictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>>
 				{
 					[supplier] = positions
 				},
@@ -153,7 +153,7 @@ public class OfferRefreshService(
 		DateTime dataExtractionTime,
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<SupplierPosition>> supplierPositions,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>> supplierPositions,
 		CancellationToken token = default)
 	{
 		if (supplierPositions.Count == 0)

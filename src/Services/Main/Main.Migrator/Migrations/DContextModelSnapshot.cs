@@ -4035,21 +4035,21 @@ namespace Main.Migrator.Migrations
                     b.HasDiscriminator().HasValue("StorageContentSetting");
                 });
 
-            modelBuilder.Entity("Main.Entities.Suppliers.Settings.Supplier.ArmtekSupplierSetting", b =>
+            modelBuilder.Entity("Main.Entities.MarketSources.Settings.MarketSource.ArmtekSupplierSetting", b =>
                 {
                     b.HasBaseType("Domain.CommonEntities.Setting");
 
                     b.HasDiscriminator().HasValue("ArmtekSupplierSetting");
                 });
 
-            modelBuilder.Entity("Main.Entities.Suppliers.Settings.Supplier.FavoritSupplierSetting", b =>
+            modelBuilder.Entity("Main.Entities.MarketSources.Settings.MarketSource.FavoritSupplierSetting", b =>
                 {
                     b.HasBaseType("Domain.CommonEntities.Setting");
 
                     b.HasDiscriminator().HasValue("FavoritSupplierSetting");
                 });
 
-            modelBuilder.Entity("Main.Entities.Suppliers.Settings.Supplier.TmtrSupplierSetting", b =>
+            modelBuilder.Entity("Main.Entities.MarketSources.Settings.MarketSource.TmtrSupplierSetting", b =>
                 {
                     b.HasBaseType("Domain.CommonEntities.Setting");
 

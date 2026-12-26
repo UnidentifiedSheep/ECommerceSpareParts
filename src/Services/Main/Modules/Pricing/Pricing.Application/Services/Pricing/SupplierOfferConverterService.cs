@@ -1,5 +1,5 @@
 using Application.Common.Interfaces.Settings;
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Interfaces;
 using MarketSources.Models;
@@ -18,7 +18,7 @@ public class SupplierOfferConverterService(
 	public async Task<IReadOnlyList<SupplierOfferConversionResult>> ConvertAsync(
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<SupplierPosition>> offers,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>> offers,
 		CancellationToken token = default)
 	{
 		var results = new List<SupplierOfferConversionResult>();
@@ -41,7 +41,7 @@ public class SupplierOfferConverterService(
 		int productId,
 		string storageCode,
 		MarketSourceKey supplier,
-		IReadOnlyList<SupplierPosition> positions,
+		IReadOnlyList<MarketSourcePosition> positions,
 		CancellationToken token = default)
 	{
 		var now = DateTime.UtcNow;

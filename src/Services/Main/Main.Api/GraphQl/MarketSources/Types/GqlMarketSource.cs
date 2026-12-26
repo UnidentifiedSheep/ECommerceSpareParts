@@ -1,5 +1,5 @@
 using HotChocolate;
-using Main.Modules.Suppliers.Application.Dtos;
+using Main.Modules.MarketSources.Application.Dtos;
 using MarketSources.Models;
 
 namespace Main.Api.GraphQl.MarketSources.Types;

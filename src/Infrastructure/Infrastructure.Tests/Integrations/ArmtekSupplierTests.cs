@@ -5,10 +5,10 @@ using Integrations.Armtek.Interfaces;
 using Integrations.Armtek.Models;
 using Integrations.Armtek.Requests;
 using Integrations.Common;
-using Integrations.Supplier.Connections;
-using Integrations.Supplier.Interfaces;
-using Integrations.Supplier.Models.Requests;
-using Integrations.Supplier.Settings;
+using Integrations.MarketSource.Connections;
+using Integrations.MarketSource.Interfaces;
+using Integrations.MarketSource.Models.Requests;
+using Integrations.MarketSource.Settings;
 
 namespace Infrastructure.Tests.Integrations;
 
@@ -194,7 +194,7 @@ public sealed class ArmtekSupplierTests
 		Assert.Null(_client.LastSearchRequest);
 	}
 
-	private ArmtekSupplier CreateSupplier()
+	private ArmtekMarketSourceClient CreateSupplier()
 		=> new(
 			_client,
 			new StubConnectionProvider(),
@@ -279,7 +279,7 @@ public sealed class ArmtekSupplierTests
 			=> await CheckConnectionAsync(cancellationToken);
 	}
 
-	private sealed class StubSettingsProvider : ISupplierSettingsProvider<ArmtekSettings>
+	private sealed class StubSettingsProvider : IMarketSourceSettingsProvider<ArmtekSettings>
 	{
 		public Task<ArmtekSettings> GetSettingsAsync(CancellationToken cancellationToken = default)
 			=> Task.FromResult(

@@ -1,5 +1,5 @@
 using FluentAssertions;
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
 using Main.Entities.Logistics.Enums;
 using Main.Modules.Logistics.Application.Interfaces;
 using MarketSources.Sources;
@@ -55,7 +55,7 @@ public sealed class SupplierOfferConverterDeliveryDaysTests : IntegrationTest
 		offers["past"].GuaranteedDeliveryDays.Should().Be(0);
 	}
 
-	private SupplierPosition Position(string id, DateTime deliveryDate, DateTime guaranteedDate)
+	private MarketSourcePosition Position(string id, DateTime deliveryDate, DateTime guaranteedDate)
 		=> new()
 		{
 			Id = id,
