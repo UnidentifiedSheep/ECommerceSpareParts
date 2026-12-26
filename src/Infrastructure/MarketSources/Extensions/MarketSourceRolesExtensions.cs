@@ -19,6 +19,9 @@ public static class MarketSourceRolesExtensions
 	public static IReadOnlyList<MarketSourceRoles> Split(this MarketSourceRoles roles)
 		=> SingleRoles.Where(role => roles.HasFlag(role)).ToArray();
 
+	public static MarketSourceRoles Combine(this IEnumerable<MarketSourceRoles> roles)
+		=> roles.Aggregate(MarketSourceRoles.None, (result, role) => result | role);
+
 	public static ILocalizableMessage GetNameMessage(this MarketSourceRoles role)
 		=> role switch
 		{

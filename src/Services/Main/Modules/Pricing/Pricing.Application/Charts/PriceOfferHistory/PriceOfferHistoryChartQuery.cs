@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Domain.Validation;
 using Enums.Time;
 using Main.Modules.Analytics.Abstractions.Charts;
+using MarketSources.Enums;
 using MarketSources.Models;
 using Pricing.Entities;
 using SchemaGeneration.Abstractions.Attributes;
@@ -59,6 +60,14 @@ public sealed record PriceOfferHistoryChartQuery : CursorChartQueryInput<DateTim
 	[SchemaFieldLabel(PriceOfferHistoryQuerySourceNameMessage.Key)]
 	[SchemaFieldDescription(PriceOfferHistoryQuerySourceDescriptionMessage.Key)]
 	public MarketSourceKey? Source { get; init; }
+
+	[JsonPropertyName("roles")]
+	[JsonConverter(typeof(JsonStringEnumConverter))]
+	[SchemaInputControl(InputControlType.EnumSelector)]
+	[SchemaDependsOnEntity(SchemaEntity.MarketSourceRole)]
+	[SchemaFieldLabel(PriceOfferHistoryQueryRolesNameMessage.Key)]
+	[SchemaFieldDescription(PriceOfferHistoryQueryRolesDescriptionMessage.Key)]
+	public MarketSourceRoles Roles { get; init; } = MarketSourceRoles.None;
 
 	[JsonPropertyName("storageCode")]
 	[SchemaInputControl(InputControlType.EntitySelector)]

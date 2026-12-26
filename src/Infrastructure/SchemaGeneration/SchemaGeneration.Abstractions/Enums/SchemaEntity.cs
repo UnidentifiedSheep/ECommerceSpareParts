@@ -44,5 +44,7 @@ public enum SchemaEntity
 
 	SaleContent,
 
-	MarketSource
+	MarketSource,
+
+	MarketSourceRole
 }

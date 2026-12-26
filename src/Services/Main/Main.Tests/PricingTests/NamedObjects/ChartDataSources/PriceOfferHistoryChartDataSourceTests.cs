@@ -5,6 +5,7 @@ using Exceptions;
 using FluentAssertions;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Currency.Application.Services;
+using MarketSources.Enums;
 using MarketSources.Models;
 using MarketSources.Sources;
 using MockQueryable;
@@ -12,6 +13,7 @@ using Moq;
 using Pricing.Application.Charts.PriceOfferHistory;
 using Pricing.Entities.Offers;
 using SchemaGeneration.Abstractions;
+using Tests.Stubs;
 
 namespace Tests.PricingTests.NamedObjects.ChartDataSources;
 
@@ -146,6 +148,38 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 			.ThrowAsync<InvalidInputException>();
 
 	[Fact]
+	public async Task QueryAsync_WithStorage_IncludesOffersWithoutStorage()
+	{
+		var competitor = new MarketSourceKey("Competitor");
+		Add(Stat(ArmtekMarketSource.SourceKey, 100m, 1, At(1)));
+		Add(Stat(TmtrMarketSource.SourceKey, 90m, 1, At(1), storage: "other"));
+		Add(Stat(competitor, 120m, 1, At(1), storage: null));
+
+		var result = await DataSource().QueryAsync(Query(currencyId: Usd, storageCode: "main"), Token);
+
+		result.DataPoints.Should().ContainSingle()
+			.Which.Sources.Select(x => x.Source)
+			.Should()
+			.BeEquivalentTo([ArmtekMarketSource.SourceKey, competitor]);
+	}
+
+	[Fact]
+	public async Task QueryAsync_WithRoles_ReturnsOnlySourcesWithAnyOfThem()
+	{
+		Add(Stat(ArmtekMarketSource.SourceKey, 100m, 1, At(1)));
+		Add(Stat(TmtrMarketSource.SourceKey, 90m, 1, At(1), storage: "other"));
+		Add(Stat(OurWarehouseMarketSource.SourceKey, 80m, 1, At(1)));
+		Add(Stat(new MarketSourceKey("Competitor"), 120m, 1, At(1), storage: null));
+
+		var suppliers = await SourcesAsync("main", MarketSourceRoles.Supplier);
+		var suppliersAndOwn = await SourcesAsync(null, MarketSourceRoles.Supplier | MarketSourceRoles.Own);
+
+		suppliers.Should().BeEquivalentTo([ArmtekMarketSource.SourceKey]);
+		suppliersAndOwn.Should().BeEquivalentTo(
+			[ArmtekMarketSource.SourceKey, TmtrMarketSource.SourceKey, OurWarehouseMarketSource.SourceKey]);
+	}
+
+	[Fact]
 	public async Task QueryAsync_WithStartAfterEnd_Throws()
 		=> await FluentActions.Awaiting(() => DataSource().QueryAsync(Query(startDate: At(2), endDate: At(1)), Token))
 			.Should()
@@ -159,7 +193,19 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 			repository.Object,
 			_rates.Object,
 			new CurrencyConverter(_rates.Object),
+			MarketSourceRegistryStub.Create(),
 			Mock.Of<ISchemaGenerator>());
+	}
+
+	private async Task<IEnumerable<MarketSourceKey>> SourcesAsync(
+		string? storageCode,
+		MarketSourceRoles roles)
+	{
+		var result = await DataSource().QueryAsync(
+			Query(currencyId: Usd, storageCode: storageCode, roles: roles),
+			Token);
+
+		return result.DataPoints.SelectMany(x => x.Sources).Select(x => x.Source);
 	}
 
 	private void Add(PriceOfferDailyStat stat) => _stats.Add(stat);
@@ -176,7 +222,8 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 		DateTime? startDate = null,
 		DateTime? endDate = null,
 		MarketSourceKey? source = null,
-		string? storageCode = null)
+		string? storageCode = null,
+		MarketSourceRoles roles = MarketSourceRoles.None)
 		=> new()
 		{
 			ProductId = ProductId,
@@ -188,6 +235,7 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 			EndDate = endDate,
 			CurrencyId = currencyId,
 			Source = source,
+			Roles = roles,
 			StorageCode = storageCode
 		};
 
@@ -196,7 +244,7 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 		decimal price,
 		int offersCount,
 		DateTime seenAt,
-		string storage = "main",
+		string? storage = "main",
 		int productId = ProductId)
 		=> PriceOfferDailyStat.Create(productId, source, storage, Usd, price, offersCount, seenAt);
 

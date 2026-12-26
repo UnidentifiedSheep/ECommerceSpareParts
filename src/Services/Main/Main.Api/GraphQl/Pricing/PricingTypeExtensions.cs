@@ -14,6 +14,7 @@ using Main.Api.GraphQl.Types.Product;
 using Main.Entities.Currency;
 using Main.Modules.Analytics.Abstractions.Charts;
 using Main.Modules.MarketSources.Application.Extensions;
+using MarketSources.Extensions;
 using MarketSources.Interfaces;
 using MediatR;
 using NamedObject.Core.Interfaces;
@@ -84,6 +85,7 @@ public sealed class GqlProductPricingExtensions
 				EndDate = input.EndDate,
 				CurrencyId = input.CurrencyId,
 				Source = input.Source,
+				Roles = (input.Roles ?? []).Combine(),
 				StorageCode = input.StorageCode
 			},
 			cancellationToken);

@@ -6,8 +6,12 @@ using Extensions;
 using Locan.Core.Interfaces;
 using Main.Modules.Analytics.Abstractions.Charts;
 using Main.Modules.Currency.Abstractions.Interfaces;
+using MarketSources.Enums;
+using MarketSources.Extensions;
+using MarketSources.Interfaces;
 using MarketSources.Models;
 using Microsoft.EntityFrameworkCore;
+using NamedObject.Core.Interfaces;
 using Pricing.Entities;
 using Pricing.Entities.Offers;
 using SchemaGeneration.Abstractions;
@@ -18,6 +22,7 @@ public sealed class PriceOfferHistoryChartDataSource(
 	IReadRepository<PriceOfferDailyStat, long> repository,
 	ICurrencyRatesProvider ratesProvider,
 	ICurrencyConverter converter,
+	INamedObjectRegistry<IMarketSource> marketSources,
 	ISchemaGenerator schemaGenerator)
 	: ChartDataSourceNamedObject<PriceOfferHistoryDataPoint, PriceOfferHistoryChartQuery>(schemaGenerator)
 {
@@ -80,8 +85,17 @@ public sealed class PriceOfferHistoryChartDataSource(
 
 		if (queryInput.Source is { } source)
 			query = query.Where(x => x.Source == source);
+		if (queryInput.Roles != MarketSourceRoles.None)
+		{
+			var sources = marketSources.All
+				.Where(x => x.HasAnyRole(queryInput.Roles))
+				.Select(x => x.Key)
+				.ToList();
+			query = query.Where(x => sources.Contains(x.Source));
+		}
+
 		if (queryInput.StorageCode is { } storageCode)
-			query = query.Where(x => x.ForStorage == storageCode);
+			query = query.Where(x => x.ForStorage == storageCode || x.ForStorage == null);
 		if (queryInput.StartDate is { } startDate)
 		{
 			var startDay = DateOnly.FromDateTime(startDate);
