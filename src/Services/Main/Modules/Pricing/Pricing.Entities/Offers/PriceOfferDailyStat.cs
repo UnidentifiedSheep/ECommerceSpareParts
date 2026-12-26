@@ -5,12 +5,14 @@ using MarketSources.Models;
 
 namespace Pricing.Entities.Offers;
 
-public class PriceOfferDailyStat : Entity<PriceOfferDailyStat, PriceOfferDailyStatKey>,
-	ILinqEntity<PriceOfferDailyStat, PriceOfferDailyStatKey>
+public class PriceOfferDailyStat : Entity<PriceOfferDailyStat, long>,
+	ILinqEntity<PriceOfferDailyStat, long>
 {
 	private PriceOfferDailyStat()
 	{
 	}
+
+	public long Id { get; private set; }
 
 	public DateOnly Day { get; private set; }
 
@@ -18,7 +20,7 @@ public class PriceOfferDailyStat : Entity<PriceOfferDailyStat, PriceOfferDailySt
 
 	public MarketSourceKey Source { get; private set; }
 
-	public string ForStorage { get; private set; } = string.Empty;
+	public string? ForStorage { get; private set; }
 
 	public int CurrencyId { get; private set; }
 
@@ -30,27 +32,14 @@ public class PriceOfferDailyStat : Entity<PriceOfferDailyStat, PriceOfferDailySt
 
 	public DateTime LastSeenAt { get; private set; }
 
-	public static Expression<Func<PriceOfferDailyStat, PriceOfferDailyStatKey>> GetKeySelector()
-		=> x => new PriceOfferDailyStatKey(
-			x.ProductId,
-			x.Source,
-			x.ForStorage,
-			x.Day,
-			x.CurrencyId,
-			x.PurchasePrice);
+	public static Expression<Func<PriceOfferDailyStat, long>> GetKeySelector() => x => x.Id;
 
-	public static Expression<Func<PriceOfferDailyStat, bool>> GetEqualityExpression(PriceOfferDailyStatKey key)
-		=> x => x.ProductId == key.ProductId &&
-			x.Source == key.Source &&
-			x.ForStorage == key.ForStorage &&
-			x.Day == key.Day &&
-			x.CurrencyId == key.CurrencyId &&
-			x.PurchasePrice == key.PurchasePrice;
+	public static Expression<Func<PriceOfferDailyStat, bool>> GetEqualityExpression(long key) => x => x.Id == key;
 
 	public static PriceOfferDailyStat Create(
 		int productId,
 		MarketSourceKey source,
-		string forStorage,
+		string? forStorage,
 		int currencyId,
 		decimal purchasePrice,
 		int offersCount,
@@ -82,7 +71,9 @@ public class PriceOfferDailyStat : Entity<PriceOfferDailyStat, PriceOfferDailySt
 			LastSeenAt = left.LastSeenAt > right.LastSeenAt ? left.LastSeenAt : right.LastSeenAt
 		};
 
-	public override PriceOfferDailyStatKey GetId()
+	public override long GetId() => Id;
+
+	public PriceOfferDailyStatKey GetNaturalKey()
 		=> new(
 			ProductId,
 			Source,
@@ -95,10 +86,7 @@ public class PriceOfferDailyStat : Entity<PriceOfferDailyStat, PriceOfferDailySt
 public readonly record struct PriceOfferDailyStatKey(
 	int ProductId,
 	MarketSourceKey Source,
-	string ForStorage,
+	string? ForStorage,
 	DateOnly Day,
 	int CurrencyId,
-	decimal PurchasePrice) : ICompositeKey
-{
-	public object[] ToArray() => [ProductId, Source, ForStorage, Day, CurrencyId, PurchasePrice];
-}
+	decimal PurchasePrice);

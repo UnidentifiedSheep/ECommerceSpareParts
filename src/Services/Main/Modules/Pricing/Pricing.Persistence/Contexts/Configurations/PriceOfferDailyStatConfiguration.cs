@@ -10,17 +10,24 @@ public class PriceOfferDailyStatConfiguration : IEntityTypeConfiguration<PriceOf
 	{
 		builder.ToTable("price_offer_daily_stats", "public");
 
+		builder.HasKey(e => e.Id).HasName("price_offer_daily_stat_pk");
+
 		builder
-			.HasKey(e => new
-			{
-				e.ProductId,
-				e.Source,
-				e.ForStorage,
-				e.Day,
-				e.CurrencyId,
-				e.PurchasePrice
-			})
-			.HasName("price_offer_daily_stat_pk");
+			.HasIndex(
+				e => new
+				{
+					e.ProductId,
+					e.Source,
+					e.ForStorage,
+					e.Day,
+					e.CurrencyId,
+					e.PurchasePrice
+				},
+				"price_offer_daily_stat_natural_key_uq")
+			.IsUnique()
+			.AreNullsDistinct(false);
+
+		builder.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
 
 		builder.HasIndex(e => e.CurrencyId, "price_offer_daily_stat_currency_id_index");
 

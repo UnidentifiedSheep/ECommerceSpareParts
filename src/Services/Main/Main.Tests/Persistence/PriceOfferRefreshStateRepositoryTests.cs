@@ -29,16 +29,17 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 		var state = State(7, TmtrMarketSource.SourceKey, Morning, 12);
 
 		var properties = typeof(PriceOfferRefreshState)
-			.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+			.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+			.Where(property => property.Name != nameof(PriceOfferRefreshState.Id));
 		properties.Should().OnlyContain(
 			property => !IsDefault(property.GetValue(state)),
 			"every property must be filled so that a column forgotten in UpsertStatesAsync is detected");
 
 		var allowed = await Repository.UpsertStatesAsync([state], CancellationToken);
 
-		allowed.Should().BeEquivalentTo([state.GetId()]);
+		allowed.Should().BeEquivalentTo([state.GetNaturalKey()]);
 		var saved = (await GetStatesAsync()).Should().ContainSingle().Subject;
-		saved.Should().BeEquivalentTo(state);
+		saved.Should().BeEquivalentTo(state, options => options.Excluding(x => x.Id));
 	}
 
 	[Fact]
@@ -105,7 +106,7 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 
 		var allowed = await Repository.UpsertStatesAsync([stale, newer, created, otherSource], CancellationToken);
 
-		allowed.Should().BeEquivalentTo([newer.GetId(), created.GetId(), otherSource.GetId()]);
+		allowed.Should().BeEquivalentTo([newer.GetNaturalKey(), created.GetNaturalKey(), otherSource.GetNaturalKey()]);
 		(await GetStatesAsync()).Should().HaveCount(4);
 	}
 
@@ -126,6 +127,26 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 	}
 
 	[Fact]
+	public async Task Upsert_WithoutStorage_UpdatesSameRowAndKeepsStorageRowSeparate()
+	{
+		await Repository.UpsertStatesAsync(
+			[
+				State(1, ArmtekMarketSource.SourceKey, Morning, 1, null),
+				State(1, ArmtekMarketSource.SourceKey, Morning, 7)
+			],
+			CancellationToken);
+
+		var newer = State(1, ArmtekMarketSource.SourceKey, Afternoon, 2, null);
+		var allowed = await Repository.UpsertStatesAsync([newer], CancellationToken);
+
+		allowed.Should().BeEquivalentTo([newer.GetNaturalKey()]);
+		(await GetStatesAsync())
+			.Select(x => (x.StorageCode, x.LastOffersCount))
+			.Should()
+			.BeEquivalentTo([((string?)null, 2), (StorageCode, 7)]);
+	}
+
+	[Fact]
 	public async Task Upsert_Empty_ReturnsEmpty()
 	{
 		var allowed = await Repository.UpsertStatesAsync([], CancellationToken);
@@ -140,9 +161,10 @@ public sealed class PriceOfferRefreshStateRepositoryTests : IntegrationTest
 		int productIndex,
 		MarketSourceKey source,
 		DateTime updatedAt,
-		int offersCount)
+		int offersCount,
+		string? storageCode = StorageCode)
 	{
-		var state = PriceOfferRefreshState.Create(ProductId(productIndex), source, StorageCode);
+		var state = PriceOfferRefreshState.Create(ProductId(productIndex), source, storageCode);
 		state.OffersUpdated(updatedAt, offersCount);
 		return state;
 	}

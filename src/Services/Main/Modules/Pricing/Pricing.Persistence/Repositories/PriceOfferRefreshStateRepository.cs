@@ -9,7 +9,7 @@ using Pricing.Entities.Offers;
 namespace Pricing.Persistence.Repositories;
 
 public class PriceOfferRefreshStateRepository(UnifiedDbContext context, IQueryableExtensions extensions)
-	: LinqRepositoryBase<UnifiedDbContext, PriceOfferRefreshState, PriceOfferRefreshStateKey>(
+	: LinqRepositoryBase<UnifiedDbContext, PriceOfferRefreshState, long>(
 			context,
 			extensions),
 		IPriceOfferRefreshStateRepository
@@ -22,7 +22,7 @@ public class PriceOfferRefreshStateRepository(UnifiedDbContext context, IQueryab
 			return new HashSet<PriceOfferRefreshStateKey>();
 
 		var items = states
-			.GroupBy(x => x.GetId())
+			.GroupBy(x => x.GetNaturalKey())
 			.Select(group => group.MaxBy(x => x.LastOffersUpdatedAt)!)
 			.ToList();
 
@@ -75,6 +75,6 @@ public class PriceOfferRefreshStateRepository(UnifiedDbContext context, IQueryab
 
 		public string Source { get; init; } = null!;
 
-		public string StorageCode { get; init; } = null!;
+		public string? StorageCode { get; init; }
 	}
 }

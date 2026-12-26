@@ -79,15 +79,15 @@ public class GetPriceOptionsForProductHandler(
 						DaysToRefund = option.PriceOffer.DaysToRefund,
 						DeliveryProbability = option.PriceOffer.DeliveryProbability,
 						ExpiresAt = option.PriceOffer.ExpiresAt,
-						DeliveryDate = GetArrivalDate(arrivalDates, option.PriceOffer, option.PriceOffer.DeliveryDays),
+						DeliveryDate = GetArrivalDate(arrivalDates, option, option.PriceOffer.DeliveryDays),
 						GuaranteedDeliveryDate = GetArrivalDate(
 							arrivalDates,
-							option.PriceOffer,
+							option,
 							option.PriceOffer.GuaranteedDeliveryDays),
 						OrderTill = option.PriceOffer.OrderTill,
 						Id = option.PriceOffer.Id,
 						MinimumPurchaseQuantity = option.PriceOffer.MinimumPurchaseQuantity,
-						OfferForStorage = option.PriceOffer.OfferForStorage,
+						OfferForStorage = option.ForStorageCode,
 						ProductId = option.PriceOffer.ProductId,
 						PurchasePrice = option.PriceOffer.PurchasePrice,
 						Source = option.PriceOffer.Source,
@@ -106,17 +106,16 @@ public class GetPriceOptionsForProductHandler(
 		var result = new Dictionary<(MarketSourceKey, string), IReadOnlyDictionary<int, DateTime>>();
 
 		var groups = options
-			.Select(x => x.PriceOffer)
-			.Where(x => x.Source != OurWarehouseMarketSource.SourceKey)
-			.GroupBy(x => (Supplier: x.Source, x.OfferForStorage));
+			.Where(x => x.PriceOffer.Source != OurWarehouseMarketSource.SourceKey)
+			.GroupBy(x => (Supplier: x.PriceOffer.Source, x.ForStorageCode));
 
 		foreach (var group in groups)
 			result[group.Key] = await deliveryEstimator.GetArrivalDatesAsync(
 				group.Key.Supplier,
-				group.Key.OfferForStorage,
+				group.Key.ForStorageCode,
 				now,
 				group
-					.SelectMany(x => new[] { x.DeliveryDays, x.GuaranteedDeliveryDays })
+					.SelectMany(x => new[] { x.PriceOffer.DeliveryDays, x.PriceOffer.GuaranteedDeliveryDays })
 					.Where(x => x.HasValue)
 					.Select(x => x!.Value),
 				cancellationToken);
@@ -126,13 +125,13 @@ public class GetPriceOptionsForProductHandler(
 
 	private static DateTime? GetArrivalDate(
 		Dictionary<(MarketSourceKey, string), IReadOnlyDictionary<int, DateTime>> arrivalDates,
-		PriceOffer offer,
+		ProductPriceOption option,
 		int? deliveryDays)
 	{
 		if (deliveryDays is not { } days)
 			return null;
 
-		return arrivalDates.TryGetValue((offer.Source, offer.OfferForStorage), out var dates) &&
+		return arrivalDates.TryGetValue((option.PriceOffer.Source, option.ForStorageCode), out var dates) &&
 			dates.TryGetValue(days, out var date)
 				? date
 				: null;

@@ -58,7 +58,7 @@ public class SupplierOfferConverterService(
 				.SelectMany(x => new[]
 				{
 					DateOnly.FromDateTime(x.DeliveryInfo!.DeliveryDate),
-					DateOnly.FromDateTime(x.DeliveryInfo.GuaranteedDeliveryDate)
+					DateOnly.FromDateTime(GetGuaranteedDeliveryDate(supplier, x.DeliveryInfo))
 				}),
 			token);
 
@@ -95,9 +95,10 @@ public class SupplierOfferConverterService(
 					supplierOffer.PurchaseInfo.QuantityCoefficient,
 					supplierOffer.PurchaseInfo.DaysToRefund,
 					estimates[DateOnly.FromDateTime(supplierOffer.DeliveryInfo.DeliveryDate)].DeliveryDays,
-					estimates[DateOnly.FromDateTime(supplierOffer.DeliveryInfo.GuaranteedDeliveryDate)].DeliveryDays,
+					estimates[DateOnly.FromDateTime(GetGuaranteedDeliveryDate(supplier, supplierOffer.DeliveryInfo))]
+						.DeliveryDays,
 					supplierOffer.DeliveryInfo.DeliveryProbability,
-					supplierOffer.DeliveryInfo.OrderTill,
+					GetOrderTill(supplier, supplierOffer.DeliveryInfo),
 					expiresAt));
 		}
 
@@ -108,4 +109,12 @@ public class SupplierOfferConverterService(
 			Offers = offers
 		};
 	}
+
+	private static DateTime GetGuaranteedDeliveryDate(MarketSourceKey supplier, DeliveryInfo deliveryInfo)
+		=> deliveryInfo.GuaranteedDeliveryDate ??
+			throw new InvalidOperationException($"Supplier '{supplier}' returned no guaranteed delivery date");
+
+	private static DateTime GetOrderTill(MarketSourceKey supplier, DeliveryInfo deliveryInfo)
+		=> deliveryInfo.OrderTill ??
+			throw new InvalidOperationException($"Supplier '{supplier}' returned no order deadline");
 }

@@ -43,6 +43,23 @@ public abstract class PricingMergeParticipantTestsBase<TParticipant> : ProductMe
 			90,
 			DateTime.UtcNow.AddDays(1),
 			DateTime.UtcNow.AddDays(2));
+
+	protected PriceOffer CompetitorOffer(int productId, string sourceKey)
+		=> PriceOffer.CreateForCompetitor(
+			productId,
+			CurrencyId,
+			100,
+			ArmtekMarketSource.SourceKey,
+			sourceKey,
+			"Warehouse",
+			5,
+			1,
+			1,
+			0,
+			3,
+			null,
+			90,
+			DateTime.UtcNow.AddDays(2));
 }
 
 public sealed class PriceOfferMergeParticipantTests(CombinedContainerFixture fixture)
@@ -66,6 +83,23 @@ public sealed class PriceOfferMergeParticipantTests(CombinedContainerFixture fix
 			.Should()
 			.BeEquivalentTo([unique.Id, targetOffer.Id]);
 		(await LoadAsync<PriceOffer>()).Single(x => x.Id == unique.Id).ProductId.Should().Be(TargetId);
+	}
+
+	[Fact]
+	public async Task WithoutStorage_MovesOffers_AndDropsDuplicatesByKey()
+	{
+		var unique = CompetitorOffer(SourceId, "unique");
+		var duplicate = CompetitorOffer(SourceId, "shared");
+		var targetOffer = CompetitorOffer(TargetId, "shared");
+		await AddAsync(unique, duplicate, targetOffer);
+
+		await MergeAsync();
+
+		(await LoadAsync<PriceOffer>())
+			.Where(x => x.ProductId == TargetId)
+			.Select(x => x.Id)
+			.Should()
+			.BeEquivalentTo([unique.Id, targetOffer.Id]);
 	}
 }
 
@@ -101,7 +135,8 @@ public sealed class PriceCandidateRecalculationMergeParticipantTests(CombinedCon
 	{
 		await AddAsync(
 			Offer(TargetId, StorageCodes[0], "first"),
-			Offer(TargetId, StorageCodes[1], "second"));
+			Offer(TargetId, StorageCodes[1], "second"),
+			CompetitorOffer(TargetId, "competitor"));
 
 		await MergeAsync();
 

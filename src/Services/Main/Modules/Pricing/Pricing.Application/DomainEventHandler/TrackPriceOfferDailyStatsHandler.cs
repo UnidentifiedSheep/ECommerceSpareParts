@@ -24,7 +24,7 @@ public sealed class TrackPriceOfferDailyStatsHandler(IPriceOfferDailyStatReposit
 					group.Key.PurchasePrice,
 					group.Count(),
 					refreshed.SeenAt)))
-			.GroupBy(x => x.GetId())
+			.GroupBy(x => x.GetNaturalKey())
 			.Select(group => group.Aggregate(PriceOfferDailyStat.Merge))
 			.ToList();
 

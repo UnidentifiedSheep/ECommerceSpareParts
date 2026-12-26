@@ -38,6 +38,7 @@ public class PriceOfferRepository(UnifiedDbContext context,
 				PropertiesToIncludeOnUpdate =
 				[
 					nameof(PriceOffer.CurrencyId),
+					nameof(PriceOffer.SourceWarehouseName),
 					nameof(PriceOffer.PurchasePrice),
 					nameof(PriceOffer.AvailableQuantity),
 					nameof(PriceOffer.MinimumPurchaseQuantity),

@@ -8,7 +8,7 @@ using Pricing.Entities.Offers;
 namespace Pricing.Persistence.Repositories;
 
 public class PriceOfferDailyStatRepository(UnifiedDbContext context, IQueryableExtensions extensions)
-	: LinqRepositoryBase<UnifiedDbContext, PriceOfferDailyStat, PriceOfferDailyStatKey>(context, extensions),
+	: LinqRepositoryBase<UnifiedDbContext, PriceOfferDailyStat, long>(context, extensions),
 		IPriceOfferDailyStatRepository
 {
 	public async Task UpsertAsync(

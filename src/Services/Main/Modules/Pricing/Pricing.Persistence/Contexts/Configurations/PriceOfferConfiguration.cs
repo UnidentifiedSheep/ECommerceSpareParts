@@ -12,16 +12,6 @@ public class PriceOfferConfiguration : IEntityTypeConfiguration<PriceOffer>
 
 		builder.HasKey(e => e.Id).HasName("price_offer_pk");
 
-		builder
-			.HasAlternateKey(e => new
-			{
-				e.ProductId,
-				e.Source,
-				e.SourceOfferKey,
-				e.OfferForStorage
-			})
-			.HasName("price_offer_source_source_key_uq");
-
 		builder.HasIndex(
 			e => new
 			{
@@ -48,6 +38,8 @@ public class PriceOfferConfiguration : IEntityTypeConfiguration<PriceOffer>
 		builder.Property(e => e.Source).HasMaxLength(64).HasColumnName("source");
 
 		builder.Property(e => e.SourceOfferKey).HasMaxLength(256).HasColumnName("source_key");
+
+		builder.Property(e => e.SourceWarehouseName).HasMaxLength(256).HasColumnName("source_warehouse_name");
 
 		builder.Property(e => e.AvailableQuantity).HasColumnName("available_quantity");
 

@@ -18,13 +18,15 @@ public class PriceOffer : AuditableEntity<PriceOffer, Guid>, ILinqEntity<PriceOf
 
 	public int CurrencyId { get; private set; }
 
-	public string OfferForStorage { get; private set; } = string.Empty;
+	public string? OfferForStorage { get; private set; }
 
 	public decimal PurchasePrice { get; private set; }
 
 	public MarketSourceKey Source { get; private set; }
 
 	public string SourceOfferKey { get; private set; } = string.Empty;
+
+	public string? SourceWarehouseName { get; private set; }
 
 	public int AvailableQuantity { get; private set; }
 
@@ -116,6 +118,42 @@ public class PriceOffer : AuditableEntity<PriceOffer, Guid>, ILinqEntity<PriceOf
 			OrderTill = null,
 			SourceOccurredAt = occuredAt,
 			ExpiresAt = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc)
+		};
+
+	public static PriceOffer CreateForCompetitor(
+		int productId,
+		int currencyId,
+		decimal price,
+		MarketSourceKey source,
+		string sourceOfferKey,
+		string? sourceWarehouseName,
+		int availableQuantity,
+		int minimumPurchaseQuantity,
+		int quantityCoefficient,
+		int daysToRefund,
+		int? deliveryDays,
+		int? guaranteedDeliveryDays,
+		int deliveryProbability,
+		DateTime expiresAt)
+		=> new()
+		{
+			Id = Guid.NewGuid(),
+			ProductId = productId,
+			OfferForStorage = null,
+			CurrencyId = currencyId,
+			PurchasePrice = price,
+			Source = source,
+			SourceOfferKey = sourceOfferKey,
+			SourceWarehouseName = sourceWarehouseName,
+			AvailableQuantity = availableQuantity,
+			MinimumPurchaseQuantity = minimumPurchaseQuantity,
+			QuantityCoefficient = quantityCoefficient,
+			DaysToRefund = daysToRefund,
+			DeliveryDays = deliveryDays,
+			GuaranteedDeliveryDays = guaranteedDeliveryDays,
+			DeliveryProbability = deliveryProbability,
+			OrderTill = null,
+			ExpiresAt = expiresAt
 		};
 
 	public override Guid GetId() => Id;

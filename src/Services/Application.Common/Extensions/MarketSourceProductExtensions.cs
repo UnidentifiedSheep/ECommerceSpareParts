@@ -18,6 +18,7 @@ public static class MarketSourceProductExtensions
 				.Select(z => new ContractSupplierPositionDto
 				{
 					Id = z.Id,
+					WarehouseName = z.WarehouseName,
 					DeliveryInfo = z.DeliveryInfo == null
 						? null
 						: new ContractDeliveryInfoDto
@@ -59,6 +60,7 @@ public static class MarketSourceProductExtensions
 				.Select(z => new MarketSourcePosition
 				{
 					Id = z.Id,
+					WarehouseName = z.WarehouseName,
 					DeliveryInfo = z.DeliveryInfo == null
 						? null
 						: new DeliveryInfo

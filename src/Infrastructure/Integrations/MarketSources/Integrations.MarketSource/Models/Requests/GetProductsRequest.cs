@@ -2,7 +2,7 @@ namespace Integrations.MarketSource.Models.Requests;
 
 public record GetProductsRequest
 {
-	public required string StorageCode { get; init; }
+	public string? StorageCode { get; init; }
 
 	public required string Number { get; init; }
 

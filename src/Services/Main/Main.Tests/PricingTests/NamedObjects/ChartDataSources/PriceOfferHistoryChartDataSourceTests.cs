@@ -153,7 +153,7 @@ public sealed class PriceOfferHistoryChartDataSourceTests
 
 	private PriceOfferHistoryChartDataSource DataSource()
 	{
-		var repository = new Mock<IReadRepository<PriceOfferDailyStat, PriceOfferDailyStatKey>>();
+		var repository = new Mock<IReadRepository<PriceOfferDailyStat, long>>();
 		repository.Setup(x => x.Query).Returns(_stats.BuildMock());
 		return new PriceOfferHistoryChartDataSource(
 			repository.Object,

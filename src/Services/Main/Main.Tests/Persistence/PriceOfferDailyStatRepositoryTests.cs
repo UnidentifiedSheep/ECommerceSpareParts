@@ -47,7 +47,8 @@ public sealed class PriceOfferDailyStatRepositoryTests : IntegrationTest
 			Stat(Afternoon, 1500.25m, offersCount: 3));
 
 		var properties = typeof(PriceOfferDailyStat)
-			.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+			.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+			.Where(property => property.Name != nameof(PriceOfferDailyStat.Id));
 		properties.Should().OnlyContain(
 			property => !IsDefault(property.GetValue(stat)),
 			"every property must be filled so that a column forgotten in UpsertAsync is detected");
@@ -55,7 +56,7 @@ public sealed class PriceOfferDailyStatRepositoryTests : IntegrationTest
 		await Repository.UpsertAsync([stat], CancellationToken);
 
 		var saved = (await GetStatsAsync()).Should().ContainSingle().Subject;
-		saved.Should().BeEquivalentTo(stat);
+		saved.Should().BeEquivalentTo(stat, options => options.Excluding(x => x.Id));
 	}
 
 	[Fact]
@@ -109,6 +110,17 @@ public sealed class PriceOfferDailyStatRepositoryTests : IntegrationTest
 	}
 
 	[Fact]
+	public async Task Upsert_WithoutStorage_AccumulatesInSameRow()
+	{
+		await Repository.UpsertAsync([StatWithoutStorage(Morning, 2)], CancellationToken);
+		await Repository.UpsertAsync([StatWithoutStorage(Afternoon, 3)], CancellationToken);
+
+		var saved = (await GetStatsAsync()).Should().ContainSingle().Subject;
+		saved.ForStorage.Should().BeNull();
+		saved.OffersCount.Should().Be(5);
+	}
+
+	[Fact]
 	public async Task Upsert_Empty_DoesNothing()
 	{
 		await Repository.UpsertAsync([], CancellationToken);
@@ -129,6 +141,16 @@ public sealed class PriceOfferDailyStatRepositoryTests : IntegrationTest
 			StorageCode,
 			currencyId ?? CurrencyId,
 			price,
+			offersCount,
+			seenAt);
+
+	private PriceOfferDailyStat StatWithoutStorage(DateTime seenAt, int offersCount)
+		=> PriceOfferDailyStat.Create(
+			ProductId,
+			ArmtekMarketSource.SourceKey,
+			null,
+			CurrencyId,
+			1500m,
 			offersCount,
 			seenAt);
 

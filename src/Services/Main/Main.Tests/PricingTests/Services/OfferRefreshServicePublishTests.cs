@@ -52,7 +52,7 @@ public sealed class OfferRefreshServicePublishTests
 				It.IsAny<IReadOnlyCollection<PriceOfferRefreshState>>(),
 				It.IsAny<CancellationToken>()))
 			.ReturnsAsync((IReadOnlyCollection<PriceOfferRefreshState> items, CancellationToken _) =>
-				items.Where(x => x.ProductId == 1).Select(x => x.GetId()).ToHashSet());
+				items.Where(x => x.ProductId == 1).Select(x => x.GetNaturalKey()).ToHashSet());
 		var eventScope = new DomainEventScope();
 
 		var service = new OfferRefreshService(

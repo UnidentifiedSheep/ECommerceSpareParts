@@ -10,14 +10,21 @@ public class PriceOfferRefreshStateConfiguration : IEntityTypeConfiguration<Pric
 	{
 		builder.ToTable("price_offer_refresh_states", "public");
 
+		builder.HasKey(e => e.Id).HasName("price_offer_refresh_state_pk");
+
 		builder
-			.HasKey(e => new
-			{
-				e.ProductId,
-				e.Source,
-				e.StorageCode
-			})
-			.HasName("price_offer_refresh_state_pk");
+			.HasIndex(
+				e => new
+				{
+					e.ProductId,
+					e.Source,
+					e.StorageCode
+				},
+				"price_offer_refresh_state_natural_key_uq")
+			.IsUnique()
+			.AreNullsDistinct(false);
+
+		builder.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
 
 		builder.Property(e => e.ProductId).HasColumnName("product_id");
 

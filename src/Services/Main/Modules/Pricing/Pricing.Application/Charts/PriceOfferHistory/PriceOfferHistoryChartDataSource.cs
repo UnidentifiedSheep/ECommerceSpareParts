@@ -15,7 +15,7 @@ using SchemaGeneration.Abstractions;
 namespace Pricing.Application.Charts.PriceOfferHistory;
 
 public sealed class PriceOfferHistoryChartDataSource(
-	IReadRepository<PriceOfferDailyStat, PriceOfferDailyStatKey> repository,
+	IReadRepository<PriceOfferDailyStat, long> repository,
 	ICurrencyRatesProvider ratesProvider,
 	ICurrencyConverter converter,
 	ISchemaGenerator schemaGenerator)

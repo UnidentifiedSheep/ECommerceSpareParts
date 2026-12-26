@@ -55,6 +55,33 @@ public sealed class SupplierOfferConverterDeliveryDaysTests : IntegrationTest
 		offers["past"].GuaranteedDeliveryDays.Should().Be(0);
 	}
 
+	[Theory]
+	[InlineData(false, true)]
+	[InlineData(true, false)]
+	public async Task Convert_SupplierWithoutRequiredDeliveryData_Throws(bool hasGuaranteedDate, bool hasOrderTill)
+	{
+		var now = DateTime.UtcNow;
+		var position = Position("broken", now.AddDays(3), now.AddDays(5));
+		position = position with
+		{
+			DeliveryInfo = position.DeliveryInfo! with
+			{
+				GuaranteedDeliveryDate = hasGuaranteedDate ? now.AddDays(5) : null,
+				OrderTill = hasOrderTill ? now : null
+			}
+		};
+
+		await FluentActions
+			.Awaiting(() => Scope.ServiceProvider.GetRequiredService<ISupplierOfferConverterService>().ConvertAsync(
+				ProductId,
+				StorageCode,
+				ArmtekMarketSource.SourceKey,
+				[position],
+				CancellationToken))
+			.Should()
+			.ThrowAsync<InvalidOperationException>();
+	}
+
 	private MarketSourcePosition Position(string id, DateTime deliveryDate, DateTime guaranteedDate)
 		=> new()
 		{

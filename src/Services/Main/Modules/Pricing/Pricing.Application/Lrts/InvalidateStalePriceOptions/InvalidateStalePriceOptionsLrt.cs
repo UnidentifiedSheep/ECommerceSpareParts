@@ -66,7 +66,7 @@ public class InvalidateStalePriceOptionsLrt(
 						{
 							x.PriceOfferId,
 							x.PriceOffer.ProductId,
-							x.PriceOffer.OfferForStorage
+							x.ForStorageCode
 						})
 						.ToListAsync(cancellationToken);
 
@@ -80,7 +80,7 @@ public class InvalidateStalePriceOptionsLrt(
 							.Create(
 								new PriceCandidateCalculationState
 								{
-									ProductId = x.ProductId, StorageCode = x.OfferForStorage
+									ProductId = x.ProductId, StorageCode = x.ForStorageCode
 								}))
 						.DistinctBy(x => x.NaturalKey)
 						.ToList();
