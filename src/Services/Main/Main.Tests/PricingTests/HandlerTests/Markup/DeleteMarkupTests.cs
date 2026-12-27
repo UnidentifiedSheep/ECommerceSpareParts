@@ -72,6 +72,9 @@ public sealed class DeleteMarkupTests(CombinedContainerFixture fixture) : Integr
 		var previous = await new MarkupGroupDataBuilder(Faker).BuildAndAddToDb(Context, CancellationToken);
 		var current = await new MarkupGroupDataBuilder(Faker).BuildAndAddToDb(Context, CancellationToken);
 		await SelectGroup(previous.Id);
+		await Scope.ServiceProvider
+			.GetRequiredService<ISettingsService>()
+			.GetOrDefault<PricingSetting>(CancellationToken);
 		var updatedSettings = new PricingSetting(new PricingSettingData { SelectedMarkupId = current.Id });
 		await Context.Set<PricingSetting>()
 			.ExecuteUpdateAsync(

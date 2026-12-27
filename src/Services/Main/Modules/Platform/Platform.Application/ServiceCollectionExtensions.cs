@@ -23,7 +23,6 @@ public static class ServiceCollectionExtensions
 			.WithRegisteredBackplane()
 			.WithSystemTextJsonSerializer();
 
-		services.AddSingleton<ISettingsContainer, SettingsContainer>();
 		services.AddScoped<ISettingsService, SettingsService>();
 		services.AddScoped<IAppLinkBuilder, AppLinkBuilder>();
 

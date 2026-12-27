@@ -1,11 +1,11 @@
 using Application.Common.Attributes;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
-using Application.Common.Interfaces.Settings;
 using Domain.CommonEntities;
 using FluentAssertions;
 using Main.Modules.Platform.Application.Services.Settings;
 using Moq;
+using ZiggyCreatures.Caching.Fusion;
 
 namespace Tests.Platform;
 
@@ -35,11 +35,11 @@ public sealed class SettingsServiceTests
 				CancellationToken>((
 				action,
 				ct) => action(transactionContext.Object, ct));
-		var settingsContainer = new Mock<ISettingsContainer>();
+		using var cache = new FusionCache(new FusionCacheOptions());
 		var service = new SettingsService(
 			repository.Object,
 			transactionService.Object,
-			settingsContainer.Object);
+			cache);
 
 		await service.SetSetting(replacement, TestContext.Current.CancellationToken);
 
@@ -56,7 +56,6 @@ public sealed class SettingsServiceTests
 				It.IsAny<Func<Task>>(),
 				It.IsAny<CancellationToken>()),
 			Times.Never);
-		settingsContainer.Verify(x => x.Set(replacement), Times.Once);
 	}
 
 	private sealed record TestSettingData(int Value);
