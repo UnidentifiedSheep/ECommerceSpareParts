@@ -1,3 +1,4 @@
+using System.Net;
 using Extensions.Options;
 using Integrations.Armtek;
 using Integrations.Armtek.Interfaces;
@@ -7,6 +8,8 @@ using Integrations.MarketSource.Connections;
 using Integrations.MarketSource.Interfaces;
 using Integrations.MarketSource.Settings;
 using Integrations.Tmtr;
+using Integrations.TruckDrive;
+using Integrations.TruckDrive.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -62,6 +65,29 @@ public static class ServiceCollectionExtensions
 		services.AddHttpClient<IArmtekClient, ArmtekClient>().AddDefaultResilenceHandler();
 
 		services.AddScoped<IMarketSourceClient, ArmtekMarketSourceClient>();
+
+		return services;
+	}
+
+	public static IServiceCollection AddTruckDriveIntegration<TConnectionProvider>(this IServiceCollection services)
+		where TConnectionProvider : class, IConnectionProvider<TruckDriveConnection>
+	{
+		services.AddMarketSourceBase();
+		services.TryAddSingleton(TimeProvider.System);
+
+		services.AddScoped<IConnectionProvider<TruckDriveConnection>, TConnectionProvider>();
+
+		services
+			.AddHttpClient<ITruckDriveClient, TruckDriveClient>()
+			.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+			{
+				AutomaticDecompression = DecompressionMethods.All,
+				UseCookies = true
+			})
+			.SetHandlerLifetime(TimeSpan.FromMinutes(30))
+			.AddWebsiteResilenceHandler();
+
+		services.AddScoped<IMarketSourceClient, TruckDriveMarketSourceClient>();
 
 		return services;
 	}

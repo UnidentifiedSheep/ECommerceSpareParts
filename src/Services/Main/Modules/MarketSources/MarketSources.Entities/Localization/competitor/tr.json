@@ -1,0 +1,11 @@
+{
+  "culture": "tr",
+  "messages": {
+    "competitor.truck.drive.setting.name": "TruckDrive rakip ayarları",
+    "competitor.truck.drive.setting.description": "Rakip fiyatlarını truckdrive.ru sitesinden okumak için kullanılan bağlantıyı yönetir.",
+    "competitor.truck.drive.setting.is.enabled.name": "Entegrasyon etkin",
+    "competitor.truck.drive.setting.is.enabled.description": "TruckDrive isteklerini etkinleştirir veya devre dışı bırakır.",
+    "competitor.truck.drive.setting.base.url.name": "Temel URL",
+    "competitor.truck.drive.setting.base.url.description": "TruckDrive sitesinin adresi."
+  }
+}

@@ -392,6 +392,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Search.Reader.Tests", "src\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MarketSources", "src\Infrastructure\MarketSources\MarketSources.csproj", "{5D4B618B-0990-40E5-BCCE-3619C125E01C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Integrations.TruckDrive", "src\Infrastructure\Integrations\MarketSources\Integrations.TruckDrive\Integrations.TruckDrive.csproj", "{84AE9F7E-153D-4701-B256-90273065AD13}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -2166,6 +2168,18 @@ Global
 		{5D4B618B-0990-40E5-BCCE-3619C125E01C}.Release|x64.Build.0 = Release|Any CPU
 		{5D4B618B-0990-40E5-BCCE-3619C125E01C}.Release|x86.ActiveCfg = Release|Any CPU
 		{5D4B618B-0990-40E5-BCCE-3619C125E01C}.Release|x86.Build.0 = Release|Any CPU
+		{84AE9F7E-153D-4701-B256-90273065AD13}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{84AE9F7E-153D-4701-B256-90273065AD13}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{84AE9F7E-153D-4701-B256-90273065AD13}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{84AE9F7E-153D-4701-B256-90273065AD13}.Debug|x64.Build.0 = Debug|Any CPU
+		{84AE9F7E-153D-4701-B256-90273065AD13}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{84AE9F7E-153D-4701-B256-90273065AD13}.Debug|x86.Build.0 = Debug|Any CPU
+		{84AE9F7E-153D-4701-B256-90273065AD13}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{84AE9F7E-153D-4701-B256-90273065AD13}.Release|Any CPU.Build.0 = Release|Any CPU
+		{84AE9F7E-153D-4701-B256-90273065AD13}.Release|x64.ActiveCfg = Release|Any CPU
+		{84AE9F7E-153D-4701-B256-90273065AD13}.Release|x64.Build.0 = Release|Any CPU
+		{84AE9F7E-153D-4701-B256-90273065AD13}.Release|x86.ActiveCfg = Release|Any CPU
+		{84AE9F7E-153D-4701-B256-90273065AD13}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -2360,5 +2374,6 @@ Global
 		{7C33EC4A-4D82-424B-9B01-976B502BCEA3} = {118DE0AC-CF83-45AE-950E-36C6373739B5}
 		{14FA66A0-A812-4A12-9CF6-0A0A5ABCDD96} = {118DE0AC-CF83-45AE-950E-36C6373739B5}
 		{5D4B618B-0990-40E5-BCCE-3619C125E01C} = {F3A52BAB-BDFB-432B-940B-9CFBD752DA8E}
+		{84AE9F7E-153D-4701-B256-90273065AD13} = {4469AF48-D4DF-4280-8DCE-C9B3D3ACC959}
 	EndGlobalSection
 EndGlobal

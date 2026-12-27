@@ -18,12 +18,21 @@ public sealed class GetMarketSourcesTests : ServiceTest
 				ArmtekMarketSource.Name,
 				FavoritPartsMarketSource.Name,
 				TmtrMarketSource.Name,
+				TruckDriveMarketSource.Name,
 				OurWarehouseMarketSource.Name);
 		result.Sources.Select(source => source.Name)
 			.Should()
-			.BeEquivalentTo("Armtek", "Favorit", "TMTR", "Наш склад");
+			.BeEquivalentTo("Armtek", "Favorit", "TMTR", "TruckDrive", "Наш склад");
 		var warehouse = result.Sources.Single(source => source.Key == OurWarehouseMarketSource.SourceKey);
 		warehouse.Roles.Should().ContainSingle().Which.Role.Should().Be(MarketSourceRoles.Own);
+	}
+
+	[Fact]
+	public async Task WithCompetitorRole_ReturnsOnlyCompetitors()
+	{
+		var result = await Mediator.Send(new GetMarketSourcesQuery(MarketSourceRoles.Competitor), CancellationToken);
+
+		result.Sources.Should().ContainSingle().Which.Key.Should().Be(TruckDriveMarketSource.SourceKey);
 	}
 
 	[Fact]

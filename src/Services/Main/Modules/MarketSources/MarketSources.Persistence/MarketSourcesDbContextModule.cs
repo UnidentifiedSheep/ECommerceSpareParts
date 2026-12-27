@@ -1,5 +1,6 @@
 using Domain.CommonEntities;
 using Main.Entities.MarketSources.Settings.MarketSource;
+using Main.Entities.Suppliers.Settings.MarketSource;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Interfaces;
 
@@ -13,5 +14,6 @@ public sealed class MarketSourcesDbContextModule : IDbContextModule
 			.HasDiscriminator(e => e.Key)
 			.HasValue<FavoritSupplierSetting>(FavoritSupplierSetting.SettingName)
 			.HasValue<TmtrSupplierSetting>(TmtrSupplierSetting.SettingName)
-			.HasValue<ArmtekSupplierSetting>(ArmtekSupplierSetting.SettingName);
+			.HasValue<ArmtekSupplierSetting>(ArmtekSupplierSetting.SettingName)
+			.HasValue<TruckDriveCompetitorSetting>(TruckDriveCompetitorSetting.SettingName);
 }

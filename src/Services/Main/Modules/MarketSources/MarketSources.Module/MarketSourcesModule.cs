@@ -5,6 +5,7 @@ using Main.Modules.MarketSources.Application;
 using Main.Modules.MarketSources.Application.Services.Armtek;
 using Main.Modules.MarketSources.Application.Services.Favorite;
 using Main.Modules.MarketSources.Application.Services.Tmtr;
+using Main.Modules.MarketSources.Application.Services.TruckDrive;
 using Main.Modules.MarketSources.Persistence;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +22,8 @@ public sealed class MarketSourcesModule : ModuleBase
 		services
 			.AddFavoriteIntegration<FavoriteConnectionProvider, FavoriteSettingsProvider>()
 			.AddTmtrIntegration<TmtrConnectionProvider, TmtrSettingsProvider>()
-			.AddArmtekIntegration<ArmtekConnectionProvider, ArmtekSettingsProvider>();
+			.AddArmtekIntegration<ArmtekConnectionProvider, ArmtekSettingsProvider>()
+			.AddTruckDriveIntegration<TruckDriveConnectionProvider>();
 		services.AddMarketSourcesPersistence();
 	}
 }

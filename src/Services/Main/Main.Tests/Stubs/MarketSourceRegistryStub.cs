@@ -15,6 +15,7 @@ internal static class MarketSourceRegistryStub
 		new ArmtekMarketSource(),
 		new FavoritPartsMarketSource(),
 		new TmtrMarketSource(),
+		new TruckDriveMarketSource(),
 		new OurWarehouseMarketSource()
 	];
 
