@@ -11,7 +11,7 @@ namespace Main.Modules.Product.Application.Services;
 
 public sealed class ProducerLookupLoader(
 	IReadRepository<Producer, int> producerReadRepository,
-	IReadRepository<ProducerSupplierMapping, int> mappingRepository,
+	IReadRepository<ProducerSourceMapping, int> mappingRepository,
 	IUnitOfWork unitOfWork) : IProducerLookupLoader
 {
 	public Task<IProducerLookup> Load(CancellationToken cancellationToken = default)
@@ -63,22 +63,22 @@ public sealed class ProducerLookupLoader(
 				break;
 		}
 
-		var supplierMappingItems = await mappingRepository
+		var sourceMappingItems = await mappingRepository
 			.Query
 			.Select(x => new
 			{
-				x.Supplier,
+				x.Source,
 				x.NormalizedName,
 				x.ProducerId
 			})
 			.ToListAsync(cancellationToken);
 
-		var supplierMappings = supplierMappingItems.ToDictionary(
-			x => new ProducerSupplierLookupKey(x.Supplier, x.NormalizedName),
+		var sourceMappings = sourceMappingItems.ToDictionary(
+			x => new ProducerSourceLookupKey(x.Source, x.NormalizedName),
 			x => x.ProducerId);
 
-		return new SupplierProducerLookup(
+		return new SourceProducerLookup(
 			new ProducerLookup(producerNamesToIds, aliasesToIds),
-			supplierMappings);
+			sourceMappings);
 	}
 }

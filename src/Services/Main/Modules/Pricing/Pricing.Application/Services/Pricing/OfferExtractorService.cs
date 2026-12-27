@@ -3,6 +3,7 @@ using Integrations.MarketSource.Interfaces;
 using Integrations.MarketSource.Models.Requests;
 using Main.Modules.Product.Abstractions;
 using MarketSources.Enums;
+using MarketSources.Models;
 using Microsoft.Extensions.Logging;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models;
@@ -25,15 +26,13 @@ public class OfferExtractorService(
 	{
 		var clients = await clientFactory.GetAvailableClients(roles, token);
 
-		foreach (var client in clients)
-			if (!await markerService.HasAnyMarkerAsync(
-					client.Source,
-					productId,
-					storageCode,
-					token))
-				return true;
+		var marked = await GetMarkedSourcesAsync(
+			clients,
+			productId,
+			storageCode,
+			token);
 
-		return false;
+		return clients.Any(x => !marked.Contains(x.Source));
 	}
 
 	public async Task<OfferExtractionResult[]> ExtractOffers(
@@ -46,19 +45,50 @@ public class OfferExtractorService(
 		if (clients.Count == 0)
 			return [];
 
-		var tasks = clients
-			.Select(x => GetFromClient(
-				x,
-				productId,
-				storageCode,
-				token))
-			.ToList();
+		var marked = await GetMarkedSourcesAsync(
+			clients,
+			productId,
+			storageCode,
+			token);
+		var references = await GetReferencesAsync(
+			clients.Select(x => x.Source).Where(x => !marked.Contains(x)).ToList(),
+			productId,
+			token);
 
-		return await Task.WhenAll(tasks);
+		return await Task.WhenAll(
+			clients.Select(x => marked.Contains(x.Source)
+				? Task.FromResult(OfferExtractionResult.SkippedByRefreshMarker(x.Source))
+				: GetFromClient(
+					x,
+					references.GetValueOrDefault(x.Source),
+					productId,
+					storageCode,
+					token)));
 	}
+
+	private Task<IReadOnlySet<MarketSourceKey>> GetMarkedSourcesAsync(
+		IReadOnlyCollection<IMarketSourceClient> clients,
+		int productId,
+		string? storageCode,
+		CancellationToken token)
+		=> markerService.GetMarkedSourcesAsync(
+			clients.Select(x => x.Source).ToList(),
+			productId,
+			storageCode,
+			token);
+
+	private async Task<Dictionary<MarketSourceKey, MarketSourceProductReference>> GetReferencesAsync(
+		IReadOnlyCollection<MarketSourceKey> sources,
+		int productId,
+		CancellationToken token)
+		=> sources.Count == 0
+			? []
+			: (await referenceResolver.GetMarketSourceReferencesAsync([productId], sources, token))
+			.ToDictionary(x => x.Source);
 
 	private async Task<OfferExtractionResult> GetFromClient(
 		IMarketSourceClient client,
+		MarketSourceProductReference? reference,
 		int productId,
 		string? storageCode,
 		CancellationToken token)
@@ -67,6 +97,7 @@ public class OfferExtractorService(
 		{
 			return await GetFromClientCore(
 				client,
+				reference,
 				productId,
 				storageCode,
 				token);
@@ -93,17 +124,11 @@ public class OfferExtractorService(
 
 	private async Task<OfferExtractionResult> GetFromClientCore(
 		IMarketSourceClient client,
+		MarketSourceProductReference? reference,
 		int productId,
 		string? storageCode,
 		CancellationToken token)
 	{
-		if (await markerService.HasAnyMarkerAsync(
-				client.Source,
-				productId,
-				storageCode,
-				token))
-			return OfferExtractionResult.SkippedByRefreshMarker(client.Source);
-
 		var result = await distributedLockProvider.TryExecuteWithLock(
 			CacheKeys.Offer.Lock.Key(
 				client.Source,
@@ -119,12 +144,7 @@ public class OfferExtractorService(
 						ct))
 					return OfferExtractionResult.SkippedByRefreshMarker(client.Source);
 
-				var references = await referenceResolver.GetSupplierReferencesAsync(
-					[productId],
-					client.Source,
-					ct);
-
-				if (references.Count == 0)
+				if (reference is null)
 				{
 					await markerService.MarkAsFailedAsync(
 						client.Source,
@@ -133,15 +153,13 @@ public class OfferExtractorService(
 					return OfferExtractionResult.NoReference(client.Source);
 				}
 
-				var reference = references[0];
-
 				var response = await client.GetProductsAsync(
 					new GetProductsRequest
 					{
 						StorageCode = storageCode,
-						Brand = reference.SupplierProducerName,
+						Brand = reference.SourceProducerName,
 						Number = reference.Sku,
-						ShowAnalogues = storageCode is not null
+						ShowAnalogues = true
 					},
 					ct);
 
@@ -153,6 +171,15 @@ public class OfferExtractorService(
 						storageCode);
 					return OfferExtractionResult.RequestFailed(client.Source);
 				}
+
+				if (!reference.IsMapped && response.Value.All(x => x.Positions.Count == 0))
+					logger.LogWarning(
+						"Source returned no offers for a producer without mapping. " +
+						"Source: {Source}, ProductId: {ProductId}, Producer: {ProducerName}, Sku: {Sku}",
+						client.Source,
+						productId,
+						reference.SourceProducerName,
+						reference.Sku);
 
 				await markerService.MarkAsOkAsync(
 					client.Source,

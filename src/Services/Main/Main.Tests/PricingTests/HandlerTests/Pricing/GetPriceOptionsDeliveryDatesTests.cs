@@ -30,6 +30,8 @@ public sealed class GetPriceOptionsDeliveryDatesTests : IntegrationTest
 {
 	private const string Version = "current";
 
+	private readonly Mock<ISender> _sender = new(MockBehavior.Strict);
+
 	public GetPriceOptionsDeliveryDatesTests(CombinedContainerFixture fixture) : base(fixture)
 	{
 		RegisterBasicContext<ProductTestContext>();
@@ -76,12 +78,21 @@ public sealed class GetPriceOptionsDeliveryDatesTests : IntegrationTest
 		offer.GuaranteedDeliveryDate.Should().BeNull();
 	}
 
+	[Fact]
+	public async Task Handle_QueuesCompetitorRefresh()
+	{
+		await HandleAsync();
+
+		_sender.Verify(
+			x => x.Send(new RefreshOffersCommand(ProductId, null, true), It.IsAny<CancellationToken>()),
+			Times.Once);
+	}
+
 	private async Task<GetPriceOptionsForProductResult> HandleAsync()
 	{
-		var sender = new Mock<ISender>(MockBehavior.Strict);
-		sender.Setup(x => x.Send(It.IsAny<RefreshOffersCommand>(), It.IsAny<CancellationToken>()))
+		_sender.Setup(x => x.Send(It.IsAny<RefreshOffersCommand>(), It.IsAny<CancellationToken>()))
 			.ReturnsAsync(new RefreshOffersResult([]));
-		sender.Setup(x => x.Send(It.IsAny<CalculateCandidatesCommand>(), It.IsAny<CancellationToken>()))
+		_sender.Setup(x => x.Send(It.IsAny<CalculateCandidatesCommand>(), It.IsAny<CancellationToken>()))
 			.ReturnsAsync(Unit.Value);
 		var converter = new Mock<ICurrencyConverter>();
 		converter
@@ -101,7 +112,7 @@ public sealed class GetPriceOptionsDeliveryDatesTests : IntegrationTest
 			.ReturnsAsync(new PricingSetting(new PricingSettingData()));
 
 		return await new GetPriceOptionsForProductHandler(
-				sender.Object,
+				_sender.Object,
 				Scope.ServiceProvider.GetRequiredService<IReadRepository<ProductPriceOption, Guid>>(),
 				converter.Object,
 				markup.Object,

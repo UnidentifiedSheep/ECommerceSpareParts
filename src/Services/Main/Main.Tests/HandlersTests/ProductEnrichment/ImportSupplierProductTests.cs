@@ -1,4 +1,4 @@
-using Contracts.Models.Supplier;
+using Contracts.Models.MarketSource;
 using FluentAssertions;
 using Main.Entities.Product.Product.Enrichment;
 using Main.Modules.Product.Application.Commands.ProductEnrichment;
@@ -197,11 +197,11 @@ public class ImportSupplierProductTests(CombinedContainerFixture fixture) : Inte
 			.OrderBy(x => x.Id)
 			.ToListAsync();
 
-	private static ContractSupplierProductDto CreateProduct(
+	private static ContractMarketSourceProductDto CreateProduct(
 		string number,
 		string brand,
 		IReadOnlyList<string> names,
-		IReadOnlyList<ContractSupplierProductDto>? analogues = null)
+		IReadOnlyList<ContractMarketSourceProductDto>? analogues = null)
 		=> new()
 		{
 			Id = Guid.NewGuid().ToString(),

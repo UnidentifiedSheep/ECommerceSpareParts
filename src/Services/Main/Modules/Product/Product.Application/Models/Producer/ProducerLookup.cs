@@ -19,7 +19,7 @@ public class ProducerLookup(
 		new Dictionary<string, int>(),
 		new Dictionary<string, int>());
 
-	public int? ResolveId(string producer, MarketSourceKey? supplier = null)
+	public int? ResolveId(string producer, MarketSourceKey? source = null)
 	{
 		if (string.IsNullOrWhiteSpace(producer))
 			return null;

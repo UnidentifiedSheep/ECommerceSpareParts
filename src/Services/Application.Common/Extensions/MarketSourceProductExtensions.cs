@@ -1,11 +1,11 @@
-using Contracts.Models.Supplier;
+using Contracts.Models.MarketSource;
 using Integrations.MarketSource.Models;
 
 namespace Application.Common.Extensions;
 
 public static class MarketSourceProductExtensions
 {
-	public static ContractSupplierProductDto ToContract(this MarketSourceProduct product)
+	public static ContractMarketSourceProductDto ToContract(this MarketSourceProduct product)
 		=> new()
 		{
 			Id = product.Id,
@@ -15,7 +15,7 @@ public static class MarketSourceProductExtensions
 			Analogues = product.Analogues.Select(z => z.ToContract()).ToList(),
 			Positions = product
 				.Positions
-				.Select(z => new ContractSupplierPositionDto
+				.Select(z => new ContractMarketSourcePositionDto
 				{
 					Id = z.Id,
 					WarehouseName = z.WarehouseName,
@@ -47,7 +47,7 @@ public static class MarketSourceProductExtensions
 				.ToList()
 		};
 
-	public static MarketSourceProduct FromContract(this ContractSupplierProductDto product)
+	public static MarketSourceProduct FromContract(this ContractMarketSourceProductDto product)
 		=> new()
 		{
 			Id = product.Id,
@@ -90,10 +90,10 @@ public static class MarketSourceProductExtensions
 		};
 
 	public static IReadOnlyList<MarketSourceProduct> FromContract(
-		this IEnumerable<ContractSupplierProductDto> products)
+		this IEnumerable<ContractMarketSourceProductDto> products)
 		=> products.Select(FromContract).ToList();
 
-	public static IReadOnlyList<ContractSupplierProductDto> ToContract(
+	public static IReadOnlyList<ContractMarketSourceProductDto> ToContract(
 		this IEnumerable<MarketSourceProduct> products)
 		=> products.Select(ToContract).ToList();
 }

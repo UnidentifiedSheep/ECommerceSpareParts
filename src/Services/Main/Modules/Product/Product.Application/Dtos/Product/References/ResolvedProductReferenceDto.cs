@@ -17,6 +17,6 @@ public record ResolvedProductReferenceDto
 	[JsonPropertyName("producerName")]
 	public required string ProducerName { get; init; }
 
-	[JsonPropertyName("supplier")]
-	public MarketSourceKey? Supplier { get; init; }
+	[JsonPropertyName("source")]
+	public MarketSourceKey? Source { get; init; }
 }

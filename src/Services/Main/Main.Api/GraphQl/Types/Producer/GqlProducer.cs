@@ -37,12 +37,12 @@ public record GqlProducer
 		CancellationToken cancellationToken)
 		=> await loader.LoadAsync(Id, cancellationToken) ?? [];
 
-	[GraphQLName("supplierMappings")]
-	public async Task<List<GqlProducerSupplierMapping>> GetSupplierMappingsAsync(
-		IProducerSupplierMappingsByIdDataLoader loader,
+	[GraphQLName("sourceMappings")]
+	public async Task<List<GqlProducerSourceMapping>> GetSourceMappingsAsync(
+		IProducerSourceMappingsByIdDataLoader loader,
 		CancellationToken cancellationToken)
 		=> (await loader.LoadAsync(Id, cancellationToken) ?? [])
-			.Select(x => new GqlProducerSupplierMapping(x))
+			.Select(x => new GqlProducerSourceMapping(x))
 			.ToList();
 
 	private async Task<ProducerDto> GetProducerAsync(

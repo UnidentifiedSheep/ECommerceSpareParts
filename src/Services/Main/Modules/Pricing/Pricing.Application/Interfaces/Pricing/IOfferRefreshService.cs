@@ -20,6 +20,12 @@ public interface IOfferRefreshService
 		IReadOnlyList<OfferExtractionResult> extracted,
 		CancellationToken token = default);
 
+	Task<IReadOnlyList<PriceOffer>> RefreshCompetitorOffersAsync(
+		DateTime extractedAt,
+		MarketSourceKey source,
+		IReadOnlyDictionary<int, IReadOnlyList<MarketSourcePosition>> positions,
+		CancellationToken token = default);
+
 	Task<IReadOnlyList<PriceOffer>> RefreshOffersAsync(
 		int productId,
 		string storageCode,

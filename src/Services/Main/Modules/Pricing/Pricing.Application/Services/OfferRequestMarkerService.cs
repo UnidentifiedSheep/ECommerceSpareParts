@@ -15,18 +15,43 @@ public class OfferRequestMarkerService(ISettingsService settingsService, ICache 
 		int productId,
 		string? storageCode,
 		CancellationToken token)
-		=> (await cache.KeyExistsAsync(
-			[
-				CacheKeys.Offer.Failed.Key(
-					source,
-					productId,
-					storageCode),
-				CacheKeys.Offer.Ok.Key(
-					source,
-					productId,
-					storageCode)
-			],
-			token)).Any(x => x.Value);
+		=> (await GetMarkedSourcesAsync(
+			[source],
+			productId,
+			storageCode,
+			token)).Contains(source);
+
+	public async Task<IReadOnlySet<MarketSourceKey>> GetMarkedSourcesAsync(
+		IReadOnlyCollection<MarketSourceKey> sources,
+		int productId,
+		string? storageCode,
+		CancellationToken token)
+	{
+		if (sources.Count == 0)
+			return new HashSet<MarketSourceKey>();
+
+		var keys = sources
+			.Distinct()
+			.ToDictionary(
+				x => x,
+				x => new[]
+				{
+					CacheKeys.Offer.Failed.Key(
+						x,
+						productId,
+						storageCode),
+					CacheKeys.Offer.Ok.Key(
+						x,
+						productId,
+						storageCode)
+				});
+		var exists = await cache.KeyExistsAsync(keys.Values.SelectMany(x => x), token);
+
+		return keys
+			.Where(x => x.Value.Any(key => exists[key]))
+			.Select(x => x.Key)
+			.ToHashSet();
+	}
 
 	public async Task MarkAsOkAsync(
 		MarketSourceKey source,

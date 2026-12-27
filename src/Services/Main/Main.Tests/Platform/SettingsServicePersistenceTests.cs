@@ -15,9 +15,6 @@ public sealed class SettingsServicePersistenceTests(CombinedContainerFixture fix
 {
 	private ISettingsService SettingsService => Scope.ServiceProvider.GetRequiredService<ISettingsService>();
 
-	private ISettingsContainer SettingsContainer
-		=> Scope.ServiceProvider.GetRequiredService<ISettingsContainer>();
-
 	private MessageBrokerStub MessageBroker
 		=> (MessageBrokerStub)Scope.ServiceProvider.GetRequiredService<IPublishEndpoint>();
 
@@ -28,41 +25,17 @@ public sealed class SettingsServicePersistenceTests(CombinedContainerFixture fix
 			.ToList();
 
 	[Fact]
-	public async Task LoadAsync_EmptyDatabase_MarksContainerAsLoaded()
-	{
-		await SettingsService.LoadAsync(CancellationToken);
-
-		SettingsContainer.Loaded.Should().BeTrue();
-		SettingsContainer.TryGet<TmtrSupplierSetting>(out _).Should().BeFalse();
-	}
-
-	[Fact]
-	public async Task LoadAsync_PersistedSetting_LoadsMaterializedRuntimeType()
-	{
-		await AddAsync(42);
-		Context.ChangeTracker.Clear();
-
-		await SettingsService.LoadAsync(CancellationToken);
-
-		var loaded = SettingsContainer.Get<TmtrSupplierSetting>();
-		loaded.Should().BeOfType<TmtrSupplierSetting>();
-		loaded.Data.BaseUrl.Should().Be(Url(42));
-		(await Context.Set<TmtrSupplierSetting>().AsNoTracking().SingleAsync(CancellationToken))
-			.Should()
-			.BeOfType<TmtrSupplierSetting>();
-	}
-
-	[Fact]
-	public async Task SetSetting_MissingSetting_InsertsAndCachesIt()
+	public async Task SetSetting_MissingSetting_InsertsItAndRefreshesCache()
 	{
 		var setting = Create(10);
+		await SettingsService.GetOrDefault<TmtrSupplierSetting>(CancellationToken);
 
 		await SettingsService.SetSetting(setting, CancellationToken);
 
 		var persisted =
 			await Context.Set<TmtrSupplierSetting>().AsNoTracking().SingleAsync(CancellationToken);
 		persisted.Data.BaseUrl.Should().Be(Url(10));
-		SettingsContainer.Get<TmtrSupplierSetting>().Should().BeSameAs(setting);
+		(await ReadUrlAsync()).Should().Be(Url(10));
 		AssertPublishedEvent(Create(10).Json);
 	}
 
@@ -89,103 +62,103 @@ public sealed class SettingsServicePersistenceTests(CombinedContainerFixture fix
 	}
 
 	[Fact]
-	public async Task SetSetting_ExistingSetting_UpdatesWithoutDuplicateAndCachesInput()
+	public async Task SetSetting_ExistingSetting_UpdatesWithoutDuplicateAndRefreshesCache()
 	{
 		await AddAsync(10);
 		Context.ChangeTracker.Clear();
 		var replacement = Create(20);
+		(await ReadUrlAsync()).Should().Be(Url(10));
 
 		await SettingsService.SetSetting(replacement, CancellationToken);
 
 		var persisted =
 			await Context.Set<TmtrSupplierSetting>().AsNoTracking().SingleAsync(CancellationToken);
 		persisted.Data.BaseUrl.Should().Be(Url(20));
-		SettingsContainer.Get<TmtrSupplierSetting>().Should().BeSameAs(replacement);
+		(await ReadUrlAsync()).Should().Be(Url(20));
 		AssertPublishedEvent(Create(20).Json);
 	}
 
 	[Fact]
-	public async Task GetOrDefault_CachedSetting_ReturnsItWithoutDatabaseAccess()
+	public async Task GetOrDefault_PersistedSetting_ReturnsCachedValueUntilInvalidated()
 	{
-		var cached = Create(30);
-		SettingsContainer.Set(cached);
+		await AddAsync(40);
+		Context.ChangeTracker.Clear();
+		(await ReadUrlAsync()).Should().Be(Url(40));
+		await UpdateInDatabaseAsync(50);
 
+		(await ReadUrlAsync()).Should().Be(Url(40));
+		await SettingsService.InvalidateAsync(CancellationToken);
+		(await ReadUrlAsync()).Should().Be(Url(50));
+
+		TmtrEvents.Should().BeEmpty();
+	}
+
+	[Fact]
+	public async Task GetOrDefault_MissingSetting_ReturnsDefaultWithoutSaving()
+	{
 		var result = await SettingsService.GetOrDefault<TmtrSupplierSetting>(CancellationToken);
 
-		result.Should().BeSameAs(cached);
+		result.Data.Should().Be(TmtrSupplierSetting.Default.Data);
 		(await Context.Set<TmtrSupplierSetting>().CountAsync(CancellationToken)).Should().Be(0);
 		TmtrEvents.Should().BeEmpty();
 	}
 
 	[Fact]
-	public async Task GetOrDefault_PersistedSetting_LoadsAndCachesIt()
+	public async Task GetOrDefault_DifferentSettingsInParallelInOneScope_DoesNotFail()
 	{
 		await AddAsync(40);
 		Context.ChangeTracker.Clear();
 
-		var result = await SettingsService.GetOrDefault<TmtrSupplierSetting>(CancellationToken);
+		for (var i = 0; i < 20; i++)
+		{
+			await SettingsService.InvalidateAsync(CancellationToken);
 
-		result.Data.BaseUrl.Should().Be(Url(40));
-		SettingsContainer.Get<TmtrSupplierSetting>().Should().BeSameAs(result);
-		TmtrEvents.Should().BeEmpty();
+			var tmtr = SettingsService.GetOrDefault<TmtrSupplierSetting>(CancellationToken);
+			var armtek = SettingsService.GetOrDefault<ArmtekSupplierSetting>(CancellationToken);
+			var favorit = SettingsService.GetOrDefault<FavoritSupplierSetting>(CancellationToken);
+			await Task.WhenAll(tmtr, armtek, favorit);
+
+			(await tmtr).Data.BaseUrl.Should().Be(Url(40));
+			(await armtek).Data.IsEnabled.Should().BeFalse();
+			(await favorit).Data.IsEnabled.Should().BeFalse();
+		}
 	}
 
 	[Fact]
-	public async Task GetOrDefault_MissingSetting_PersistsCachesAndPublishesDefault()
+	public async Task GetFromDatabaseOrDefault_BypassesCachedAndTrackedValues()
 	{
-		var result = await SettingsService.GetOrDefault<TmtrSupplierSetting>(CancellationToken);
+		var tracked = await AddAsync(10);
+		await ReadUrlAsync();
+		await UpdateInDatabaseAsync(20);
 
-		result.Data.Should().Be(TmtrSupplierSetting.Default.Data);
-		var persisted =
-			await Context.Set<TmtrSupplierSetting>().AsNoTracking().SingleAsync(CancellationToken);
-		persisted.Data.Should().Be(TmtrSupplierSetting.Default.Data);
-		SettingsContainer.Get<TmtrSupplierSetting>().Should().BeSameAs(result);
-		AssertPublishedEvent(TmtrSupplierSetting.Default.Json);
-	}
-
-	[Fact]
-	public async Task GetOrDefault_DirectRead_BypassesCachedAndTrackedValuesWithoutUpdatingCache()
-	{
-		var stale = await AddAsync(10);
-		SettingsContainer.Set(stale);
-		var replacement = Create(20);
-		await Context.Set<TmtrSupplierSetting>()
-			.ExecuteUpdateAsync(
-				update => update.SetProperty(x => x.Json, replacement.Json),
-				CancellationToken);
-
-		var result = await SettingsService.GetOrDefault<TmtrSupplierSetting>(true, CancellationToken);
+		var result = await SettingsService.GetFromDatabaseOrDefault<TmtrSupplierSetting>(CancellationToken);
 
 		result.Data.BaseUrl.Should().Be(Url(20));
-		result.Should().NotBeSameAs(stale);
-		stale.Data.BaseUrl.Should().Be(Url(10));
-		SettingsContainer.Get<TmtrSupplierSetting>().Should().BeSameAs(stale);
+		tracked.Data.BaseUrl.Should().Be(Url(10));
+		(await ReadUrlAsync()).Should().Be(Url(10));
 		TmtrEvents.Should().BeEmpty();
 	}
 
 	[Fact]
-	public async Task GetOrDefault_DirectRead_WhenSettingExistsOnlyInCache_ReturnsDefault()
+	public async Task GetFromDatabaseOrDefault_MissingSetting_ReturnsDefaultWithoutSaving()
 	{
-		var cached = Create(30);
-		SettingsContainer.Set(cached);
-
-		var result = await SettingsService.GetOrDefault<TmtrSupplierSetting>(true, CancellationToken);
+		var result = await SettingsService.GetFromDatabaseOrDefault<TmtrSupplierSetting>(CancellationToken);
 
 		result.Data.Should().Be(TmtrSupplierSetting.Default.Data);
-		SettingsContainer.Get<TmtrSupplierSetting>().Should().BeSameAs(cached);
 		(await Context.Set<TmtrSupplierSetting>().CountAsync(CancellationToken)).Should().Be(0);
 		TmtrEvents.Should().BeEmpty();
 	}
 
-	[Fact]
-	public async Task GetOrDefault_DirectRead_MissingSetting_ReturnsDefaultWithoutSavingOrCaching()
-	{
-		var result = await SettingsService.GetOrDefault<TmtrSupplierSetting>(true, CancellationToken);
+	private async Task<string?> ReadUrlAsync()
+		=> (await SettingsService.GetOrDefault<TmtrSupplierSetting>(CancellationToken)).Data.BaseUrl;
 
-		result.Data.Should().Be(TmtrSupplierSetting.Default.Data);
-		SettingsContainer.TryGet<TmtrSupplierSetting>(out _).Should().BeFalse();
-		(await Context.Set<TmtrSupplierSetting>().CountAsync(CancellationToken)).Should().Be(0);
-		TmtrEvents.Should().BeEmpty();
+	private Task UpdateInDatabaseAsync(int value)
+	{
+		var json = Create(value).Json;
+		return Context.Set<TmtrSupplierSetting>()
+			.ExecuteUpdateAsync(
+				update => update.SetProperty(x => x.Json, json),
+				CancellationToken);
 	}
 
 	private static string Url(int value) => $"https://app-{value}.example";

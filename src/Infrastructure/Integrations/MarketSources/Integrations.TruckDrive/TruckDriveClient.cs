@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Json;
 using Extensions.Options;
 using Integrations.Client.Core;
@@ -14,6 +15,10 @@ public class TruckDriveClient(
 	IConnectionProvider<TruckDriveConnection> connectionProvider,
 	ProjectJsonOptions jsonOptions) : ClientBase(jsonOptions), ITruckDriveClient
 {
+	private const int ProductPageSize = 1;
+
+	private const int AnaloguesPageSize = 500;
+
 	private static readonly KeyValuePair<string, string>[] ControlParameters =
 	[
 		new("cp_controltype", "zw_productoffers.ascx"),
@@ -44,7 +49,6 @@ public class TruckDriveClient(
 		new("cp_ignoreinstanceid", "false"),
 		new("cp_productpage", "/details/"),
 		new("cp_searchpage", "/offers/"),
-		new("cp_pagesize", "1"),
 		new("cp_isprimary", "true"),
 		new("cp_instanceid", "offers")
 	];
@@ -52,6 +56,7 @@ public class TruckDriveClient(
 	public async Task<Response<TruckDriveOffersPage>> GetOffersAsync(
 		string number,
 		string brand,
+		bool withAnalogues,
 		CancellationToken token = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(number);
@@ -59,14 +64,26 @@ public class TruckDriveClient(
 
 		var connection = await connectionProvider.GetConnectionAsync(token);
 
-		var page = await LoadOffersAsync(connection, number, brand, token);
+		var pageSize = withAnalogues ? AnaloguesPageSize : ProductPageSize;
+
+		var page = await LoadOffersAsync(
+			connection,
+			number,
+			brand,
+			pageSize,
+			token);
 		if (page is not { Success: true, Value.Status: TruckDrivePageStatus.PricesHidden })
 			return page;
 
 		var visit = await OpenGuestSessionAsync(connection, token);
 
 		return visit.Success
-			? await LoadOffersAsync(connection, number, brand, token)
+			? await LoadOffersAsync(
+				connection,
+				number,
+				brand,
+				pageSize,
+				token)
 			: Response<TruckDriveOffersPage>.FromFail(visit);
 	}
 
@@ -93,10 +110,11 @@ public class TruckDriveClient(
 		TruckDriveConnection connection,
 		string number,
 		string brand,
+		int pageSize,
 		CancellationToken token)
 	{
 		using var request = CreateRequest(HttpMethod.Post, connection, "/mvcget/ajax/LoadControl/");
-		request.Content = CreateOffersContent(number, brand);
+		request.Content = CreateOffersContent(number, brand, pageSize);
 
 		var page = await SendPageRequestAsync(request, token);
 
@@ -122,11 +140,12 @@ public class TruckDriveClient(
 			: Response<string>.Fail(response.StatusCode, response.ReasonPhrase);
 	}
 
-	private static MultipartFormDataContent CreateOffersContent(string number, string brand)
+	private static MultipartFormDataContent CreateOffersContent(string number, string brand, int pageSize)
 	{
+		var perPage = pageSize.ToString(CultureInfo.InvariantCulture);
 		var rawUrl = $"/offers/?search_searchstring={Uri.EscapeDataString(number)}" +
 			$"&search_brandname={Uri.EscapeDataString(brand)}" +
-			"&search_searchtype=1&tab-search-line=search-by-articles&offers_productoffers_perpage=1";
+			$"&search_searchtype=1&tab-search-line=search-by-articles&offers_productoffers_perpage={perPage}";
 
 		KeyValuePair<string, string>[] searchParameters =
 		[
@@ -135,7 +154,8 @@ public class TruckDriveClient(
 			new("search_brandname", brand),
 			new("search_searchtype", "1"),
 			new("tab-search-line", "search-by-articles"),
-			new("offers_productoffers_perpage", "1")
+			new("offers_productoffers_perpage", perPage),
+			new("cp_pagesize", perPage)
 		];
 
 		var content = new MultipartFormDataContent();

@@ -5,8 +5,8 @@ using Main.Api.GraphQl.Types.Inputs.Producer;
 using Main.Api.GraphQl.Types.Producer;
 using Main.Modules.Product.Application.Commands.ProducerAliases;
 using Main.Modules.Product.Application.Commands.ProducerAliases.AddAlias;
-using Main.Modules.Product.Application.Commands.ProducerSupplierMappings;
-using Main.Modules.Product.Application.Commands.ProducerSupplierMappings.CreateProducerSupplierMapping;
+using Main.Modules.Product.Application.Commands.ProducerSourceMappings;
+using Main.Modules.Product.Application.Commands.ProducerSourceMappings.CreateProducerSourceMapping;
 using Main.Modules.Product.Application.Commands.Producers;
 using Main.Modules.Product.Application.Commands.Producers.CreateProducer;
 using Main.Modules.Product.Application.Commands.Producers.EditProducer;
@@ -72,27 +72,27 @@ public sealed class ProducerMutations
 		return new GqlProducer(input.ProducerId);
 	}
 
-	[GraphQLName("createSupplierMapping")]
+	[GraphQLName("createSourceMapping")]
 	[RequireAllPermissions(PermissionCodes.PRODUCERS_EDIT)]
-	public async Task<GqlProducerSupplierMapping> CreateSupplierMappingAsync(
-		GqlCreateProducerSupplierMappingInput input,
+	public async Task<GqlProducerSourceMapping> CreateSourceMappingAsync(
+		GqlCreateProducerSourceMappingInput input,
 		ISender sender,
 		CancellationToken cancellationToken)
 	{
 		var result = await sender.Send(
-			new CreateProducerSupplierMappingCommand(input.ToDto()),
+			new CreateProducerSourceMappingCommand(input.ToDto()),
 			cancellationToken);
-		return new GqlProducerSupplierMapping(result.ProducerSupplierMapping);
+		return new GqlProducerSourceMapping(result.ProducerSourceMapping);
 	}
 
-	[GraphQLName("deleteSupplierMapping")]
+	[GraphQLName("deleteSourceMapping")]
 	[RequireAllPermissions(PermissionCodes.PRODUCERS_EDIT)]
-	public async Task<bool> DeleteSupplierMappingAsync(
+	public async Task<bool> DeleteSourceMappingAsync(
 		int id,
 		ISender sender,
 		CancellationToken cancellationToken)
 	{
-		await sender.Send(new DeleteProducerSupplierMappingCommand(id), cancellationToken);
+		await sender.Send(new DeleteProducerSourceMappingCommand(id), cancellationToken);
 		return true;
 	}
 }

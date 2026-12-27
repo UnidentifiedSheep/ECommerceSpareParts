@@ -4,7 +4,7 @@ using Application.Common.Interfaces.Projections;
 using Main.Entities.Product.Producer;
 using Main.Modules.Product.Application.Dtos.Producer;
 using Main.Modules.Product.Application.Dtos.Producer.Aliases;
-using Main.Modules.Product.Application.Dtos.Producer.SupplierMappings;
+using Main.Modules.Product.Application.Dtos.Producer.SourceMappings;
 
 namespace Main.Modules.Product.Application.Projections;
 
@@ -32,15 +32,15 @@ public sealed class
 
 [Lifetime(Lifetime.Singleton)]
 public sealed class
-	ProducerSupplierMappingDtoProjectionProvider : ProjectionProviderBase<ProducerSupplierMapping,
-	ProducerSupplierMappingDto>
+	ProducerSourceMappingDtoProjectionProvider : ProjectionProviderBase<ProducerSourceMapping,
+	ProducerSourceMappingDto>
 {
-	public override Expression<Func<ProducerSupplierMapping, ProducerSupplierMappingDto>>
-		Projection { get; } = x => new ProducerSupplierMappingDto
+	public override Expression<Func<ProducerSourceMapping, ProducerSourceMappingDto>>
+		Projection { get; } = x => new ProducerSourceMappingDto
 	{
 		Id = x.Id,
 		ProducerId = x.ProducerId,
-		Supplier = x.Supplier,
-		SupplierProducerName = x.Name
+		Source = x.Source,
+		SourceProducerName = x.Name
 	};
 }

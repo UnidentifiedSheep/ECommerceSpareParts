@@ -7,5 +7,5 @@ namespace Main.Modules.Platform.Application.Consumer;
 public class SettingUpdatedConsumer(ISettingsService settingsService) : IConsumer<SettingUpdatedEvent>
 {
 	public async Task Consume(ConsumeContext<SettingUpdatedEvent> context)
-		=> await settingsService.LoadAsync();
+		=> await settingsService.InvalidateAsync(context.CancellationToken);
 }

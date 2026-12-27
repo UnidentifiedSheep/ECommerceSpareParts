@@ -27,8 +27,8 @@ public class ProducerConfiguration : IEntityTypeConfiguration<Entities.Product.P
 			.UsePropertyAccessMode(PropertyAccessMode.Field);
 
 		builder
-			.Navigation(e => e.SupplierMappings)
-			.HasField("_supplierMappings")
+			.Navigation(e => e.SourceMappings)
+			.HasField("_sourceMappings")
 			.UsePropertyAccessMode(PropertyAccessMode.Field);
 	}
 }

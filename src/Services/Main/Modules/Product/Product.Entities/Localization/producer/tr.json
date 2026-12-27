@@ -15,10 +15,10 @@
     "producer.duplicate.name.in.batch": "Pakette yinelenen ad var.",
     "producer.other.name.duplicate.in.batch": "Pakette yinelenen ek üretici adı var.",
     "producer.other.name.producer.not.found.in.batch": "Ek ad için üretici bulunamadı.",
-    "producer.supplier.mapping.already.exists": "Bu tedarikçi üretici adı için bir eşleme/referans zaten var.",
-    "producer.supplier.mapping.not.found": "Belirtilen üretici için tedarikçi eşlemesi/referansı bulunamadı.",
-    "producer.supplier.mapping.duplicate.in.batch": "Pakette yinelenen tedarikçi eşlemesi var.",
-    "producer.supplier.mapping.producer.not.found.in.batch": "Tedarikçi eşlemesi için üretici bulunamadı.",
-    "producer.supplier.mapping.supplier.producer.name.required": "Tedarikçideki üretici adı boş olmamalıdır."
+    "producer.source.mapping.already.exists": "Bu kaynak ve üretici adı için bir eşleme zaten var.",
+    "producer.source.mapping.not.found": "Belirtilen üretici için kaynak eşlemesi bulunamadı.",
+    "producer.source.mapping.duplicate.in.batch": "Pakette yinelenen kaynak eşlemesi var.",
+    "producer.source.mapping.producer.not.found.in.batch": "Kaynak eşlemesi için üretici bulunamadı.",
+    "producer.source.mapping.source.producer.name.required": "Kaynaktaki üretici adı boş olmamalıdır."
   }
 }

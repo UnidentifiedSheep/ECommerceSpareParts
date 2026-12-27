@@ -34,16 +34,6 @@ public class OfferRefreshService(
 	{
 		var successful = extracted.Where(x => x is { IsSuccess: true, Offer: not null }).ToList();
 
-		var events = successful
-			.Select(x => new SupplierProductsRequestedEvent
-			{
-				Supplier = x.Source,
-				OccurredAt = extractedAt,
-				RequestedStorageCode = storageCode,
-				Products = [x.Offer!.ToContract()]
-			})
-			.ToList();
-
 		var supplierPositions = successful
 			.GroupBy(x => x.Source)
 			.ToDictionary(
@@ -57,7 +47,7 @@ public class OfferRefreshService(
 			supplierPositions,
 			token);
 
-		integrationEventScope.AddRange(events);
+		PublishProductsRequested(extractedAt, storageCode, successful);
 
 		return offers;
 	}
@@ -68,60 +58,86 @@ public class OfferRefreshService(
 		IReadOnlyList<OfferExtractionResult> extracted,
 		CancellationToken token = default)
 	{
-		var positions = extracted
-			.Where(x => x.IsSuccess || x.Status == OfferExtractionStatus.ReturnedEmpty)
-			.ToDictionary(x => x.Source, x => x.Offer?.Positions ?? []);
+		var offers = new List<PriceOffer>();
 
+		foreach (var result in extracted.Where(x => x.IsSuccess || x.Status == OfferExtractionStatus.ReturnedEmpty))
+			offers.AddRange(
+				await RefreshCompetitorOffersAsync(
+					extractedAt,
+					result.Source,
+					new Dictionary<int, IReadOnlyList<MarketSourcePosition>>
+					{
+						[productId] = result.Offer?.Positions ?? []
+					},
+					token));
+
+		PublishProductsRequested(
+			extractedAt,
+			null,
+			extracted.Where(x => x is { IsSuccess: true, Offer: not null }));
+
+		return offers;
+	}
+
+	public async Task<IReadOnlyList<PriceOffer>> RefreshCompetitorOffersAsync(
+		DateTime extractedAt,
+		MarketSourceKey source,
+		IReadOnlyDictionary<int, IReadOnlyList<MarketSourcePosition>> positions,
+		CancellationToken token = default)
+	{
 		if (positions.Count == 0)
 			return [];
 
 		var allowed = await UpsertStatesAsync(
 			extractedAt,
 			null,
-			positions.Select(x => (productId, x.Key, x.Value.Count)),
+			positions.Select(x => (x.Key, source, x.Value.Count)),
 			token);
 
-		var refreshedSources = positions.Keys
-			.Where(x => allowed.Contains(new PriceOfferRefreshStateKey(productId, x, null)))
+		var refreshed = positions.Keys
+			.Where(x => allowed.Contains(new PriceOfferRefreshStateKey(x, source, null)))
 			.ToList();
 
-		if (refreshedSources.Count == 0)
+		if (refreshed.Count == 0)
 			return [];
 
 		var offers = new List<PriceOffer>();
 		var notFoundCurrencies = new HashSet<string>();
 
-		foreach (var source in refreshedSources)
+		foreach (var productId in refreshed)
 		{
 			var result = await competitorConverterService.ConvertAsync(
 				productId,
 				source,
-				positions[source],
+				positions[productId],
 				token);
 
 			offers.AddRange(result.Offers);
 			notFoundCurrencies.UnionWith(result.NotFoundCurrencies);
+
+			await offerRepository.DeleteOffersAsync(
+				productId,
+				null,
+				[source],
+				token);
 		}
 
 		LogNotFoundCurrencies(notFoundCurrencies);
 
-		await offerRepository.DeleteOffersAsync(
-			productId,
+		if (offers.Count != 0)
+			await offerRepository.UpsertOffersAsync(offers, token);
+
+		PublishRefreshed(
 			null,
-			refreshedSources,
+			source,
+			offers,
+			extractedAt);
+
+		await markerService.MarkAsOkAsync(
+			refreshed,
+			source,
+			null,
 			token);
-
-		if (offers.Count == 0)
-			return [];
-
-		await offerRepository.UpsertOffersAsync(offers, token);
-
-		foreach (var source in refreshedSources)
-			PublishRefreshed(
-				null,
-				source,
-				offers,
-				extractedAt);
 
 		return offers;
 	}
@@ -310,6 +326,21 @@ public class OfferRefreshService(
 
 		return await stateRepository.UpsertStatesAsync(states, token);
 	}
+
+	private void PublishProductsRequested(
+		DateTime extractedAt,
+		string? storageCode,
+		IEnumerable<OfferExtractionResult> successful)
+		=> integrationEventScope.AddRange(
+			successful
+				.Select(x => new MarketSourceProductsRequestedEvent
+				{
+					Source = x.Source,
+					OccurredAt = extractedAt,
+					RequestedStorageCode = storageCode,
+					Products = [x.Offer!.ToContract()]
+				})
+				.ToList());
 
 	private void PublishRefreshed(
 		string? storageCode,

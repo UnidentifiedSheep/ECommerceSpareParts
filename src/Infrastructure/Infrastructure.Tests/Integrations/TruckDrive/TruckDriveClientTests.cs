@@ -23,13 +23,27 @@ public sealed class TruckDriveClientTests
 	{
 		_handler.Enqueue(VisiblePrices);
 
-		var response = await CreateClient().GetOffersAsync("A152", "M-FILTER", CancellationToken);
+		var response = await CreateClient().GetOffersAsync("A152", "M-FILTER", false, CancellationToken);
 
 		Assert.Equal(TruckDrivePageStatus.Found, response.ValueOrThrow.Status);
 		var request = Assert.Single(_handler.Requests);
 		Assert.Equal("POST /mvcget/ajax/LoadControl/", request.Line);
 		Assert.Contains("name=\"search_brandname\"", request.Body);
 		Assert.Contains("search_searchstring=A152&search_brandname=M-FILTER", request.Body);
+	}
+
+	[Theory]
+	[InlineData(false, "1")]
+	[InlineData(true, "500")]
+	public async Task GetOffersAsync_PageSizeDependsOnAnalogues(bool withAnalogues, string pageSize)
+	{
+		_handler.Enqueue(VisiblePrices);
+
+		await CreateClient().GetOffersAsync("A152", "M-FILTER", withAnalogues, CancellationToken);
+
+		var body = Assert.Single(_handler.Requests).Body.ReplaceLineEndings("\n");
+		Assert.Contains($"name=\"cp_pagesize\"\n\n{pageSize}\n", body);
+		Assert.Contains($"name=\"offers_productoffers_perpage\"\n\n{pageSize}\n", body);
 	}
 
 	[Fact]
@@ -39,7 +53,7 @@ public sealed class TruckDriveClientTests
 		_handler.Enqueue("<html></html>");
 		_handler.Enqueue(VisiblePrices);
 
-		var response = await CreateClient().GetOffersAsync("A152", "M-FILTER", CancellationToken);
+		var response = await CreateClient().GetOffersAsync("A152", "M-FILTER", false, CancellationToken);
 
 		Assert.Equal(TruckDrivePageStatus.Found, response.ValueOrThrow.Status);
 		Assert.Equal(
@@ -54,7 +68,7 @@ public sealed class TruckDriveClientTests
 		_handler.Enqueue("<html></html>");
 		_handler.Enqueue(HiddenPrices);
 
-		var response = await CreateClient().GetOffersAsync("A152", "M-FILTER", CancellationToken);
+		var response = await CreateClient().GetOffersAsync("A152", "M-FILTER", false, CancellationToken);
 
 		Assert.Equal(TruckDrivePageStatus.PricesHidden, response.ValueOrThrow.Status);
 		Assert.Equal(3, _handler.Requests.Count);
@@ -65,7 +79,7 @@ public sealed class TruckDriveClientTests
 	{
 		_handler.Enqueue("denied", HttpStatusCode.Forbidden);
 
-		var response = await CreateClient().GetOffersAsync("A152", "M-FILTER", CancellationToken);
+		var response = await CreateClient().GetOffersAsync("A152", "M-FILTER", false, CancellationToken);
 
 		Assert.False(response.Success);
 		Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);

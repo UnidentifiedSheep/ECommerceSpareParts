@@ -15,10 +15,10 @@
     "producer.duplicate.name.in.batch": "Дубликат производителя в батче",
     "producer.other.name.duplicate.in.batch": "Дубликат дополнительного названия производителя в батче.",
     "producer.other.name.producer.not.found.in.batch": "Не удалось найти производителя для дополнительного названия.",
-    "producer.supplier.mapping.already.exists": "Для данного поставщика и названия производителя уже есть маппинг/референс.",
-    "producer.supplier.mapping.not.found": "Не удалось найти маппинг/референс поставщика для указанного производителя.",
-    "producer.supplier.mapping.duplicate.in.batch": "Дубликат сопоставления поставщика в батче.",
-    "producer.supplier.mapping.producer.not.found.in.batch": "Не удалось найти производителя для сопоставления с поставщиком.",
-    "producer.supplier.mapping.supplier.producer.name.required": "Название производителя у поставщика не должно быть пустым."
+    "producer.source.mapping.already.exists": "Для данного источника и названия производителя уже есть сопоставление.",
+    "producer.source.mapping.not.found": "Не удалось найти сопоставление с источником для указанного производителя.",
+    "producer.source.mapping.duplicate.in.batch": "Дубликат сопоставления с источником в батче.",
+    "producer.source.mapping.producer.not.found.in.batch": "Не удалось найти производителя для сопоставления с источником.",
+    "producer.source.mapping.source.producer.name.required": "Название производителя в источнике не должно быть пустым."
   }
 }

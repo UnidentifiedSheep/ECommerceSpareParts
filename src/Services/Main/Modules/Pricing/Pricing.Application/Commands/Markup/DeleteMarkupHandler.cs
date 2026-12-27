@@ -33,7 +33,7 @@ public sealed class DeleteMarkupHandler(
 		var group = await repository.GetById(request.Id, cancellationToken)
 			?? throw new MarkupGroupNotFoundException(request.Id);
 
-		var settings = await settingsService.GetOrDefault<PricingSetting>(true, cancellationToken);
+		var settings = await settingsService.GetFromDatabaseOrDefault<PricingSetting>(cancellationToken);
 		if (settings.Data.SelectedMarkupId == group.Id)
 			throw new CurrenMarkupGroupCanNotBeDeletedException();
 

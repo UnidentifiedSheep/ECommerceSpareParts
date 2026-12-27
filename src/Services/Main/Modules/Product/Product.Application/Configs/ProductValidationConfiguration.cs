@@ -32,10 +32,10 @@ public static class ProductValidationConfiguration
 			.OnAlreadyExists(input
 				=> new ProductEanAlreadyExistsException(input.Values[0].ProductId, input.Values[0].Ean));
 
-		errors.For(ProducerSupplierMappingKeys.SupplierName)
-			.OnAlreadyExists(input => new ProducersSupplierMappingAlreadyExistsException(
+		errors.For(ProducerSourceMappingKeys.SourceName)
+			.OnAlreadyExists(input => new ProducersSourceMappingAlreadyExistsException(
 				input.Values[0].NormalizedName,
-				input.Values[0].Supplier));
+				input.Values[0].Source));
 
 		errors.For(ProductCharacteristicKeys.CharacteristicId)
 			.OnAlreadyExists(input => new CharacteristicInUseException(input.Values[0]));

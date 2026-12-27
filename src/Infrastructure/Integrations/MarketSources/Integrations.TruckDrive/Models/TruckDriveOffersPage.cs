@@ -7,4 +7,6 @@ public record TruckDriveOffersPage
 	public string? ProductName { get; init; }
 
 	public IReadOnlyList<TruckDriveOffer> Offers { get; init; } = [];
+
+	public IReadOnlyList<TruckDriveAnalogue> Analogues { get; init; } = [];
 }

@@ -1,10 +1,15 @@
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Interfaces.Services;
+using Application.Common.Models;
+using Application.Common.Querying;
 using FluentAssertions;
 using Integrations.MarketSource.Models;
 using Main.Entities.Logistics.Statistics;
+using Main.Entities.Product.Producer;
+using Main.Entities.Product.Product;
 using Main.Modules.Currency.Abstractions.Interfaces;
+using Main.Modules.Product.Abstractions.Events;
 using MarketSources.Enums;
 using MarketSources.Models;
 using MassTransit;
@@ -106,7 +111,60 @@ public sealed class CompetitorOffersTests : IntegrationTest
 	}
 
 	[Fact]
-	public async Task GetOffers_ReturnsActualCompetitorOffersOrderedByConvertedPrice()
+	public async Task Refresh_PublishesProductsOnlyForSuccessfulResponse()
+	{
+		await RefreshAsync(OfferExtractionResult.ReturnedEmpty(Source));
+		Broker.PublishedMessagesOfType<MarketSourceProductsRequestedEvent>().Should().BeEmpty();
+
+		await RefreshAsync(Extracted(Position("moscow", 100m, 6, 9)));
+
+		var published = Broker.PublishedMessagesOfType<MarketSourceProductsRequestedEvent>()
+			.Should()
+			.ContainSingle()
+			.Subject;
+		published.Source.Should().Be(Source);
+		published.RequestedStorageCode.Should().BeNull();
+	}
+
+	[Fact]
+	public async Task ApplyProducts_WithoutStorage_SavesAnaloguesAsCompetitorOffersAndMarksThem()
+	{
+		var products = GetContext<ProductTestContext>().Products.Take(2).ToList();
+		var producers = await Context.Set<Producer>()
+			.AsNoTracking()
+			.ToDictionaryAsync(x => x.Id, x => x.Name, CancellationToken);
+		var analogue = CreateProduct(products[1], [Position("analogue", 80m, 3, null)], []);
+		var root = CreateProduct(products[0], [Position("root", 100m, 6, 9)], [analogue]);
+
+		await Mediator.Send(
+			new ApplyMarketSourceProductsCommand(DateTime.UtcNow, Source, null, [root]),
+			CancellationToken);
+
+		var offers = await GetOffersAsync();
+		offers.Should().OnlyContain(x => x.OfferForStorage == null && x.Source == Source);
+		offers.Select(x => (x.ProductId, x.PurchasePrice))
+			.Should()
+			.BeEquivalentTo([(products[0].Id, 100m), (products[1].Id, 80m)]);
+		var markers = Scope.ServiceProvider.GetRequiredService<IOfferRequestMarkerService>();
+		(await markers.HasAnyMarkerAsync(Source, products[1].Id, null, CancellationToken)).Should().BeTrue();
+
+		MarketSourceProduct CreateProduct(
+			Product product,
+			IReadOnlyList<MarketSourcePosition> positions,
+			IReadOnlyList<MarketSourceProduct> analogues)
+			=> new()
+			{
+				Id = string.Empty,
+				Number = product.Sku.Value,
+				Brand = producers[product.ProducerId],
+				Names = [],
+				Analogues = analogues,
+				Positions = positions
+			};
+	}
+
+	[Fact]
+	public async Task GetOffers_ReturnsActualCompetitorOffersOrderedByPrice()
 	{
 		await AddSupplierOfferAsync();
 		await RefreshAsync(Extracted(Position("expensive", 120m, 8, null), Position("cheap", 100m, 6, 9)));
@@ -120,11 +178,7 @@ public sealed class CompetitorOffersTests : IntegrationTest
 				It.IsAny<CancellationToken>()))
 			.ReturnsAsync((decimal price, int _, int _, CancellationToken _) => price * 2);
 
-		var result = await new GetCompetitorOffersHandler(
-				Mock.Of<ISender>(),
-				Scope.ServiceProvider.GetRequiredService<IReadRepository<PriceOffer, Guid>>(),
-				converter.Object)
-			.Handle(new GetCompetitorOffersQuery(ProductId, otherCurrencyId), CancellationToken);
+		var result = await GetCompetitorOffersAsync(converter.Object, otherCurrencyId);
 
 		var today = DateTime.UtcNow.Date;
 		result.Offers
@@ -133,6 +187,92 @@ public sealed class CompetitorOffersTests : IntegrationTest
 			.Equal(
 				("Warehouse cheap", 200m, otherCurrencyId, today.AddDays(6), today.AddDays(9)),
 				("Warehouse expensive", 240m, otherCurrencyId, today.AddDays(8), null));
+	}
+
+	[Fact]
+	public async Task GetOffers_FiltersBySource()
+	{
+		await AddCompetitorOfferAsync("First", 100m, CurrencyId);
+		await AddCompetitorOfferAsync("Second", 90m, CurrencyId);
+
+		var filtered = await GetCompetitorOffersAsync(sources: [new MarketSourceKey("First")]);
+		var all = await GetCompetitorOffersAsync();
+
+		filtered.Offers.Should().ContainSingle().Which.Source.Value.Should().Be("First");
+		all.Offers.Should().HaveCount(2);
+	}
+
+	[Theory]
+	[InlineData("purchasePrice")]
+	[InlineData("availableQuantity")]
+	[InlineData("deliveryDays")]
+	[InlineData("guaranteedDeliveryDays")]
+	[InlineData("deliveryProbability")]
+	[InlineData("source")]
+	[InlineData("updatedAt")]
+	public async Task GetOffers_SupportsEverySortField(string field)
+	{
+		await AddCompetitorOfferAsync("First", 100m, CurrencyId);
+
+		var result = await GetCompetitorOffersAsync(sortBy: [new SortExpression(field)]);
+
+		result.Offers.Should().ContainSingle();
+	}
+
+	[Fact]
+	public async Task GetOffers_SortsAndPaginates()
+	{
+		await AddCompetitorOfferAsync("First", 100m, CurrencyId);
+		await AddCompetitorOfferAsync("Second", 50m, CurrencyId);
+		await AddCompetitorOfferAsync("Third", 120m, CurrencyId);
+		SortExpression[] sortBy = [new("purchasePrice", true)];
+
+		var first = await GetCompetitorOffersAsync(pagination: new Pagination(0, 2), sortBy: sortBy);
+		var second = await GetCompetitorOffersAsync(pagination: new Pagination(1, 2), sortBy: sortBy);
+
+		first.Offers.Select(x => x.Source.Value).Should().Equal("Third", "First");
+		second.Offers.Select(x => x.Source.Value).Should().Equal("Second");
+	}
+
+	private Task<GetCompetitorOffersResult> GetCompetitorOffersAsync(
+		ICurrencyConverter? converter = null,
+		int? currencyId = null,
+		IReadOnlyCollection<MarketSourceKey>? sources = null,
+		Pagination? pagination = null,
+		IReadOnlyCollection<SortExpression>? sortBy = null)
+		=> new GetCompetitorOffersHandler(
+				Mock.Of<ISender>(),
+				Scope.ServiceProvider.GetRequiredService<IReadRepository<PriceOffer, Guid>>(),
+				converter ?? Mock.Of<ICurrencyConverter>())
+			.Handle(
+				new GetCompetitorOffersQuery(
+					ProductId,
+					currencyId ?? CurrencyId,
+					sources ?? [],
+					pagination,
+					sortBy ?? []),
+				CancellationToken);
+
+	private async Task AddCompetitorOfferAsync(string source, decimal price, int currencyId)
+	{
+		await Context.AddAsync(
+			PriceOffer.CreateForCompetitor(
+				ProductId,
+				currencyId,
+				price,
+				new MarketSourceKey(source),
+				"offer",
+				null,
+				1,
+				1,
+				1,
+				0,
+				1,
+				null,
+				95,
+				DateTime.UtcNow.AddDays(1)),
+			CancellationToken);
+		await Context.SaveChangesAsync(CancellationToken);
 	}
 
 	private async Task RefreshAsync(OfferExtractionResult extracted)

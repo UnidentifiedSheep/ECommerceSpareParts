@@ -14,10 +14,10 @@ public static partial class TruckDriveOffersParser
 	{
 		using var document = new HtmlParser().ParseDocument(html);
 
-		var products = document
+		var items = document
 			.QuerySelectorAll(".catalog-products-table__product-item")
-			.Where(x => x.Closest(AnaloguesSelector) == null)
-			.ToList();
+			.ToLookup(x => x.Closest(AnaloguesSelector) != null);
+		var products = items[false].ToList();
 
 		if (products.Count == 0)
 			return HasNoResults(document)
@@ -28,7 +28,31 @@ public static partial class TruckDriveOffersParser
 			return CreatePage(TruckDrivePageStatus.Unrecognized);
 
 		var product = products.FirstOrDefault(x => IsRequested(x, number, brand));
-		return product == null ? CreatePage(TruckDrivePageStatus.NotFound) : ParseProduct(product);
+		if (product == null)
+			return CreatePage(TruckDrivePageStatus.NotFound);
+
+		var page = ParseProduct(product);
+		return page.Status == TruckDrivePageStatus.Found
+			? page with { Analogues = items[true].Select(ParseAnalogue).OfType<TruckDriveAnalogue>().ToList() }
+			: page;
+	}
+
+	private static TruckDriveAnalogue? ParseAnalogue(IElement product)
+	{
+		if (GetBrand(product) is not { Length: > 0 } brand || GetNumber(product) is not { } number)
+			return null;
+
+		var page = ParseProduct(product);
+
+		return page.Status == TruckDrivePageStatus.Found
+			? new TruckDriveAnalogue
+			{
+				Number = number,
+				Brand = brand,
+				ProductName = page.ProductName,
+				Offers = page.Offers
+			}
+			: null;
 	}
 
 	private static TruckDriveOffersPage ParseProduct(IElement product)
