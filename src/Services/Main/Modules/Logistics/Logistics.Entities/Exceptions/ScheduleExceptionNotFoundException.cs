@@ -1,9 +1,9 @@
-using Enums;
 using Exceptions.Base.Localized;
+using MarketSources.Models;
 
 namespace Main.Entities.Logistics.Exceptions;
 
-public class ScheduleExceptionNotFoundException(Supplier supplier, string storageCode, DateOnly date)
+public class ScheduleExceptionNotFoundException(MarketSourceKey supplier, string storageCode, DateOnly date)
 	: LocalizedNotFoundException(
 		DeliveryScheduleExceptionNotFoundMessage.Instance,
 		new

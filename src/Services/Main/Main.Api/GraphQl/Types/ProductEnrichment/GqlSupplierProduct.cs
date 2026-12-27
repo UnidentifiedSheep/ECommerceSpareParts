@@ -1,8 +1,8 @@
-using Enums;
 using HotChocolate;
 using HotChocolate.Types.Composite;
 using Main.Api.GraphQl.DataLoaders;
 using Main.Modules.Product.Application.Dtos.Product.Enrichment;
+using MarketSources.Models;
 
 namespace Main.Api.GraphQl.Types.ProductEnrichment;
 
@@ -25,7 +25,7 @@ public record GqlSupplierProduct(
 	public Guid? CandidateId => SupplierProductDto.CandidateId;
 
 	[GraphQLName("supplier")]
-	public Supplier Supplier => SupplierProductDto.Supplier;
+	public MarketSourceKey Supplier => SupplierProductDto.Supplier;
 
 	[GraphQLName("names")]
 	public IReadOnlyList<GqlSupplierProductName> Names

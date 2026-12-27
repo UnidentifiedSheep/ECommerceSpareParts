@@ -3,13 +3,18 @@ using Domain.Validation;
 using FluentValidation;
 using Main.Entities.Logistics;
 using Main.Entities.Logistics.Schedule;
+using MarketSources.Enums;
+using MarketSources.Interfaces;
+using NamedObject.Core.Interfaces;
 
 namespace Main.Modules.Logistics.Application.Commands.DeliverySchedules.CreateDeliverySchedule;
 
 public class CreateDeliveryScheduleValidation : AbstractValidator<CreateDeliveryScheduleCommand>
 {
-	public CreateDeliveryScheduleValidation()
+	public CreateDeliveryScheduleValidation(INamedObjectRegistry<IMarketSource> marketSources)
 	{
+		RuleFor(x => x.Supplier).MarketSourceWithRole(marketSources, MarketSourceRoles.Supplier);
+
 		RuleFor(x => x.StorageCode)
 			.Must(x => !string.IsNullOrWhiteSpace(x))
 			.WithLocalizableError(DeliveryScheduleStorageCodeNotEmptyMessage.Instance)

@@ -2,42 +2,37 @@ using System.Linq.Expressions;
 using Domain;
 using Domain.Interfaces;
 using Domain.Validation;
-using Pricing.Entities.Enums;
+using MarketSources.Models;
 
 namespace Pricing.Entities.Offers;
 
-public class PriceOfferRefreshState : Entity<PriceOfferRefreshState, PriceOfferRefreshStateKey>,
-	ILinqEntity<PriceOfferRefreshState, PriceOfferRefreshStateKey>
+public class PriceOfferRefreshState : Entity<PriceOfferRefreshState, long>,
+	ILinqEntity<PriceOfferRefreshState, long>
 {
 	private PriceOfferRefreshState()
 	{
 	}
 
+	public long Id { get; private set; }
+
 	public int ProductId { get; private set; }
 
-	public PriceOfferSource Source { get; private set; }
+	public MarketSourceKey Source { get; private set; }
 
-	public string StorageCode { get; private set; } = null!;
+	public string? StorageCode { get; private set; }
 
 	public DateTime? LastOffersUpdatedAt { get; private set; }
 
 	public int LastOffersCount { get; private set; }
 
-	public static Expression<Func<PriceOfferRefreshState, PriceOfferRefreshStateKey>> GetKeySelector()
-		=> x =>
-			new PriceOfferRefreshStateKey(
-				x.ProductId,
-				x.Source,
-				x.StorageCode);
-	public static Expression<Func<PriceOfferRefreshState, bool>>
-		GetEqualityExpression(PriceOfferRefreshStateKey key)
-		=> x => x.ProductId == key.ProductId &&
-			x.Source == key.Source && x.StorageCode == key.StorageCode;
+	public static Expression<Func<PriceOfferRefreshState, long>> GetKeySelector() => x => x.Id;
+
+	public static Expression<Func<PriceOfferRefreshState, bool>> GetEqualityExpression(long key) => x => x.Id == key;
 
 	public static PriceOfferRefreshState Create(
 		int productId,
-		PriceOfferSource source,
-		string storageCode)
+		MarketSourceKey source,
+		string? storageCode)
 		=> new()
 		{
 			ProductId = productId,
@@ -53,15 +48,13 @@ public class PriceOfferRefreshState : Entity<PriceOfferRefreshState, PriceOfferR
 		LastOffersUpdatedAt = offersUpdatedAt;
 	}
 
-	public override PriceOfferRefreshStateKey GetId()
+	public override long GetId() => Id;
+
+	public PriceOfferRefreshStateKey GetNaturalKey()
 		=> new(
 			ProductId,
 			Source,
 			StorageCode);
 }
 
-public readonly record struct PriceOfferRefreshStateKey(int ProductId, PriceOfferSource Source, string StorageCode)
-	: ICompositeKey
-{
-	public object[] ToArray() => [ProductId, Source, StorageCode];
-}
+public readonly record struct PriceOfferRefreshStateKey(int ProductId, MarketSourceKey Source, string? StorageCode);

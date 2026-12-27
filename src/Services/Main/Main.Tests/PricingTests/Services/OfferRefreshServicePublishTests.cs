@@ -1,9 +1,10 @@
 using Application.Common.Interfaces.Events;
 using Application.Common.Services.Events;
 using Bogus;
-using Enums;
 using FluentAssertions;
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Pricing.Abstractions.Events;
@@ -11,7 +12,6 @@ using Pricing.Application.Interfaces.Persistence;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models;
 using Pricing.Application.Services;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Tests.PricingTests.DataBuilders.Offers;
 
@@ -26,22 +26,22 @@ public sealed class OfferRefreshServicePublishTests
 	public async Task RefreshOffers_PublishesOnlySupplierOffersOfRequestedStorage()
 	{
 		var faker = new Faker();
-		var supplierOffer = Offer(faker, 1, PriceOfferSource.Armtek, StorageCode);
-		var otherStorageOffer = Offer(faker, 1, PriceOfferSource.Armtek, "other");
-		var warehouseOffer = Offer(faker, 1, PriceOfferSource.OurWarehouse, StorageCode);
+		var supplierOffer = Offer(faker, 1, ArmtekMarketSource.SourceKey, StorageCode);
+		var otherStorageOffer = Offer(faker, 1, ArmtekMarketSource.SourceKey, "other");
+		var warehouseOffer = Offer(faker, 1, OurWarehouseMarketSource.SourceKey, StorageCode);
 
 		var converter = new Mock<ISupplierOfferConverterService>();
 		converter
 			.Setup(x => x.ConvertAsync(
 				1,
 				StorageCode,
-				It.IsAny<IReadOnlyDictionary<Supplier, IReadOnlyList<SupplierPosition>>>(),
+				It.IsAny<IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>>>(),
 				It.IsAny<CancellationToken>()))
 			.ReturnsAsync(
 			[
-				new SupplierOfferConversionResult
+				new OfferConversionResult
 				{
-					Supplier = Supplier.Armtek,
+					Source = ArmtekMarketSource.SourceKey,
 					Offers = [supplierOffer, otherStorageOffer, warehouseOffer],
 					NotFoundCurrencies = []
 				}
@@ -52,33 +52,34 @@ public sealed class OfferRefreshServicePublishTests
 				It.IsAny<IReadOnlyCollection<PriceOfferRefreshState>>(),
 				It.IsAny<CancellationToken>()))
 			.ReturnsAsync((IReadOnlyCollection<PriceOfferRefreshState> items, CancellationToken _) =>
-				items.Where(x => x.ProductId == 1).Select(x => x.GetId()).ToHashSet());
+				items.Where(x => x.ProductId == 1).Select(x => x.GetNaturalKey()).ToHashSet());
 		var eventScope = new DomainEventScope();
 
 		var service = new OfferRefreshService(
 			converter.Object,
+			Mock.Of<ICompetitorOfferConverterService>(),
 			Mock.Of<IPriceOfferRepository>(),
 			Mock.Of<IIntegrationEventScope>(),
 			states.Object,
-			Mock.Of<ISupplierOfferRequestMarkerService>(),
+			Mock.Of<IOfferRequestMarkerService>(),
 			eventScope,
 			NullLogger<OfferRefreshService>.Instance);
 
 		await service.RefreshOffersAsync(
 			SeenAt,
 			StorageCode,
-			Supplier.Armtek,
-			new Dictionary<int, IReadOnlyList<SupplierPosition>>
+			ArmtekMarketSource.SourceKey,
+			new Dictionary<int, IReadOnlyList<MarketSourcePosition>>
 			{
 				[1] = [],
 				[2] = []
 			});
 
 		var published = eventScope.Flush()
-			.OfType<Batch<SupplierOffersRefreshedEvent>>()
+			.OfType<Batch<OffersRefreshedEvent>>()
 			.SelectMany(x => x.Items)
 			.Should().ContainSingle().Subject;
-		published.Supplier.Should().Be(Supplier.Armtek);
+		published.Source.Should().Be(ArmtekMarketSource.SourceKey);
 		published.StorageCode.Should().Be(StorageCode);
 		published.SeenAt.Should().Be(SeenAt);
 		published.Offers.Should().ContainSingle()
@@ -98,23 +99,24 @@ public sealed class OfferRefreshServicePublishTests
 
 		var service = new OfferRefreshService(
 			Mock.Of<ISupplierOfferConverterService>(),
+			Mock.Of<ICompetitorOfferConverterService>(),
 			Mock.Of<IPriceOfferRepository>(),
 			Mock.Of<IIntegrationEventScope>(),
 			states.Object,
-			Mock.Of<ISupplierOfferRequestMarkerService>(),
+			Mock.Of<IOfferRequestMarkerService>(),
 			eventScope,
 			NullLogger<OfferRefreshService>.Instance);
 
 		await service.RefreshOffersAsync(
 			SeenAt,
 			StorageCode,
-			Supplier.Armtek,
-			new Dictionary<int, IReadOnlyList<SupplierPosition>> { [1] = [] });
+			ArmtekMarketSource.SourceKey,
+			new Dictionary<int, IReadOnlyList<MarketSourcePosition>> { [1] = [] });
 
 		eventScope.Flush().Should().BeEmpty();
 	}
 
-	private static PriceOffer Offer(Faker faker, int productId, PriceOfferSource source, string storageCode)
+	private static PriceOffer Offer(Faker faker, int productId, MarketSourceKey source, string storageCode)
 		=> new PriceOfferDataBuilder(faker)
 			.WithProductId(productId)
 			.WithSource(source)

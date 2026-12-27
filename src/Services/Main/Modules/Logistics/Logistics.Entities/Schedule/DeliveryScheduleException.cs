@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
+using MarketSources.Models;
 using Domain;
 using Domain.Interfaces;
-using Enums;
 
 namespace Main.Entities.Logistics.Schedule;
 
@@ -12,14 +12,14 @@ public sealed class DeliveryScheduleException : Entity<DeliveryScheduleException
 	{
 	}
 
-	private DeliveryScheduleException(Supplier supplier, string storageCode, DateOnly date)
+	private DeliveryScheduleException(MarketSourceKey supplier, string storageCode, DateOnly date)
 	{
 		Supplier = supplier;
 		StorageCode = storageCode;
 		Date = date;
 	}
 
-	public Supplier Supplier { get; }
+	public MarketSourceKey Supplier { get; }
 
 	public string StorageCode { get; } = null!;
 
@@ -31,13 +31,13 @@ public sealed class DeliveryScheduleException : Entity<DeliveryScheduleException
 	public static Expression<Func<DeliveryScheduleException, bool>> GetEqualityExpression(ScheduleExceptionKey key)
 		=> x => x.Supplier == key.Supplier && x.StorageCode == key.StorageCode && x.Date == key.Date;
 
-	internal static DeliveryScheduleException Create(Supplier supplier, string storageCode, DateOnly date)
+	internal static DeliveryScheduleException Create(MarketSourceKey supplier, string storageCode, DateOnly date)
 		=> new(supplier, storageCode, date);
 
 	public override ScheduleExceptionKey GetId() => new(Supplier, StorageCode, Date);
 }
 
-public readonly record struct ScheduleExceptionKey(Supplier Supplier, string StorageCode, DateOnly Date) : ICompositeKey
+public readonly record struct ScheduleExceptionKey(MarketSourceKey Supplier, string StorageCode, DateOnly Date) : ICompositeKey
 {
 	public object[] ToArray() => [Supplier, StorageCode, Date];
 }

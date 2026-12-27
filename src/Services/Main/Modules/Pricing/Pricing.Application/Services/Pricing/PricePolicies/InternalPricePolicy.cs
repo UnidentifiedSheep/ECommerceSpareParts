@@ -9,14 +9,14 @@ namespace Pricing.Application.Services.Pricing.PricePolicies;
 
 public class InternalPricePolicy(IPriceApplierService applierService) : IInternalPricePolicy
 {
-	public PriceOfferSourceType SourceType => PriceOfferSourceType.OurWarehouse;
+	public PriceApplierUsage Usage => PriceApplierUsage.OurWarehouse;
 
 	public async Task<IReadOnlyCollection<CalculatedPriceCandidate>> CalculateAsync(
 		IReadOnlyCollection<PriceCandidate> candidates,
 		MarketInfo market,
 		CancellationToken ct)
 	{
-		var orderedAppliers = await applierService.GetPriceAppliersAsync(SourceType, ct);
+		var orderedAppliers = await applierService.GetPriceAppliersAsync(Usage, ct);
 
 		var result = new List<CalculatedPriceCandidate>(candidates.Count);
 
@@ -41,7 +41,7 @@ public class InternalPricePolicy(IPriceApplierService applierService) : IInterna
 					CurrencyId = candidate.CurrencyId,
 					ProductId = candidate.ProductId,
 					PriceOfferId = candidate.PriceOfferId,
-					SourceType = candidate.SourceType,
+					Source = candidate.Source,
 					StorageCode = candidate.TargetStorageCode,
 					Cost = candidate.Cost
 				});

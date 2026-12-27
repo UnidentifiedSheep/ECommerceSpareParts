@@ -4,7 +4,7 @@ using Pricing.Entities.Offers;
 namespace Pricing.Application.Interfaces.Persistence;
 
 public interface
-	IPriceOfferRefreshStateRepository : IRepository<PriceOfferRefreshState, PriceOfferRefreshStateKey>
+	IPriceOfferRefreshStateRepository : IRepository<PriceOfferRefreshState, long>
 {
 	Task<IReadOnlySet<PriceOfferRefreshStateKey>> UpsertStatesAsync(
 		IReadOnlyCollection<PriceOfferRefreshState> states,

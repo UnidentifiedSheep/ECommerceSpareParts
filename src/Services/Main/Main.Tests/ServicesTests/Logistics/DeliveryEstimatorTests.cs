@@ -1,10 +1,11 @@
-using Enums;
 using FluentAssertions;
 using Main.Entities.Logistics.Enums;
 using Main.Modules.Logistics.Abstractions;
 using Main.Modules.Logistics.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Models;
 using Main.Modules.Logistics.Application.Interfaces;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Tests.DataBuilders.Logistics;
 using Tests.Extensions;
@@ -26,14 +27,14 @@ public sealed class DeliveryEstimatorTests : IntegrationTest
 	public async Task Estimate_WithSchedule_ShiftsToReceivingDayAndCountsReceivingDays()
 	{
 		await new DeliveryScheduleBuilder(Faker)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithStorageCode(StorageCode)
 			.WithDays(DeliveryDays.Tuesday | DeliveryDays.Thursday)
 			.BuildAndAddToDb(Context, CancellationToken);
 		var friday = Monday.AddDays(4);
 
-		var result = await (await GetEstimatorAsync(Supplier.Armtek)).EstimateAsync(
-			Supplier.Armtek,
+		var result = await (await GetEstimatorAsync(ArmtekMarketSource.SourceKey)).EstimateAsync(
+			ArmtekMarketSource.SourceKey,
 			StorageCode,
 			friday,
 			[friday.AddDays(3), friday.AddDays(4), friday.AddDays(-1)],
@@ -48,14 +49,14 @@ public sealed class DeliveryEstimatorTests : IntegrationTest
 	public async Task Estimate_SkipsExceptionDays()
 	{
 		await new DeliveryScheduleBuilder(Faker)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithStorageCode(StorageCode)
 			.WithDays(DeliveryDays.Tuesday | DeliveryDays.Thursday)
 			.WithException(Monday.AddDays(1))
 			.BuildAndAddToDb(Context, CancellationToken);
 
-		var result = await (await GetEstimatorAsync(Supplier.Armtek)).EstimateAsync(
-			Supplier.Armtek,
+		var result = await (await GetEstimatorAsync(ArmtekMarketSource.SourceKey)).EstimateAsync(
+			ArmtekMarketSource.SourceKey,
 			StorageCode,
 			Monday,
 			[Monday.AddDays(1)],
@@ -67,8 +68,8 @@ public sealed class DeliveryEstimatorTests : IntegrationTest
 	[Fact]
 	public async Task Estimate_WithoutSchedule_UsesWorkingDays()
 	{
-		var result = await (await GetEstimatorAsync(Supplier.Tmtr)).EstimateAsync(
-			Supplier.Tmtr,
+		var result = await (await GetEstimatorAsync(TmtrMarketSource.SourceKey)).EstimateAsync(
+			TmtrMarketSource.SourceKey,
 			StorageCode,
 			Monday,
 			[Monday.AddDays(4), Monday.AddDays(6), Monday.AddDays(-2)],
@@ -83,15 +84,15 @@ public sealed class DeliveryEstimatorTests : IntegrationTest
 	public async Task GetArrivalDates_WithSchedule_ReturnsNthReceivingDayAtArrivalTime()
 	{
 		await new DeliveryScheduleBuilder(Faker)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithStorageCode(StorageCode)
 			.WithDays(DeliveryDays.Tuesday | DeliveryDays.Thursday)
 			.WithArrivalTime(new TimeOnly(14, 0))
 			.BuildAndAddToDb(Context, CancellationToken);
 		var friday = At(Monday.AddDays(4), 10);
 
-		var result = await (await GetEstimatorAsync(Supplier.Armtek)).GetArrivalDatesAsync(
-			Supplier.Armtek,
+		var result = await (await GetEstimatorAsync(ArmtekMarketSource.SourceKey)).GetArrivalDatesAsync(
+			ArmtekMarketSource.SourceKey,
 			StorageCode,
 			friday,
 			[0, 1, 2, 1],
@@ -114,14 +115,14 @@ public sealed class DeliveryEstimatorTests : IntegrationTest
 		int expectedHour)
 	{
 		await new DeliveryScheduleBuilder(Faker)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithStorageCode(StorageCode)
 			.WithDays(DeliveryDays.All)
 			.WithArrivalTime(new TimeOnly(14, 0))
 			.BuildAndAddToDb(Context, CancellationToken);
 
-		var result = await (await GetEstimatorAsync(Supplier.Armtek)).GetArrivalDatesAsync(
-			Supplier.Armtek,
+		var result = await (await GetEstimatorAsync(ArmtekMarketSource.SourceKey)).GetArrivalDatesAsync(
+			ArmtekMarketSource.SourceKey,
 			StorageCode,
 			At(Monday, hour),
 			[0],
@@ -133,8 +134,8 @@ public sealed class DeliveryEstimatorTests : IntegrationTest
 	[Fact]
 	public async Task GetArrivalDates_WithoutSchedule_UsesWorkingDaysAtEndOfDay()
 	{
-		var result = await (await GetEstimatorAsync(Supplier.Tmtr)).GetArrivalDatesAsync(
-			Supplier.Tmtr,
+		var result = await (await GetEstimatorAsync(TmtrMarketSource.SourceKey)).GetArrivalDatesAsync(
+			TmtrMarketSource.SourceKey,
 			StorageCode,
 			At(Monday, 10),
 			[0, 4, 6],
@@ -151,7 +152,7 @@ public sealed class DeliveryEstimatorTests : IntegrationTest
 	private static DateTime EndOfDay(DateOnly date)
 		=> date.ToDateTime(new TimeOnly(23, 59, 59), DateTimeKind.Utc);
 
-	private async Task<IDeliveryEstimator> GetEstimatorAsync(Supplier supplier)
+	private async Task<IDeliveryEstimator> GetEstimatorAsync(MarketSourceKey supplier)
 	{
 		await Scope.ServiceProvider.GetRequiredService<IDeliveryScheduleCacheRepository>()
 			.InvalidateAsync(supplier, StorageCode, CancellationToken);

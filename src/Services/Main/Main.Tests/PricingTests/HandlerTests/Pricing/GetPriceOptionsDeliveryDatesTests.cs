@@ -1,11 +1,12 @@
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Interfaces.Settings;
-using Enums;
 using FluentAssertions;
 using Main.Entities.Logistics.Enums;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Interfaces;
 using Main.Modules.Logistics.Application.Interfaces;
+using MarketSources.Models;
+using MarketSources.Sources;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -13,7 +14,6 @@ using Pricing.Application.Commands.Pricing;
 using Pricing.Application.Interfaces.Markup;
 using Pricing.Application.Interfaces.Pricing.PriceApplier;
 using Pricing.Application.Queries.Pricing;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Pricing.Entities.Settings;
 using Tests.DataBuilders.Logistics;
@@ -47,14 +47,14 @@ public sealed class GetPriceOptionsDeliveryDatesTests : IntegrationTest
 	public async Task Handle_SupplierOffer_ReturnsArrivalCountedFromNowBySchedule()
 	{
 		await new DeliveryScheduleBuilder(Faker)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithStorageCode(StorageCode)
 			.WithDays(DeliveryDays.All)
 			.WithArrivalTime(new TimeOnly(14, 0))
 			.BuildAndAddToDb(Context, CancellationToken);
 		await Scope.ServiceProvider.GetRequiredService<IDeliveryScheduleCacheRepository>()
-			.InvalidateAsync(Supplier.Armtek, StorageCode, CancellationToken);
-		await AddOptionAsync(PriceOfferSource.Armtek, deliveryDays: 2);
+			.InvalidateAsync(ArmtekMarketSource.SourceKey, StorageCode, CancellationToken);
+		await AddOptionAsync(ArmtekMarketSource.SourceKey, deliveryDays: 2);
 		var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
 		var result = await HandleAsync();
@@ -67,7 +67,7 @@ public sealed class GetPriceOptionsDeliveryDatesTests : IntegrationTest
 	[Fact]
 	public async Task Handle_OurWarehouseOffer_ReturnsNoDates()
 	{
-		await AddOptionAsync(PriceOfferSource.OurWarehouse, deliveryDays: 2);
+		await AddOptionAsync(OurWarehouseMarketSource.SourceKey, deliveryDays: 2);
 
 		var result = await HandleAsync();
 
@@ -113,7 +113,7 @@ public sealed class GetPriceOptionsDeliveryDatesTests : IntegrationTest
 				CancellationToken);
 	}
 
-	private async Task AddOptionAsync(PriceOfferSource source, int deliveryDays)
+	private async Task AddOptionAsync(MarketSourceKey source, int deliveryDays)
 	{
 		var offer = await new PriceOfferDataBuilder(Faker)
 			.WithProductId(ProductId)

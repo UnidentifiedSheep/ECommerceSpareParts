@@ -1,8 +1,9 @@
 using Application.Common;
-using Enums;
 using FluentAssertions;
 using Main.Entities.Product.Product.Enrichment;
 using Main.Modules.Product.Application.Lrts.EnrichCatalogue.BuildCatalogueCandidates;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Tests.DataBuilders;
 using Tests.Extensions;
@@ -25,11 +26,11 @@ public sealed class BuildCatalogueCandidatesLrtTests : LrtIntegrationTest<BuildC
 		var firstProduct = await AddSupplierProduct(
 			"ABC-123",
 			producer.Name,
-			Supplier.Armtek);
+			ArmtekMarketSource.SourceKey);
 		var secondProduct = await AddSupplierProduct(
 			"ABC123",
 			producer.Name,
-			Supplier.Tmtr);
+			TmtrMarketSource.SourceKey);
 
 		var execution = await ExecuteLrt(new NoneInputState());
 		var state = execution.State;
@@ -63,7 +64,7 @@ public sealed class BuildCatalogueCandidatesLrtTests : LrtIntegrationTest<BuildC
 		var supplierProduct = await AddSupplierProduct(
 			"ABC123",
 			producer.Name,
-			Supplier.Armtek);
+			ArmtekMarketSource.SourceKey);
 
 		var execution = await ExecuteLrt(new NoneInputState());
 		var state = execution.State;
@@ -86,7 +87,7 @@ public sealed class BuildCatalogueCandidatesLrtTests : LrtIntegrationTest<BuildC
 		var supplierProduct = await AddSupplierProduct(
 			"UNKNOWN-123",
 			$"unknown-{Guid.NewGuid():N}",
-			Supplier.Armtek);
+			ArmtekMarketSource.SourceKey);
 
 		var execution = await ExecuteLrt(new NoneInputState());
 		var state = execution.State;
@@ -109,7 +110,7 @@ public sealed class BuildCatalogueCandidatesLrtTests : LrtIntegrationTest<BuildC
 	private Task<SupplierProduct> AddSupplierProduct(
 		string sku,
 		string producer,
-		Supplier supplier)
+		MarketSourceKey supplier)
 		=> new SupplierProductBuilder(Faker)
 			.WithSku(sku)
 			.WithProducer(producer)

@@ -13,6 +13,8 @@ public class PricingSettingInputValidator : AbstractValidator<PricingSettingInpu
 
 		RuleFor(x => x.OfferTtl).GreaterThanZero();
 
+		RuleFor(x => x.CompetitorOfferTtl).GreaterThanZero();
+
 		RuleFor(x => x.PriceRoundingStep).GreaterThanZero();
 
 		RuleFor(x => x.DeliveryDayPenalty).NotNegative();

@@ -19,7 +19,7 @@ using Main.Modules.Product.Persistence;
 using Main.Modules.Purchase.Persistence;
 using Main.Modules.Sale.Persistence;
 using Main.Modules.Storage.Persistence;
-using Main.Modules.Suppliers.Persistence;
+using Main.Modules.MarketSources.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -67,7 +67,7 @@ builder.ConfigureServices((context, services) =>
 	services.AddDbContextModule<DocumentsDbContextModule>();
 	services.AddDbContextModule<JobsDbContextModule>();
 	services.AddDbContextModule<PlatformDbContextModule>();
-	services.AddDbContextModule<SuppliersDbContextModule>();
+	services.AddDbContextModule<MarketSourcesDbContextModule>();
 	services.AddDbContextModule<NotificationsDbContextModule>();
 	services.AddDbContextModule<OrderDbContextModule>();
 	services.AddDbContextModule<HistoryDbContextModule>();

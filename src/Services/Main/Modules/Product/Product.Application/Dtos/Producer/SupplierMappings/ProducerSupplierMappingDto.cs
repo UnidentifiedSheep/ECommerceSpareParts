@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using Enums;
+using MarketSources.Models;
 
 namespace Main.Modules.Product.Application.Dtos.Producer.SupplierMappings;
 
@@ -12,8 +12,7 @@ public record ProducerSupplierMappingDto
 	public required int ProducerId { get; init; }
 
 	[JsonPropertyName("supplier")]
-	[JsonConverter(typeof(JsonStringEnumConverter))]
-	public required Supplier Supplier { get; init; }
+	public required MarketSourceKey Supplier { get; init; }
 
 	[JsonPropertyName("supplierProducerName")]
 	public required string SupplierProducerName { get; init; }

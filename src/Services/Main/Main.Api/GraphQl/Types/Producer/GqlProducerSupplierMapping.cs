@@ -1,6 +1,6 @@
-using Enums;
 using HotChocolate;
 using Main.Modules.Product.Application.Dtos.Producer.SupplierMappings;
+using MarketSources.Models;
 
 namespace Main.Api.GraphQl.Types.Producer;
 
@@ -13,7 +13,7 @@ public record GqlProducerSupplierMapping(
 	public int Id => ProducerSupplier.Id;
 
 	[GraphQLName("supplier")]
-	public Supplier Supplier => ProducerSupplier.Supplier;
+	public MarketSourceKey Supplier => ProducerSupplier.Supplier;
 
 	[GraphQLName("supplierProducerName")]
 	public string SupplierProducerName => ProducerSupplier.SupplierProducerName;

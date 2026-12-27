@@ -1,9 +1,9 @@
 using Application.Common.LRT;
 using Domain.CommonEntities.Job;
 using FluentAssertions;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application.Lrts.PriceCandidateCalculation;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Pricing.Persistence.ProductMerging;
 using Tests.TestContainers.Combined;
@@ -32,7 +32,7 @@ public abstract class PricingMergeParticipantTestsBase<TParticipant> : ProductMe
 			CurrencyId,
 			storageCode,
 			100,
-			PriceOfferSource.Armtek,
+			ArmtekMarketSource.SourceKey,
 			sourceKey,
 			5,
 			1,
@@ -42,6 +42,23 @@ public abstract class PricingMergeParticipantTestsBase<TParticipant> : ProductMe
 			3,
 			90,
 			DateTime.UtcNow.AddDays(1),
+			DateTime.UtcNow.AddDays(2));
+
+	protected PriceOffer CompetitorOffer(int productId, string sourceKey)
+		=> PriceOffer.CreateForCompetitor(
+			productId,
+			CurrencyId,
+			100,
+			ArmtekMarketSource.SourceKey,
+			sourceKey,
+			"Warehouse",
+			5,
+			1,
+			1,
+			0,
+			3,
+			null,
+			90,
 			DateTime.UtcNow.AddDays(2));
 }
 
@@ -67,6 +84,23 @@ public sealed class PriceOfferMergeParticipantTests(CombinedContainerFixture fix
 			.BeEquivalentTo([unique.Id, targetOffer.Id]);
 		(await LoadAsync<PriceOffer>()).Single(x => x.Id == unique.Id).ProductId.Should().Be(TargetId);
 	}
+
+	[Fact]
+	public async Task WithoutStorage_MovesOffers_AndDropsDuplicatesByKey()
+	{
+		var unique = CompetitorOffer(SourceId, "unique");
+		var duplicate = CompetitorOffer(SourceId, "shared");
+		var targetOffer = CompetitorOffer(TargetId, "shared");
+		await AddAsync(unique, duplicate, targetOffer);
+
+		await MergeAsync();
+
+		(await LoadAsync<PriceOffer>())
+			.Where(x => x.ProductId == TargetId)
+			.Select(x => x.Id)
+			.Should()
+			.BeEquivalentTo([unique.Id, targetOffer.Id]);
+	}
 }
 
 public sealed class PriceOfferDailyStatMergeParticipantTests(CombinedContainerFixture fixture)
@@ -78,9 +112,9 @@ public sealed class PriceOfferDailyStatMergeParticipantTests(CombinedContainerFi
 		var storage = StorageCodes[0];
 		var seenAt = new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);
 		await AddAsync(
-			PriceOfferDailyStat.Create(SourceId, PriceOfferSource.Armtek, storage, CurrencyId, 100, 1, seenAt),
-			PriceOfferDailyStat.Create(SourceId, PriceOfferSource.Armtek, storage, CurrencyId, 200, 2, seenAt),
-			PriceOfferDailyStat.Create(TargetId, PriceOfferSource.Armtek, storage, CurrencyId, 200, 7, seenAt));
+			PriceOfferDailyStat.Create(SourceId, ArmtekMarketSource.SourceKey, storage, CurrencyId, 100, 1, seenAt),
+			PriceOfferDailyStat.Create(SourceId, ArmtekMarketSource.SourceKey, storage, CurrencyId, 200, 2, seenAt),
+			PriceOfferDailyStat.Create(TargetId, ArmtekMarketSource.SourceKey, storage, CurrencyId, 200, 7, seenAt));
 
 		(await CountAsync()).Should().Be(2);
 		await MergeAsync();
@@ -101,7 +135,8 @@ public sealed class PriceCandidateRecalculationMergeParticipantTests(CombinedCon
 	{
 		await AddAsync(
 			Offer(TargetId, StorageCodes[0], "first"),
-			Offer(TargetId, StorageCodes[1], "second"));
+			Offer(TargetId, StorageCodes[1], "second"),
+			CompetitorOffer(TargetId, "competitor"));
 
 		await MergeAsync();
 

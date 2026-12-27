@@ -3669,7 +3669,6 @@ namespace Main.Migrator.Migrations
                         .HasColumnName("minimum_purchase_quantity");
 
                     b.Property<string>("OfferForStorage")
-                        .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)")
                         .HasColumnName("offer_for_storage");
@@ -3696,15 +3695,20 @@ namespace Main.Migrator.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("source");
 
-                    b.Property<string>("SourceKey")
+                    b.Property<DateTime?>("SourceOccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("source_occurred_at");
+
+                    b.Property<string>("SourceOfferKey")
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)")
                         .HasColumnName("source_key");
 
-                    b.Property<DateTime?>("SourceOccurredAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("source_occurred_at");
+                    b.Property<string>("SourceWarehouseName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("source_warehouse_name");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -3720,9 +3724,6 @@ namespace Main.Migrator.Migrations
 
                     b.HasKey("Id")
                         .HasName("price_offer_pk");
-
-                    b.HasAlternateKey("ProductId", "Source", "SourceKey", "OfferForStorage")
-                        .HasName("price_offer_source_source_key_uq");
 
                     b.HasIndex("WhoCreated")
                         .HasDatabaseName("price_offers_who_created_idx");
@@ -3743,35 +3744,29 @@ namespace Main.Migrator.Migrations
 
             modelBuilder.Entity("Pricing.Entities.Offers.PriceOfferDailyStat", b =>
                 {
-                    b.Property<int>("ProductId")
-                        .HasColumnType("integer")
-                        .HasColumnName("product_id");
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
 
-                    b.Property<string>("Source")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("source");
-
-                    b.Property<string>("ForStorage")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasColumnName("for_storage");
-
-                    b.Property<DateOnly>("Day")
-                        .HasColumnType("date")
-                        .HasColumnName("day");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<int>("CurrencyId")
                         .HasColumnType("integer")
                         .HasColumnName("currency_id");
 
-                    b.Property<decimal>("PurchasePrice")
-                        .HasColumnType("numeric")
-                        .HasColumnName("price");
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
 
                     b.Property<DateTime>("FirstSeenAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("first_seen_at");
+
+                    b.Property<string>("ForStorage")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("for_storage");
 
                     b.Property<DateTime>("LastSeenAt")
                         .HasColumnType("timestamp with time zone")
@@ -3781,31 +3776,43 @@ namespace Main.Migrator.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("offers_count");
 
-                    b.HasKey("ProductId", "Source", "ForStorage", "Day", "CurrencyId", "PurchasePrice")
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer")
+                        .HasColumnName("product_id");
+
+                    b.Property<decimal>("PurchasePrice")
+                        .HasColumnType("numeric")
+                        .HasColumnName("price");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("source");
+
+                    b.HasKey("Id")
                         .HasName("price_offer_daily_stat_pk");
 
                     b.HasIndex(new[] { "CurrencyId" }, "price_offer_daily_stat_currency_id_index");
 
                     b.HasIndex(new[] { "ForStorage" }, "price_offer_daily_stat_for_storage_index");
 
+                    b.HasIndex(new[] { "ProductId", "Source", "ForStorage", "Day", "CurrencyId", "PurchasePrice" }, "price_offer_daily_stat_natural_key_uq")
+                        .IsUnique();
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex(new[] { "ProductId", "Source", "ForStorage", "Day", "CurrencyId", "PurchasePrice" }, "price_offer_daily_stat_natural_key_uq"), false);
+
                     b.ToTable("price_offer_daily_stats", "public");
                 });
 
             modelBuilder.Entity("Pricing.Entities.Offers.PriceOfferRefreshState", b =>
                 {
-                    b.Property<int>("ProductId")
-                        .HasColumnType("integer")
-                        .HasColumnName("product_id");
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
 
-                    b.Property<string>("Source")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("source");
-
-                    b.Property<string>("StorageCode")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasColumnName("storage_name");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<int>("LastOffersCount")
                         .HasColumnType("integer")
@@ -3815,8 +3822,28 @@ namespace Main.Migrator.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_offers_updated_at");
 
-                    b.HasKey("ProductId", "Source", "StorageCode")
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer")
+                        .HasColumnName("product_id");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("StorageCode")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("storage_name");
+
+                    b.HasKey("Id")
                         .HasName("price_offer_refresh_state_pk");
+
+                    b.HasIndex(new[] { "ProductId", "Source", "StorageCode" }, "price_offer_refresh_state_natural_key_uq")
+                        .IsUnique();
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex(new[] { "ProductId", "Source", "StorageCode" }, "price_offer_refresh_state_natural_key_uq"), false);
 
                     b.ToTable("price_offer_refresh_states", "public");
                 });
@@ -4021,6 +4048,27 @@ namespace Main.Migrator.Migrations
                     b.HasDiscriminator().HasValue("CurrencySetting");
                 });
 
+            modelBuilder.Entity("Main.Entities.MarketSources.Settings.MarketSource.ArmtekSupplierSetting", b =>
+                {
+                    b.HasBaseType("Domain.CommonEntities.Setting");
+
+                    b.HasDiscriminator().HasValue("ArmtekSupplierSetting");
+                });
+
+            modelBuilder.Entity("Main.Entities.MarketSources.Settings.MarketSource.FavoritSupplierSetting", b =>
+                {
+                    b.HasBaseType("Domain.CommonEntities.Setting");
+
+                    b.HasDiscriminator().HasValue("FavoritSupplierSetting");
+                });
+
+            modelBuilder.Entity("Main.Entities.MarketSources.Settings.MarketSource.TmtrSupplierSetting", b =>
+                {
+                    b.HasBaseType("Domain.CommonEntities.Setting");
+
+                    b.HasDiscriminator().HasValue("TmtrSupplierSetting");
+                });
+
             modelBuilder.Entity("Main.Entities.Platform.Settings.GlobalApplicationSetting", b =>
                 {
                     b.HasBaseType("Domain.CommonEntities.Setting");
@@ -4033,27 +4081,6 @@ namespace Main.Migrator.Migrations
                     b.HasBaseType("Domain.CommonEntities.Setting");
 
                     b.HasDiscriminator().HasValue("StorageContentSetting");
-                });
-
-            modelBuilder.Entity("Main.Entities.Suppliers.Settings.Supplier.ArmtekSupplierSetting", b =>
-                {
-                    b.HasBaseType("Domain.CommonEntities.Setting");
-
-                    b.HasDiscriminator().HasValue("ArmtekSupplierSetting");
-                });
-
-            modelBuilder.Entity("Main.Entities.Suppliers.Settings.Supplier.FavoritSupplierSetting", b =>
-                {
-                    b.HasBaseType("Domain.CommonEntities.Setting");
-
-                    b.HasDiscriminator().HasValue("FavoritSupplierSetting");
-                });
-
-            modelBuilder.Entity("Main.Entities.Suppliers.Settings.Supplier.TmtrSupplierSetting", b =>
-                {
-                    b.HasBaseType("Domain.CommonEntities.Setting");
-
-                    b.HasDiscriminator().HasValue("TmtrSupplierSetting");
                 });
 
             modelBuilder.Entity("Pricing.Entities.Settings.PricingSetting", b =>
@@ -4982,7 +5009,6 @@ namespace Main.Migrator.Migrations
                         .WithMany()
                         .HasForeignKey("OfferForStorage")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
                         .HasConstraintName("price_offer_offer_for_storage_fk");
 
                     b.HasOne("Main.Entities.Product.Product.Product", null)
@@ -5006,7 +5032,6 @@ namespace Main.Migrator.Migrations
                         .WithMany()
                         .HasForeignKey("ForStorage")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
                         .HasConstraintName("price_offer_daily_stat_for_storage_fk");
 
                     b.HasOne("Main.Entities.Product.Product.Product", null)

@@ -1,5 +1,5 @@
-using Enums;
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
+using MarketSources.Models;
 using Pricing.Application.Models;
 using Pricing.Entities.Offers;
 
@@ -11,19 +11,25 @@ public interface IOfferRefreshService
 		DateTime extractedAt,
 		int productId,
 		string storageCode,
-		IReadOnlyList<SupplierOfferExtractionResult> extracted,
+		IReadOnlyList<OfferExtractionResult> extracted,
+		CancellationToken token = default);
+
+	Task<IReadOnlyList<PriceOffer>> ApplyCompetitorOffersAsync(
+		DateTime extractedAt,
+		int productId,
+		IReadOnlyList<OfferExtractionResult> extracted,
 		CancellationToken token = default);
 
 	Task<IReadOnlyList<PriceOffer>> RefreshOffersAsync(
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<Supplier, IReadOnlyList<SupplierPosition>> supplierPositions,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>> supplierPositions,
 		CancellationToken token = default);
 
 	Task<IReadOnlyList<PriceOffer>> RefreshOffersAsync(
 		DateTime dataExtractionTime,
 		string storageCode,
-		Supplier supplier,
-		IReadOnlyDictionary<int, IReadOnlyList<SupplierPosition>> supplierPositions,
+		MarketSourceKey supplier,
+		IReadOnlyDictionary<int, IReadOnlyList<MarketSourcePosition>> supplierPositions,
 		CancellationToken token = default);
 }

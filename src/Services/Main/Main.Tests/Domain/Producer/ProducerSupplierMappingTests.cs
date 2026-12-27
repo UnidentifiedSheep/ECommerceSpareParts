@@ -1,6 +1,6 @@
-using Enums;
 using FluentAssertions;
 using Main.Entities.Product.Producer;
+using MarketSources.Sources;
 
 namespace Tests.Domain.Producer;
 
@@ -27,7 +27,7 @@ public sealed class ProducerSupplierMappingTests
 		var mapping = ProducerSupplierMapping.Create(
 			1,
 			input,
-			Supplier.Armtek);
+			ArmtekMarketSource.SourceKey);
 
 		mapping.Name.Should().Be(original);
 		mapping.NormalizedName.Should().Be(normalized);

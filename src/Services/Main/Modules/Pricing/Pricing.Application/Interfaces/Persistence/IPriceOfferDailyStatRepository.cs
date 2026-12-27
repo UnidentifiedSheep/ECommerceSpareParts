@@ -3,7 +3,7 @@ using Pricing.Entities.Offers;
 
 namespace Pricing.Application.Interfaces.Persistence;
 
-public interface IPriceOfferDailyStatRepository : IRepository<PriceOfferDailyStat, PriceOfferDailyStatKey>
+public interface IPriceOfferDailyStatRepository : IRepository<PriceOfferDailyStat, long>
 {
 	Task UpsertAsync(
 		IReadOnlyCollection<PriceOfferDailyStat> stats,

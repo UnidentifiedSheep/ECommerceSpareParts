@@ -3,7 +3,9 @@ using GraphQL.Common.Attributes;
 using GraphQL.Common.Extensions;
 using HotChocolate;
 using HotChocolate.Types;
+using Locan.Core.Interfaces.Localizers;
 using Main.Api.GraphQl.DataLoaders;
+using Main.Api.GraphQl.MarketSources.Types;
 using Main.Api.GraphQl.Pricing.DataLoaders;
 using Main.Api.GraphQl.Pricing.Types;
 using Main.Api.GraphQl.Pricing.Types.Inputs;
@@ -11,6 +13,9 @@ using Main.Api.GraphQl.Types;
 using Main.Api.GraphQl.Types.Product;
 using Main.Entities.Currency;
 using Main.Modules.Analytics.Abstractions.Charts;
+using Main.Modules.MarketSources.Application.Extensions;
+using MarketSources.Extensions;
+using MarketSources.Interfaces;
 using MediatR;
 using NamedObject.Core.Interfaces;
 using Pricing.Application.Charts.PriceOfferHistory;
@@ -43,6 +48,21 @@ public sealed class GqlProductPricingExtensions
 		return result.PriceOptions.Select(option => new GqlPriceOption(option)).ToArray();
 	}
 
+	[GraphQLName("competitorOffers")]
+	[RequireAllPermissions(PermissionCodes.PRICES_GET_DETAILED)]
+	public async Task<IReadOnlyList<GqlPriceOffer>> GetCompetitorOffersAsync(
+		[Parent] GqlProduct product,
+		int currencyId,
+		ISender sender,
+		CancellationToken cancellationToken)
+	{
+		var result = await sender.Send(
+			new GetCompetitorOffersQuery(product.Id, currencyId),
+			cancellationToken);
+
+		return result.Offers.Select(offer => new GqlPriceOffer(offer)).ToArray();
+	}
+
 	[GraphQLName("priceOfferHistory")]
 	[RequireAllPermissions(PermissionCodes.PRICES_GET_DETAILED)]
 	public async Task<GqlPriceOfferHistory> GetPriceOfferHistoryAsync(
@@ -65,6 +85,7 @@ public sealed class GqlProductPricingExtensions
 				EndDate = input.EndDate,
 				CurrencyId = input.CurrencyId,
 				Source = input.Source,
+				Roles = (input.Roles ?? []).Combine(),
 				StorageCode = input.StorageCode
 			},
 			cancellationToken);
@@ -96,6 +117,13 @@ public sealed class GqlPriceOfferExtensions
 {
 	[GraphQLName("product")]
 	public GqlProduct GetProduct([Parent] GqlPriceOffer offer) => new(offer.ProductId);
+
+	[GraphQLName("source")]
+	public GqlMarketSource GetSource(
+		[Parent] GqlPriceOffer offer,
+		INamedObjectRegistry<IMarketSource> marketSources,
+		IContextualLocalizer localizer)
+		=> new(marketSources.GetBySystemName(offer.SourceKey).ToDto(localizer));
 
 	[GraphQLName("currency")]
 	public Task<GqlCurrency> GetCurrencyAsync(

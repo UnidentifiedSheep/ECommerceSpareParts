@@ -1,5 +1,5 @@
-using Enums;
 using HotChocolate;
+using MarketSources.Models;
 
 namespace Main.Api.GraphQl.Logistics.Types.Inputs;
 
@@ -7,7 +7,7 @@ namespace Main.Api.GraphQl.Logistics.Types.Inputs;
 public sealed record GqlDeliveryScheduleExceptionInput
 {
 	[GraphQLName("supplier")]
-	public required Supplier Supplier { get; init; }
+	public required MarketSourceKey Supplier { get; init; }
 
 	[GraphQLName("storageCode")]
 	public required string StorageCode { get; init; }

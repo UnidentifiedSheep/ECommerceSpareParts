@@ -29,6 +29,6 @@ public sealed class CoreDbContextModule : IDbContextModule
 		modelBuilder.ApplyMetadataConfigurations();
 		modelBuilder.AddFieldsForAuditableEntities();
 
-		modelBuilder.AllDateTimesToUtc().AllEnumsToString();
+		modelBuilder.AllDateTimesToUtc().AllEnumsToString().AllMarketSourceKeysToString();
 	}
 }

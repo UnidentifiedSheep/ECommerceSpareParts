@@ -1,6 +1,8 @@
 using Domain.Interfaces;
+using MarketSources.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Persistence.Common.ValueConverters;
 
 namespace Persistence.Common;
 
@@ -34,6 +36,23 @@ public static class ModelBuilderExtensions
 
 			foreach (var property in enumProperties)
 				modelBuilder.Entity(entityType.ClrType).Property(property.Name).HasConversion<string>();
+		}
+
+		return modelBuilder;
+	}
+
+	public static ModelBuilder AllMarketSourceKeysToString(this ModelBuilder modelBuilder)
+	{
+		var converter = new MarketSourceKeyValueConverter();
+
+		foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+		{
+			var keyProperties = entityType
+				.GetProperties()
+				.Where(p => p.ClrType == typeof(MarketSourceKey) || p.ClrType == typeof(MarketSourceKey?));
+
+			foreach (var property in keyProperties)
+				property.SetValueConverter(converter);
 		}
 
 		return modelBuilder;

@@ -1,8 +1,8 @@
 using System.Globalization;
 using HotChocolate;
 using Main.Modules.Analytics.Abstractions.Charts;
+using MarketSources.Models;
 using Pricing.Application.Charts.PriceOfferHistory;
-using Pricing.Entities.Enums;
 
 namespace Main.Api.GraphQl.Pricing.Types;
 
@@ -38,7 +38,7 @@ public sealed record GqlPriceOfferHistorySource([property: GraphQLIgnore]
 	PriceOfferHistoryDataPointSource Price)
 {
 	[GraphQLName("source")]
-	public PriceOfferSource Source => Price.Source;
+	public MarketSourceKey Source => Price.Source;
 
 	[GraphQLName("minPrice")]
 	public decimal MinPrice => Price.MinPrice;

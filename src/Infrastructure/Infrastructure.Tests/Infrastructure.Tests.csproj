@@ -20,11 +20,25 @@
     <ItemGroup>
         <ProjectReference Include="..\..\Services\Test.Common\Test.Common.csproj"/>
         <ProjectReference Include="..\Integrations\Integrations.Client.Core\Integrations.Client.Core.csproj"/>
-        <ProjectReference Include="..\Integrations\Suppliers\Integrations.Armtek\Integrations.Armtek.csproj"/>
-        <ProjectReference Include="..\Integrations\Suppliers\Integrations.Tmtr\Integrations.Tmtr.csproj"/>
+        <ProjectReference Include="..\Integrations\MarketSources\Integrations.Armtek\Integrations.Armtek.csproj"/>
+        <ProjectReference Include="..\Integrations\MarketSources\Integrations.Tmtr\Integrations.Tmtr.csproj"/>
+        <ProjectReference Include="..\Integrations\MarketSources\Integrations.TruckDrive\Integrations.TruckDrive.csproj"/>
+        <ProjectReference Include="..\MarketSources\MarketSources.csproj"/>
         <ProjectReference Include="..\Persistence\Persistence.csproj"/>
         <ProjectReference Include="..\Security\Security\Security.csproj"/>
         <ProjectReference Include="..\SSS\S3\S3.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="MarketSources\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Remove="MarketSources\MarketSourceKeyTests.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="Integrations\TruckDrive\Pages\*.html"/>
     </ItemGroup>
 
 </Project>

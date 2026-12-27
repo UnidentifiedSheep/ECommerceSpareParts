@@ -27,7 +27,7 @@ public sealed class PriceOfferMergeParticipant(UnifiedDbContext context) : IProd
 			.Where(x => !offers.Any(t =>
 				t.ProductId == targetId &&
 				t.Source == x.Source &&
-				t.SourceKey == x.SourceKey &&
+				t.SourceOfferKey == x.SourceOfferKey &&
 				t.OfferForStorage == x.OfferForStorage))
 			.ExecuteUpdateAsync(s => s.SetProperty(x => x.ProductId, targetId), cancellationToken);
 

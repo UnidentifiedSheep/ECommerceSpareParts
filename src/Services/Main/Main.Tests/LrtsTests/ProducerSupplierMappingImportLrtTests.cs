@@ -1,8 +1,8 @@
-using Enums;
 using FluentAssertions;
 using Main.Entities.Product.Producer;
 using Main.Modules.Product.Application.Events;
 using Main.Modules.Product.Application.Lrts.ProducerSupplierMappingImport;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Tests.DataBuilders;
@@ -30,11 +30,11 @@ public sealed class
 		var execution = await ImportAsync(
 			CsvRow(
 				producer.Name,
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				"Bosch"),
 			CsvRow(
 				producer.Name,
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				"Bosch Automotive"));
 
 		execution.ShouldSucceed();
@@ -55,7 +55,7 @@ public sealed class
 	{
 		var existing = await new ProducerSupplierMappingBuilder(Faker)
 			.WithProducerId(TestContext.Producers[0].Id)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithSupplierProducerName("Bosch")
 			.BuildAndAddToDb(Context, CancellationToken);
 
@@ -81,24 +81,32 @@ public sealed class
 		var execution = await ImportAsync(
 			CsvRow(
 				producer.Name,
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				" Bosch "),
 			CsvRow(
 				producer.Name,
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				"bOsCh"),
 			CsvRow(
 				"Unknown producer",
-				Supplier.Armtek,
+				ArmtekMarketSource.SourceKey,
 				"Unknown"),
 			CsvRow(
 				producer.Name,
-				Supplier.Armtek,
-				" "));
+				ArmtekMarketSource.SourceKey,
+				" "),
+			CsvRow(
+				producer.Name,
+				"Unknown supplier",
+				"Valeo"),
+			CsvRow(
+				producer.Name,
+				OurWarehouseMarketSource.Name,
+				"Valeo"));
 
 		execution.ShouldSucceed();
 		var state = execution.State;
-		state.Errors.Should().HaveCount(3);
+		state.Errors.Should().HaveCount(5);
 
 		var mapping = await Context.Set<ProducerSupplierMapping>()
 			.AsNoTracking()

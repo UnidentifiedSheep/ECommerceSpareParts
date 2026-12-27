@@ -2,16 +2,16 @@ using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Repositories;
-using Enums;
 using Main.Entities.Logistics.Schedule;
 using Main.Modules.Logistics.Application.Extensions;
+using MarketSources.Models;
 using MediatR;
 
 namespace Main.Modules.Logistics.Application.Commands.DeliverySchedules;
 
 [AutoSave]
 [Transactional]
-public record DeleteDeliveryScheduleCommand(Supplier Supplier, string StorageCode) : ICommand;
+public record DeleteDeliveryScheduleCommand(MarketSourceKey Supplier, string StorageCode) : ICommand;
 
 public class DeleteDeliveryScheduleHandler(
 	IRepository<DeliverySchedule, DeliveryScheduleKey> repository,

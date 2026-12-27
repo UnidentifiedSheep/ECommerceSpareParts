@@ -30,7 +30,7 @@ public class GetPriceAppliersTests(CombinedContainerFixture fixture) : Integrati
 			.States
 			.Select(x => x.Usage)
 			.Should()
-			.BeEquivalentTo([PriceOfferSourceType.Supplier, PriceOfferSourceType.OurWarehouse]);
+			.BeEquivalentTo([PriceApplierUsage.Supplier, PriceApplierUsage.OurWarehouse]);
 		configuration.Version.Should().HaveLength(64);
 	}
 
@@ -49,7 +49,7 @@ public class GetPriceAppliersTests(CombinedContainerFixture fixture) : Integrati
 			.States
 			.Select(x => x.Usage)
 			.Should()
-			.BeEquivalentTo([PriceOfferSourceType.Supplier, PriceOfferSourceType.OurWarehouse]);
+			.BeEquivalentTo([PriceApplierUsage.Supplier, PriceApplierUsage.OurWarehouse]);
 	}
 
 	[Fact]
@@ -58,7 +58,7 @@ public class GetPriceAppliersTests(CombinedContainerFixture fixture) : Integrati
 		var applier = await new PriceApplierDataBuilder(Faker)
 			.WithName("Requested dynamic applier")
 			.WithState(
-				PriceOfferSourceType.Supplier,
+				PriceApplierUsage.Supplier,
 				50,
 				false)
 			.BuildAndAddToDb(Context, CancellationToken);
@@ -72,7 +72,7 @@ public class GetPriceAppliersTests(CombinedContainerFixture fixture) : Integrati
 			.Applier
 			.States
 			.Should()
-			.ContainSingle(x => x.Usage == PriceOfferSourceType.Supplier && x.Order == 50 && !x.Enabled);
+			.ContainSingle(x => x.Usage == PriceApplierUsage.Supplier && x.Order == 50 && !x.Enabled);
 	}
 
 	[Fact]
@@ -82,7 +82,7 @@ public class GetPriceAppliersTests(CombinedContainerFixture fixture) : Integrati
 			.WithSystemName(nameof(MarkupApplier))
 			.AsLocal()
 			.WithState(
-				PriceOfferSourceType.Supplier,
+				PriceApplierUsage.Supplier,
 				999,
 				false)
 			.BuildAndAddToDb(Context, CancellationToken);
@@ -95,12 +95,12 @@ public class GetPriceAppliersTests(CombinedContainerFixture fixture) : Integrati
 			.Applier
 			.States
 			.Should()
-			.Contain(x => x.Usage == PriceOfferSourceType.Supplier && x.Order == 0 && !x.Enabled);
+			.Contain(x => x.Usage == PriceApplierUsage.Supplier && x.Order == 0 && !x.Enabled);
 		result
 			.Applier
 			.States
 			.Should()
-			.Contain(x => x.Usage == PriceOfferSourceType.OurWarehouse && x.Order == 0 && !x.Enabled);
+			.Contain(x => x.Usage == PriceApplierUsage.OurWarehouse && x.Order == 0 && !x.Enabled);
 	}
 
 	[Fact]
@@ -117,28 +117,28 @@ public class GetPriceAppliersTests(CombinedContainerFixture fixture) : Integrati
 	public async Task ForUsage_ReturnsLocalAndDynamicAppliersIncludingDisabled()
 	{
 		var enabledDynamic = await new PriceApplierDataBuilder(Faker)
-			.WithState(PriceOfferSourceType.Supplier, 50)
+			.WithState(PriceApplierUsage.Supplier, 50)
 			.BuildAndAddToDb(Context, CancellationToken);
 		var disabledDynamic = await new PriceApplierDataBuilder(Faker)
 			.WithState(
-				PriceOfferSourceType.Supplier,
+				PriceApplierUsage.Supplier,
 				60,
 				false)
 			.BuildAndAddToDb(Context, CancellationToken);
 		var otherUsageDynamic = await new PriceApplierDataBuilder(Faker)
-			.WithState(PriceOfferSourceType.OurWarehouse, 70)
+			.WithState(PriceApplierUsage.OurWarehouse, 70)
 			.BuildAndAddToDb(Context, CancellationToken);
 		await new PriceApplierDataBuilder(Faker)
 			.WithSystemName(nameof(MarkupApplier))
 			.AsLocal()
 			.WithState(
-				PriceOfferSourceType.Supplier,
+				PriceApplierUsage.Supplier,
 				0,
 				false)
 			.BuildAndAddToDb(Context, CancellationToken);
 
 		var result = await Mediator.Send(
-			new GetPriceAppliersQuery(PriceOfferSourceType.Supplier),
+			new GetPriceAppliersQuery(PriceApplierUsage.Supplier),
 			CancellationToken);
 
 		result
@@ -167,7 +167,7 @@ public class GetPriceAppliersTests(CombinedContainerFixture fixture) : Integrati
 		result
 			.Appliers
 			.Should()
-			.OnlyContain(x => x.States.Count == 1 && x.States[0].Usage == PriceOfferSourceType.Supplier);
+			.OnlyContain(x => x.States.Count == 1 && x.States[0].Usage == PriceApplierUsage.Supplier);
 	}
 
 	[Fact]
@@ -176,16 +176,16 @@ public class GetPriceAppliersTests(CombinedContainerFixture fixture) : Integrati
 		await new PriceApplierDataBuilder(Faker)
 			.WithSystemName(nameof(MarkupApplier))
 			.AsLocal()
-			.WithState(PriceOfferSourceType.OurWarehouse, 0)
+			.WithState(PriceApplierUsage.OurWarehouse, 0)
 			.BuildAndAddToDb(Context, CancellationToken);
 
 		var result = await Mediator.Send(
-			new GetPriceAppliersQuery(PriceOfferSourceType.Supplier),
+			new GetPriceAppliersQuery(PriceApplierUsage.Supplier),
 			CancellationToken);
 
 		var markup = result.Appliers.Single(x => x.SystemName == nameof(MarkupApplier));
 		markup.States.Should().ContainSingle();
-		markup.States[0].Usage.Should().Be(PriceOfferSourceType.Supplier);
+		markup.States[0].Usage.Should().Be(PriceApplierUsage.Supplier);
 		markup.States[0].Order.Should().Be(0);
 		markup.States[0].Enabled.Should().BeFalse();
 	}
@@ -197,7 +197,7 @@ public class
 	[Fact]
 	public async Task WithInvalidUsage_FailsValidation()
 	{
-		var query = new GetPriceAppliersQuery((PriceOfferSourceType)int.MaxValue);
+		var query = new GetPriceAppliersQuery((PriceApplierUsage)int.MaxValue);
 
 		var result = await ValidateAsync(query);
 		result.ShouldHaveValidationErrorFor(x => x.Usage);

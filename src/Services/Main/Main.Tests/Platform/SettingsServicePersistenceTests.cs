@@ -1,7 +1,7 @@
 using Application.Common.Interfaces.Settings;
 using Contracts.Settings;
 using FluentAssertions;
-using Main.Entities.Suppliers.Settings.Supplier;
+using Main.Entities.MarketSources.Settings.MarketSource;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

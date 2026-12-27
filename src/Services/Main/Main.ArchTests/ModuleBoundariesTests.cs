@@ -33,7 +33,7 @@ public class ModuleBoundariesTests
 		["Balance"] = ["Currency", "Identity", "Organization", "Jobs"],
 		["Jobs"] = [],
 		["Platform"] = [],
-		["Suppliers"] = ["Platform"],
+		["MarketSources"] = ["Platform"],
 		["Uploads"] = [],
 		["History"] = [],
 		["Documents"] = ["Identity", "Jobs", "Notifications", "Platform"],

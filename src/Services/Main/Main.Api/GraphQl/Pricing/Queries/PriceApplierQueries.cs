@@ -25,7 +25,7 @@ public sealed class PriceApplierQueries
 	[GraphQLName("list")]
 	[RequireAllPermissions(PermissionCodes.PRICE_APPLIERS_MANAGE)]
 	public async Task<IReadOnlyList<GqlPriceApplier>> GetListAsync(
-		PriceOfferSourceType usage,
+		PriceApplierUsage usage,
 		ISender sender,
 		CancellationToken cancellationToken)
 	{

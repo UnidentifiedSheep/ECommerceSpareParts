@@ -1,9 +1,9 @@
 using System.Linq.Expressions;
+using MarketSources.Models;
 using BulkValidation.Core.Attributes;
 using Domain;
 using Domain.Interfaces;
 using Domain.Validation;
-using Enums;
 using Main.Entities.Logistics.DomainEvents;
 using Main.Entities.Logistics.Enums;
 using Main.Entities.Logistics.Exceptions;
@@ -19,7 +19,7 @@ public sealed class DeliverySchedule : AuditableEntity<DeliverySchedule, Deliver
 
 	private DeliverySchedule() { }
 
-	private DeliverySchedule(Supplier supplier, string storageCode, DeliveryDays days, TimeOnly arrivalTime)
+	private DeliverySchedule(MarketSourceKey supplier, string storageCode, DeliveryDays days, TimeOnly arrivalTime)
 	{
 		Supplier = supplier;
 		StorageCode = storageCode
@@ -31,7 +31,7 @@ public sealed class DeliverySchedule : AuditableEntity<DeliverySchedule, Deliver
 	}
 
 	[ValidateTuple("PK")]
-	public Supplier Supplier { get; }
+	public MarketSourceKey Supplier { get; }
 
 	[ValidateTuple("PK")]
 	public string StorageCode { get; } = null!;
@@ -49,7 +49,7 @@ public sealed class DeliverySchedule : AuditableEntity<DeliverySchedule, Deliver
 		=> x => x.Supplier == key.Supplier && x.StorageCode == key.StorageCode;
 
 	public static DeliverySchedule Create(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		DeliveryDays days,
 		TimeOnly arrivalTime)
@@ -107,7 +107,7 @@ public sealed class DeliverySchedule : AuditableEntity<DeliverySchedule, Deliver
 		=> AddDomainEvent(new DeliveryScheduleChangedDomainEvent(Supplier, StorageCode));
 }
 
-public readonly record struct DeliveryScheduleKey(Supplier Supplier, string StorageCode) : ICompositeKey
+public readonly record struct DeliveryScheduleKey(MarketSourceKey Supplier, string StorageCode) : ICompositeKey
 {
 	public object[] ToArray() => [Supplier, StorageCode];
 }

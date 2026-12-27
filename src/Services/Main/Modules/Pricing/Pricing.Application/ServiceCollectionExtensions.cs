@@ -11,6 +11,7 @@ using Pricing.Application.Interfaces.Markup;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Interfaces.Pricing.PriceApplier;
 using Pricing.Application.Interfaces.Pricing.PricePolicy;
+using Pricing.Application.Lrts.OffersRefresh;
 using Pricing.Application.Lrts.PriceCandidateCalculation;
 using Pricing.Application.Services;
 using Pricing.Application.Services.Markup;
@@ -25,6 +26,8 @@ namespace Pricing.Application;
 public static class ServiceCollectionExtensions
 {
 	private const int PriceCandidateCalculationMaxParallelPerWorker = 20;
+
+	private const int OffersRefreshMaxParallelPerWorker = 2;
 
 	public static IServiceCollection AddPricingApplication(this IServiceCollection services)
 	{
@@ -43,6 +46,7 @@ public static class ServiceCollectionExtensions
 
 		services.RegisterJobProviders(assembly);
 		services.AddLrtQuota(PriceCandidateCalculationLrt.QuotaName, PriceCandidateCalculationMaxParallelPerWorker);
+		services.AddLrtQuota(OffersRefreshLrt.QuotaName, OffersRefreshMaxParallelPerWorker);
 
 		services.AddScoped<IStartupTask, MarkupInitializationStartupTask>();
 		services.AddScoped<IPriceApplierProvider, PriceApplierProvider>();
@@ -53,9 +57,10 @@ public static class ServiceCollectionExtensions
 		services.AddScoped<IMarkupRefresher, MarkupRefresher>();
 		services.AddScoped<IPriceApplierService, PriceApplierService>();
 
-		services.AddScoped<ISupplierOfferRequestMarkerService, SupplierOfferRequestMarkerService>();
-		services.AddScoped<ISupplierOfferExtractorService, SupplierOfferExtractorService>();
+		services.AddScoped<IOfferRequestMarkerService, OfferRequestMarkerService>();
+		services.AddScoped<IOfferExtractorService, OfferExtractorService>();
 		services.AddScoped<ISupplierOfferConverterService, SupplierOfferConverterService>();
+		services.AddScoped<ICompetitorOfferConverterService, CompetitorOfferConverterService>();
 		services.AddScoped<IOfferRefreshService, OfferRefreshService>();
 
 		services

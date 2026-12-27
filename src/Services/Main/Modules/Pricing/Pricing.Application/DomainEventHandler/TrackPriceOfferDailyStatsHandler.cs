@@ -1,17 +1,16 @@
 using Application.Common.Abstractions;
 using Application.Common.Services.Events;
 using Pricing.Abstractions.Events;
-using Pricing.Application.Extensions;
 using Pricing.Application.Interfaces.Persistence;
 using Pricing.Entities.Offers;
 
 namespace Pricing.Application.DomainEventHandler;
 
 public sealed class TrackPriceOfferDailyStatsHandler(IPriceOfferDailyStatRepository repository)
-	: BatchableDomainEventHandler<SupplierOffersRefreshedEvent>
+	: BatchableDomainEventHandler<OffersRefreshedEvent>
 {
 	public override async Task Handle(
-		Batch<SupplierOffersRefreshedEvent> notification,
+		Batch<OffersRefreshedEvent> notification,
 		CancellationToken cancellationToken)
 	{
 		var stats = notification.Items
@@ -19,13 +18,13 @@ public sealed class TrackPriceOfferDailyStatsHandler(IPriceOfferDailyStatReposit
 				.GroupBy(x => (x.ProductId, x.CurrencyId, x.PurchasePrice))
 				.Select(group => PriceOfferDailyStat.Create(
 					group.Key.ProductId,
-					refreshed.Supplier.ToSource(),
+					refreshed.Source,
 					refreshed.StorageCode,
 					group.Key.CurrencyId,
 					group.Key.PurchasePrice,
 					group.Count(),
 					refreshed.SeenAt)))
-			.GroupBy(x => x.GetId())
+			.GroupBy(x => x.GetNaturalKey())
 			.Select(group => group.Aggregate(PriceOfferDailyStat.Merge))
 			.ToList();
 

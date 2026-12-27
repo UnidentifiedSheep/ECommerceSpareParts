@@ -1,8 +1,8 @@
 using Application.Common.Services.Events;
-using Enums;
 using FluentAssertions;
 using Main.Entities.Logistics.Statistics;
-using Main.Modules.Logistics.Application.DomainEventHandlers.SupplierOffersRefreshed;
+using Main.Modules.Logistics.Application.DomainEventHandlers.OffersRefreshed;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pricing.Abstractions.Events;
@@ -74,14 +74,22 @@ public sealed class TrackDeliveryDailyStatsHandlerTests : IntegrationTest
 		stat.LastSeenAt.Should().Be(Afternoon);
 	}
 
-	private Task HandleAsync(params SupplierOffersRefreshedEvent[] events)
+	[Fact]
+	public async Task Handle_EventWithoutStorage_IsIgnored()
+	{
+		await HandleAsync(new OffersRefreshedEvent(ArmtekMarketSource.SourceKey, null, Morning, [Offer(2, 70)]));
+
+		(await GetStatsAsync()).Should().BeEmpty();
+	}
+
+	private Task HandleAsync(params OffersRefreshedEvent[] events)
 		=> ActivatorUtilities.CreateInstance<TrackDeliveryDailyStatsHandler>(Scope.ServiceProvider)
-			.Handle(new Batch<SupplierOffersRefreshedEvent>(events), CancellationToken);
+			.Handle(new Batch<OffersRefreshedEvent>(events), CancellationToken);
 
-	private SupplierOffersRefreshedEvent Event(DateTime seenAt, params SupplierOfferSnapshot[] offers)
-		=> new(Supplier.Armtek, StorageCode, seenAt, offers);
+	private OffersRefreshedEvent Event(DateTime seenAt, params OfferSnapshot[] offers)
+		=> new(ArmtekMarketSource.SourceKey, StorageCode, seenAt, offers);
 
-	private SupplierOfferSnapshot Offer(int deliveryDays, int probability, int? guaranteedDays = null)
+	private OfferSnapshot Offer(int deliveryDays, int probability, int? guaranteedDays = null)
 		=> new(ProductId, 1, 1000m, deliveryDays, guaranteedDays, probability);
 
 	private Task<List<DeliveryDailyStat>> GetStatsAsync()

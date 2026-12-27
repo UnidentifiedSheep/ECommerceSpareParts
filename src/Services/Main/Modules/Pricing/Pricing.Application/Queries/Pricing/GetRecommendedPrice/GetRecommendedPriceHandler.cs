@@ -2,9 +2,10 @@ using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Settings;
 using Application.Common.Querying;
 using Extensions;
+using MarketSources.Models;
 using MediatR;
+using Pricing.Application.Commands.Pricing;
 using Pricing.Application.Dtos.Price;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Settings;
 
 namespace Pricing.Application.Queries.Pricing.GetRecommendedPrice;
@@ -14,7 +15,7 @@ public sealed record GetRecommendedPriceQuery(
 	int CurrencyId,
 	string StorageCode,
 	int Quantity,
-	IReadOnlyCollection<PriceOfferSource> Sources) : IQuery<GetRecommendedPriceResult>;
+	IReadOnlyCollection<MarketSourceKey> Sources) : IQuery<GetRecommendedPriceResult>;
 
 public sealed record GetRecommendedPriceResult(PriceRecommendationDto Item);
 
@@ -34,6 +35,8 @@ public sealed class GetRecommendedPriceHandler(ISender sender, ISettingsService 
 				null,
 				[new SortExpression("score", true)]),
 			cancellationToken);
+
+		await sender.Send(new RefreshOffersCommand(request.ProductId, null, true), cancellationToken);
 
 		var remaining = request.Quantity;
 		var total = 0m;

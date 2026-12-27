@@ -42,5 +42,9 @@ public enum SchemaEntity
 
 	DeliveryMode,
 
-	SaleContent
+	SaleContent,
+
+	MarketSource,
+
+	MarketSourceRole
 }

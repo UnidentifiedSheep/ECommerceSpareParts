@@ -6,6 +6,7 @@ using Main.Api.GraphQl.Logistics.Types;
 using Main.Api.GraphQl.Logistics.Types.Inputs;
 using Main.Modules.Logistics.Application.Commands.DeliverySchedules;
 using Main.Modules.Logistics.Application.Commands.DeliverySchedules.CreateDeliverySchedule;
+using MarketSources.Models;
 using MediatR;
 
 namespace Main.Api.GraphQl.Logistics.Mutations;
@@ -49,7 +50,7 @@ public sealed class DeliveryScheduleMutations
 	[GraphQLName("delete")]
 	[RequireAllPermissions(PermissionCodes.DELIVERY_SCHEDULES_EDIT)]
 	public async Task<bool> DeleteAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		ISender sender,
 		CancellationToken cancellationToken)

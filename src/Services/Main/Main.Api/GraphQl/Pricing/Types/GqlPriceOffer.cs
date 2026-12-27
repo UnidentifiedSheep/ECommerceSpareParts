@@ -1,7 +1,7 @@
 using HotChocolate;
 using Main.Api.GraphQl.Types;
+using MarketSources.Models;
 using Pricing.Application.Dtos.Price;
-using Pricing.Entities.Enums;
 
 namespace Main.Api.GraphQl.Pricing.Types;
 
@@ -19,13 +19,16 @@ public sealed record GqlPriceOffer([property: GraphQLIgnore]
 	public int CurrencyId => Dto.CurrencyId;
 
 	[GraphQLName("offerForStorage")]
-	public GqlStorage OfferForStorage => new(Dto.OfferForStorage);
+	public GqlStorage? OfferForStorage => Dto.OfferForStorage is { } code ? new GqlStorage(code) : null;
 
 	[GraphQLName("purchasePrice")]
 	public decimal PurchasePrice => Dto.PurchasePrice;
 
-	[GraphQLName("source")]
-	public PriceOfferSource Source => Dto.Source;
+	[GraphQLIgnore]
+	public MarketSourceKey SourceKey => Dto.Source;
+
+	[GraphQLName("warehouseName")]
+	public string? WarehouseName => Dto.WarehouseName;
 
 	[GraphQLName("availableQuantity")]
 	public int AvailableQuantity => Dto.AvailableQuantity;
@@ -39,6 +42,12 @@ public sealed record GqlPriceOffer([property: GraphQLIgnore]
 	[GraphQLName("daysToRefund")]
 	public int DaysToRefund => Dto.DaysToRefund;
 
+	[GraphQLName("deliveryDays")]
+	public int? DeliveryDays => Dto.DeliveryDays;
+
+	[GraphQLName("guaranteedDeliveryDays")]
+	public int? GuaranteedDeliveryDays => Dto.GuaranteedDeliveryDays;
+
 	[GraphQLName("deliveryDate")]
 	public DateTime? DeliveryDate => Dto.DeliveryDate;
 
@@ -50,6 +59,9 @@ public sealed record GqlPriceOffer([property: GraphQLIgnore]
 
 	[GraphQLName("orderTill")]
 	public DateTime? OrderTill => Dto.OrderTill;
+
+	[GraphQLName("updatedAt")]
+	public DateTime UpdatedAt => Dto.UpdatedAt;
 
 	[GraphQLName("expiresAt")]
 	public DateTime ExpiresAt => Dto.ExpiresAt;

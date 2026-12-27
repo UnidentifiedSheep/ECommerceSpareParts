@@ -1,8 +1,8 @@
 using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
-using Enums;
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
 using Main.Modules.Product.Abstractions;
+using MarketSources.Models;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Entities.Offers;
 
@@ -11,9 +11,9 @@ namespace Pricing.Application.Commands.Pricing;
 [Transactional]
 public record ApplySupplierProductsCommand(
 	DateTime DataExtractionTime,
-	Supplier Supplier,
+	MarketSourceKey Supplier,
 	string StorageCode,
-	IReadOnlyList<SupplierProduct> Products) : ICommand<ApplySupplierProductsResult>;
+	IReadOnlyList<MarketSourceProduct> Products) : ICommand<ApplySupplierProductsResult>;
 
 public record ApplySupplierProductsResult(IReadOnlyList<PriceOffer> CreatedOffers);
 
@@ -25,8 +25,8 @@ public class ApplySupplierProductsHandler(IOfferRefreshService refreshService,
 		ApplySupplierProductsCommand request,
 		CancellationToken cancellationToken)
 	{
-		var dict = new Dictionary<ProductKey, List<SupplierPosition>>();
-		var queue = new Queue<SupplierProduct>(request.Products);
+		var dict = new Dictionary<ProductKey, List<MarketSourcePosition>>();
+		var queue = new Queue<MarketSourceProduct>(request.Products);
 
 		if (queue.Count == 0)
 			return new ApplySupplierProductsResult([]);
@@ -50,12 +50,12 @@ public class ApplySupplierProductsHandler(IOfferRefreshService refreshService,
 		var refreshDict = dict
 			.Select(x => (
 				ProductId: productIds.TryGetValue(x.Key, out var productId) ? productId : (int?)null,
-				Positions: (IReadOnlyList<SupplierPosition>)x.Value.ToList()))
+				Positions: (IReadOnlyList<MarketSourcePosition>)x.Value.ToList()))
 			.Where(x => x.ProductId != null)
 			.GroupBy(x => x.ProductId!.Value)
 			.ToDictionary(
 				group => group.Key,
-				IReadOnlyList<SupplierPosition> (group) => group
+				IReadOnlyList<MarketSourcePosition> (group) => group
 					.SelectMany(x => x.Positions)
 					.DistinctBy(position => position.Id)
 					.ToArray());
@@ -71,8 +71,8 @@ public class ApplySupplierProductsHandler(IOfferRefreshService refreshService,
 	}
 
 	private async Task<Dictionary<ProductKey, int>> ResolveProductIdsAsync(
-		Supplier supplier,
-		Dictionary<ProductKey, List<SupplierPosition>> dict,
+		MarketSourceKey supplier,
+		Dictionary<ProductKey, List<MarketSourcePosition>> dict,
 		CancellationToken cancellationToken)
 	{
 		var references = dict.Keys

@@ -1,5 +1,6 @@
 using Bogus;
-using Pricing.Entities.Enums;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Pricing.Entities.Offers;
 using Tests.Abstractions;
 
@@ -17,7 +18,7 @@ public class PriceOfferDataBuilder(Faker faker) : BuilderBase<PriceOffer>(faker)
 
 	public int AvailableQuantity { get; private set; } = faker.Random.Int(1, 100);
 
-	public PriceOfferSource Source { get; private set; } = PriceOfferSource.Armtek;
+	public MarketSourceKey Source { get; private set; } = ArmtekMarketSource.SourceKey;
 
 	public DateTime OrderTill { get; private set; } = DateTime.UtcNow.AddHours(1);
 
@@ -43,7 +44,7 @@ public class PriceOfferDataBuilder(Faker faker) : BuilderBase<PriceOffer>(faker)
 		return this;
 	}
 
-	public PriceOfferDataBuilder WithSource(PriceOfferSource source)
+	public PriceOfferDataBuilder WithSource(MarketSourceKey source)
 	{
 		Source = source;
 		return this;

@@ -1,0 +1,13 @@
+{
+  "culture": "ru",
+  "messages": {
+    "market.source.armtek.name": "Armtek",
+    "market.source.favorit.parts.name": "Favorit",
+    "market.source.tmtr.name": "TMTR",
+    "market.source.truck.drive.name": "TruckDrive",
+    "market.source.our.warehouse.name": "Наш склад",
+    "market.source.role.supplier.name": "Поставщик",
+    "market.source.role.competitor.name": "Конкурент",
+    "market.source.role.own.name": "Наш склад"
+  }
+}

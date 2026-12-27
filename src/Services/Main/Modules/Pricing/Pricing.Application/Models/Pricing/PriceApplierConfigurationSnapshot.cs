@@ -58,7 +58,7 @@ public sealed record PriceApplierConfigurationSnapshot(
 
 	private static PriceApplierStateDto CreateLocalState(
 		ApplierNamedObjectBase local,
-		PriceOfferSourceType usage,
+		PriceApplierUsage usage,
 		PriceApplierDto? persisted)
 	{
 		var persistedState = persisted?.States.FirstOrDefault(x => x.Usage == usage);
@@ -72,13 +72,13 @@ public sealed record PriceApplierConfigurationSnapshot(
 		};
 	}
 
-	private static IEnumerable<PriceOfferSourceType> GetSupportedUsages(ApplierNamedObjectBase local)
+	private static IEnumerable<PriceApplierUsage> GetSupportedUsages(ApplierNamedObjectBase local)
 	{
 		if (local is ISupplierPriceApplier)
-			yield return PriceOfferSourceType.Supplier;
+			yield return PriceApplierUsage.Supplier;
 
 		if (local is IInternalPriceApplier)
-			yield return PriceOfferSourceType.OurWarehouse;
+			yield return PriceApplierUsage.OurWarehouse;
 	}
 
 	private static void WriteConfiguration(Utf8JsonWriter writer, IReadOnlyList<PriceApplierDto> appliers)

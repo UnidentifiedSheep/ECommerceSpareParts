@@ -1,13 +1,15 @@
-using Enums;
 using FluentAssertions;
 using Main.Entities.Product.Exceptions;
 using Main.Entities.Product.Producer;
 using Main.Modules.Product.Application.Commands.ProducerSupplierMappings.CreateProducerSupplierMapping;
 using Main.Modules.Product.Application.Dtos.Producer.SupplierMappings;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Tests.Abstractions.Test;
 using Tests.DataBuilders;
 using Tests.Extensions;
+using Tests.Stubs;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
 
@@ -27,7 +29,7 @@ public class CreateProducerSupplierMappingTests : IntegrationTest
 			new NewProducerSupplierMapping
 			{
 				ProducerId = int.MaxValue,
-				Supplier = Supplier.Armtek,
+				Supplier = ArmtekMarketSource.SourceKey,
 				SupplierProducerName = Faker.Lorem.Letter(20)
 			});
 
@@ -48,7 +50,7 @@ public class CreateProducerSupplierMappingTests : IntegrationTest
 		const string supplierProducerName = "Bosch";
 		var existing = await new ProducerSupplierMappingBuilder(Faker)
 			.WithProducerId(TestContext.Producers[0].Id)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithSupplierProducerName($"  {supplierProducerName}  ")
 			.BuildAndAddToDb(Context, CancellationToken);
 
@@ -73,14 +75,14 @@ public class CreateProducerSupplierMappingTests : IntegrationTest
 		var producer = TestContext.Producers[0];
 		await new ProducerSupplierMappingBuilder(Faker)
 			.WithProducerId(producer.Id)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithSupplierProducerName("Bosch")
 			.BuildAndAddToDb(Context, CancellationToken);
 		var command = new CreateProducerSupplierMappingCommand(
 			new NewProducerSupplierMapping
 			{
 				ProducerId = producer.Id,
-				Supplier = Supplier.Armtek,
+				Supplier = ArmtekMarketSource.SourceKey,
 				SupplierProducerName = "Bosch Automotive"
 			});
 
@@ -100,10 +102,10 @@ public class CreateProducerSupplierMappingTests : IntegrationTest
 		var producerId = TestContext.Producers[0].Id;
 		await new ProducerSupplierMappingBuilder(Faker)
 			.WithProducerId(producerId)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithSupplierProducerName("Bosch")
 			.BuildAndAddToDb(Context, CancellationToken);
-		var otherSupplier = Enum.GetValues<Supplier>().First(supplier => supplier != Supplier.Armtek);
+		var otherSupplier = TmtrMarketSource.SourceKey;
 
 		await Mediator.Send(
 			new CreateProducerSupplierMappingCommand(
@@ -125,7 +127,7 @@ public class CreateProducerSupplierMappingTests : IntegrationTest
 			new NewProducerSupplierMapping
 			{
 				ProducerId = producer.Id,
-				Supplier = Supplier.Armtek,
+				Supplier = ArmtekMarketSource.SourceKey,
 				SupplierProducerName = supplierProducerName
 			});
 
@@ -150,6 +152,26 @@ public class CreateProducerSupplierMappingTests : IntegrationTest
 public class CreateProducerSupplierMappingValidationTests : ValidationTest<
 	CreateProducerSupplierMappingValidation, CreateProducerSupplierMappingCommand>
 {
+	protected override CreateProducerSupplierMappingValidation CreateValidator()
+		=> new(MarketSourceRegistryStub.Create());
+
+	[Theory]
+	[InlineData("armtek")]
+	[InlineData(OurWarehouseMarketSource.Name)]
+	public async Task CreateProducerSupplierMapping_UnavailableSource_FailsValidation(string source)
+	{
+		var command = new CreateProducerSupplierMappingCommand(
+			new NewProducerSupplierMapping
+			{
+				ProducerId = 1,
+				Supplier = new MarketSourceKey(source),
+				SupplierProducerName = "Bosch"
+			});
+
+		var result = await ValidateAsync(command);
+		result.ShouldHaveValidationErrorFor(x => x.ProducerSupplierMapping.Supplier);
+	}
+
 	[Theory]
 	[InlineData("")]
 	[InlineData("  ")]
@@ -160,7 +182,7 @@ public class CreateProducerSupplierMappingValidationTests : ValidationTest<
 			new NewProducerSupplierMapping
 			{
 				ProducerId = 1,
-				Supplier = Supplier.Armtek,
+				Supplier = ArmtekMarketSource.SourceKey,
 				SupplierProducerName = supplierProducerName
 			});
 

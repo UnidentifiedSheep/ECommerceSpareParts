@@ -34,9 +34,9 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 			name,
 			dslLogic,
 			[
-				State(PriceOfferSourceType.Supplier, 10),
+				State(PriceApplierUsage.Supplier, 10),
 				State(
-					PriceOfferSourceType.OurWarehouse,
+					PriceApplierUsage.OurWarehouse,
 					20,
 					false)
 			]);
@@ -60,7 +60,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 	public async Task WithExistingDynamicApplier_UpdatesDslLogicAndStates()
 	{
 		var existing = await new PriceApplierDataBuilder(Faker)
-			.WithState(PriceOfferSourceType.Supplier, 10)
+			.WithState(PriceApplierUsage.Supplier, 10)
 			.BuildAndAddToDb(Context, CancellationToken);
 		const string newDslLogic = """{"*":[{"var":"salePrice"},2]}""";
 		var command = new UpsertPriceApplierCommand(
@@ -69,10 +69,10 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 			newDslLogic,
 			[
 				State(
-					PriceOfferSourceType.Supplier,
+					PriceApplierUsage.Supplier,
 					30,
 					false),
-				State(PriceOfferSourceType.OurWarehouse, 40)
+				State(PriceApplierUsage.OurWarehouse, 40)
 			]);
 
 		await Mediator.Send(command, CancellationToken);
@@ -92,14 +92,14 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 	public async Task WithExistingDynamicApplier_RemovesStatesMissingFromSnapshot()
 	{
 		var existing = await new PriceApplierDataBuilder(Faker)
-			.WithState(PriceOfferSourceType.Supplier, 10)
-			.WithState(PriceOfferSourceType.OurWarehouse, 20)
+			.WithState(PriceApplierUsage.Supplier, 10)
+			.WithState(PriceApplierUsage.OurWarehouse, 20)
 			.BuildAndAddToDb(Context, CancellationToken);
 		var command = new UpsertPriceApplierCommand(
 			existing.SystemName,
 			"Dynamic price rule",
 			"""{"var":"salePrice"}""",
-			[State(PriceOfferSourceType.Supplier, 30)]);
+			[State(PriceApplierUsage.Supplier, 30)]);
 
 		await Mediator.Send(command, CancellationToken);
 
@@ -108,7 +108,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 			.AsNoTracking()
 			.Where(x => x.PriceApplierSystemName == existing.SystemName)
 			.ToListAsync(CancellationToken);
-		states.Should().ContainSingle(x => x.Usage == PriceOfferSourceType.Supplier && x.Order == 30);
+		states.Should().ContainSingle(x => x.Usage == PriceApplierUsage.Supplier && x.Order == 30);
 	}
 
 	[Fact]
@@ -118,7 +118,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 			nameof(MarkupApplier),
 			null,
 			"not-json",
-			[State(PriceOfferSourceType.Supplier, 999), State(PriceOfferSourceType.OurWarehouse, null)]);
+			[State(PriceApplierUsage.Supplier, 999), State(PriceApplierUsage.OurWarehouse, null)]);
 
 		var result = await Mediator.Send(command, CancellationToken);
 
@@ -141,7 +141,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 		var existing = await new PriceApplierDataBuilder(Faker)
 			.WithSystemName(nameof(PriceRoundingApplier))
 			.AsLocal()
-			.WithState(PriceOfferSourceType.Supplier, 100_000)
+			.WithState(PriceApplierUsage.Supplier, 100_000)
 			.BuildAndAddToDb(Context, CancellationToken);
 		var command = new UpsertPriceApplierCommand(
 			existing.SystemName,
@@ -149,7 +149,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 			null,
 			[
 				State(
-					PriceOfferSourceType.Supplier,
+					PriceApplierUsage.Supplier,
 					-1,
 					false)
 			]);
@@ -171,14 +171,14 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 		var existing = await new PriceApplierDataBuilder(Faker)
 			.WithSystemName(nameof(MarkupApplier))
 			.AsLocal()
-			.WithState(PriceOfferSourceType.Supplier, 0)
-			.WithState(PriceOfferSourceType.OurWarehouse, 0)
+			.WithState(PriceApplierUsage.Supplier, 0)
+			.WithState(PriceApplierUsage.OurWarehouse, 0)
 			.BuildAndAddToDb(Context, CancellationToken);
 		var command = new UpsertPriceApplierCommand(
 			existing.SystemName,
 			null,
 			null,
-			[State(PriceOfferSourceType.Supplier, null)]);
+			[State(PriceApplierUsage.Supplier, null)]);
 
 		await Mediator.Send(command, CancellationToken);
 
@@ -187,11 +187,11 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 			.AsNoTracking()
 			.Where(x => x.PriceApplierSystemName == existing.SystemName)
 			.ToListAsync(CancellationToken);
-		states.Should().ContainSingle(x => x.Usage == PriceOfferSourceType.Supplier);
+		states.Should().ContainSingle(x => x.Usage == PriceApplierUsage.Supplier);
 
 		var service = Scope.ServiceProvider.GetRequiredService<IPriceApplierService>();
 		var warehouseAppliers = await service.GetPriceAppliersAsync(
-			PriceOfferSourceType.OurWarehouse,
+			PriceApplierUsage.OurWarehouse,
 			CancellationToken);
 		warehouseAppliers.Should().NotContain(x => x is MarkupApplier);
 	}
@@ -250,7 +250,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 			systemName,
 			"Dynamic price rule",
 			dslLogic,
-			[State(PriceOfferSourceType.Supplier, 10)]);
+			[State(PriceApplierUsage.Supplier, 10)]);
 
 		var exception =
 			await Assert.ThrowsAsync<InvalidInputException>(() => Mediator.Send(command, CancellationToken));
@@ -271,7 +271,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 			systemName,
 			"Dynamic price rule",
 			"""{"var":"salePrice"}""",
-			[State(PriceOfferSourceType.Supplier, null)]);
+			[State(PriceApplierUsage.Supplier, null)]);
 
 		var exception =
 			await Assert.ThrowsAsync<InvalidInputException>(() => Mediator.Send(command, CancellationToken));
@@ -291,7 +291,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 			nameof(MinimumSupplierPriceApplier),
 			null,
 			null,
-			[State(PriceOfferSourceType.Supplier, null)]);
+			[State(PriceApplierUsage.Supplier, null)]);
 
 		var exception =
 			await Assert.ThrowsAsync<InvalidInputException>(() => Mediator.Send(command, CancellationToken));
@@ -321,13 +321,13 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 	public async Task WithOrderOccupiedByEnabledApplierForSameUsage_ThrowsInvalidInputException()
 	{
 		await new PriceApplierDataBuilder(Faker)
-			.WithState(PriceOfferSourceType.Supplier, 10)
+			.WithState(PriceApplierUsage.Supplier, 10)
 			.BuildAndAddToDb(Context, CancellationToken);
 		var command = new UpsertPriceApplierCommand(
 			$"dynamic-{Faker.Random.Guid():N}",
 			"Dynamic price rule",
 			"""{"var":"salePrice"}""",
-			[State(PriceOfferSourceType.Supplier, 10)]);
+			[State(PriceApplierUsage.Supplier, 10)]);
 
 		var exception =
 			await Assert.ThrowsAsync<InvalidInputException>(() => Mediator.Send(command, CancellationToken));
@@ -339,14 +339,14 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 	public async Task WithOrderOccupiedByEnabledApplierForDifferentUsage_Succeeds()
 	{
 		await new PriceApplierDataBuilder(Faker)
-			.WithState(PriceOfferSourceType.Supplier, 10)
+			.WithState(PriceApplierUsage.Supplier, 10)
 			.BuildAndAddToDb(Context, CancellationToken);
 		var systemName = $"dynamic-{Faker.Random.Guid():N}";
 		var command = new UpsertPriceApplierCommand(
 			systemName,
 			"Dynamic price rule",
 			"""{"var":"salePrice"}""",
-			[State(PriceOfferSourceType.OurWarehouse, 10)]);
+			[State(PriceApplierUsage.OurWarehouse, 10)]);
 
 		await Mediator.Send(command, CancellationToken);
 
@@ -362,7 +362,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 	{
 		await new PriceApplierDataBuilder(Faker)
 			.WithState(
-				PriceOfferSourceType.Supplier,
+				PriceApplierUsage.Supplier,
 				10,
 				false)
 			.BuildAndAddToDb(Context, CancellationToken);
@@ -371,7 +371,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 			systemName,
 			"Dynamic price rule",
 			"""{"var":"salePrice"}""",
-			[State(PriceOfferSourceType.Supplier, 10)]);
+			[State(PriceApplierUsage.Supplier, 10)]);
 
 		await Mediator.Send(command, CancellationToken);
 
@@ -386,7 +386,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 	public async Task WithDisabledStateUsingOccupiedOrder_Succeeds()
 	{
 		await new PriceApplierDataBuilder(Faker)
-			.WithState(PriceOfferSourceType.Supplier, 10)
+			.WithState(PriceApplierUsage.Supplier, 10)
 			.BuildAndAddToDb(Context, CancellationToken);
 		var systemName = $"dynamic-{Faker.Random.Guid():N}";
 		var command = new UpsertPriceApplierCommand(
@@ -395,7 +395,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 			"""{"var":"salePrice"}""",
 			[
 				State(
-					PriceOfferSourceType.Supplier,
+					PriceApplierUsage.Supplier,
 					10,
 					false)
 			]);
@@ -421,7 +421,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 				systemName,
 				"Created rule",
 				"""{"var":"salePrice"}""",
-				[State(PriceOfferSourceType.Supplier, 10)]),
+				[State(PriceApplierUsage.Supplier, 10)]),
 			CancellationToken);
 
 		var updatedConfiguration = await provider.GetConfigurationAsync(CancellationToken);
@@ -442,7 +442,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 	{
 		var existing = await new PriceApplierDataBuilder(Faker)
 			.WithName("Original rule")
-			.WithState(PriceOfferSourceType.Supplier, 10)
+			.WithState(PriceApplierUsage.Supplier, 10)
 			.BuildAndAddToDb(Context, CancellationToken);
 		var provider = Scope.ServiceProvider.GetRequiredService<IPriceApplierProvider>();
 		var initialConfiguration = await provider.GetConfigurationAsync(CancellationToken);
@@ -452,7 +452,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 				existing.SystemName,
 				"Updated rule",
 				"""{"var":"cost"}""",
-				[State(PriceOfferSourceType.Supplier, 10)]),
+				[State(PriceApplierUsage.Supplier, 10)]),
 			CancellationToken);
 
 		var updatedConfiguration = await provider.GetConfigurationAsync(CancellationToken);
@@ -472,7 +472,7 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 			.WithSystemName(nameof(MarkupApplier))
 			.AsLocal()
 			.WithState(
-				PriceOfferSourceType.Supplier,
+				PriceApplierUsage.Supplier,
 				0,
 				false)
 			.BuildAndAddToDb(Context, CancellationToken);
@@ -484,17 +484,17 @@ public class UpsertPriceApplierTests(CombinedContainerFixture fixture) : Integra
 				existing.SystemName,
 				null,
 				null,
-				[State(PriceOfferSourceType.Supplier, null)]),
+				[State(PriceApplierUsage.Supplier, null)]),
 			CancellationToken);
 
 		var updatedConfiguration = await provider.GetConfigurationAsync(CancellationToken);
 		updatedConfiguration.Version.Should().NotBe(initialConfiguration.Version);
 		var applier = updatedConfiguration.Appliers.Single(x => x.SystemName == existing.SystemName);
-		applier.States.Single(x => x.Usage == PriceOfferSourceType.Supplier).Enabled.Should().BeTrue();
+		applier.States.Single(x => x.Usage == PriceApplierUsage.Supplier).Enabled.Should().BeTrue();
 	}
 
 	private static UpsertPriceApplierStateDto State(
-		PriceOfferSourceType usage,
+		PriceApplierUsage usage,
 		int? order,
 		bool enabled = true)
 		=> new()
@@ -519,9 +519,9 @@ public class
 				"""{"var":"salePrice"}""",
 				[
 					new UpsertPriceApplierStateDto
-						{ Usage = PriceOfferSourceType.Supplier, Order = 10, Enabled = true },
+						{ Usage = PriceApplierUsage.Supplier, Order = 10, Enabled = true },
 					new UpsertPriceApplierStateDto
-						{ Usage = PriceOfferSourceType.Supplier, Order = 20, Enabled = true }
+						{ Usage = PriceApplierUsage.Supplier, Order = 20, Enabled = true }
 				]));
 		result.ShouldHaveValidationErrorFor(x => x.States)
 			.WithErrorCode("price.applier.usage.duplicate")

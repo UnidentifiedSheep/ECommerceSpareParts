@@ -1,12 +1,12 @@
 using Application.Common.Services.Events;
-using Enums;
 using FluentAssertions;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pricing.Abstractions.Events;
 using Pricing.Abstractions.Models;
 using Pricing.Application.DomainEventHandler;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
@@ -36,7 +36,7 @@ public class TrackPriceOfferDailyStatsHandlerTests : IntegrationTest
 	[Fact]
 	public async Task Handle_GroupsOffersByPrice()
 	{
-		await HandleAsync(Event(Supplier.Armtek, Morning, Offer(1500m), Offer(1500m), Offer(1480m)));
+		await HandleAsync(Event(ArmtekMarketSource.SourceKey, Morning, Offer(1500m), Offer(1500m), Offer(1480m)));
 
 		var stats = await GetStatsAsync();
 
@@ -45,7 +45,7 @@ public class TrackPriceOfferDailyStatsHandlerTests : IntegrationTest
 		stats.Single(x => x.PurchasePrice == 1480m).OffersCount.Should().Be(1);
 		stats.Should().OnlyContain(x =>
 			x.Day == new DateOnly(2026, 11, 25) &&
-			x.Source == PriceOfferSource.Armtek &&
+			x.Source == ArmtekMarketSource.SourceKey &&
 			x.ForStorage == StorageCode &&
 			x.CurrencyId == CurrencyId &&
 			x.FirstSeenAt == Morning &&
@@ -55,8 +55,8 @@ public class TrackPriceOfferDailyStatsHandlerTests : IntegrationTest
 	[Fact]
 	public async Task Handle_SameDayEvents_AccumulateIntoExistingRow()
 	{
-		await HandleAsync(Event(Supplier.Armtek, Morning, Offer(1500m)));
-		await HandleAsync(Event(Supplier.Armtek, Afternoon, Offer(1500m), Offer(1450m)));
+		await HandleAsync(Event(ArmtekMarketSource.SourceKey, Morning, Offer(1500m)));
+		await HandleAsync(Event(ArmtekMarketSource.SourceKey, Afternoon, Offer(1500m), Offer(1450m)));
 
 		var stats = await GetStatsAsync();
 
@@ -71,8 +71,8 @@ public class TrackPriceOfferDailyStatsHandlerTests : IntegrationTest
 	public async Task Handle_EventsInOneBatch_MergedAndOrderIndependent()
 	{
 		await HandleAsync(
-			Event(Supplier.Armtek, Afternoon, Offer(1500m)),
-			Event(Supplier.Armtek, Morning, Offer(1500m)));
+			Event(ArmtekMarketSource.SourceKey, Afternoon, Offer(1500m)),
+			Event(ArmtekMarketSource.SourceKey, Morning, Offer(1500m)));
 
 		var stat = (await GetStatsAsync()).Single();
 
@@ -84,9 +84,9 @@ public class TrackPriceOfferDailyStatsHandlerTests : IntegrationTest
 	[Fact]
 	public async Task Handle_OtherDayAndSupplier_StoredSeparately()
 	{
-		await HandleAsync(Event(Supplier.Armtek, Morning, Offer(1500m)));
-		await HandleAsync(Event(Supplier.Armtek, Morning.AddDays(1), Offer(1500m)));
-		await HandleAsync(Event(Supplier.Tmtr, Morning, Offer(1500m)));
+		await HandleAsync(Event(ArmtekMarketSource.SourceKey, Morning, Offer(1500m)));
+		await HandleAsync(Event(ArmtekMarketSource.SourceKey, Morning.AddDays(1), Offer(1500m)));
+		await HandleAsync(Event(TmtrMarketSource.SourceKey, Morning, Offer(1500m)));
 
 		var stats = await GetStatsAsync();
 
@@ -94,14 +94,14 @@ public class TrackPriceOfferDailyStatsHandlerTests : IntegrationTest
 		stats.Should().OnlyContain(x => x.OffersCount == 1);
 	}
 
-	private Task HandleAsync(params SupplierOffersRefreshedEvent[] events)
+	private Task HandleAsync(params OffersRefreshedEvent[] events)
 		=> ActivatorUtilities.CreateInstance<TrackPriceOfferDailyStatsHandler>(Scope.ServiceProvider)
-			.Handle(new Batch<SupplierOffersRefreshedEvent>(events), CancellationToken);
+			.Handle(new Batch<OffersRefreshedEvent>(events), CancellationToken);
 
-	private SupplierOffersRefreshedEvent Event(Supplier supplier, DateTime seenAt, params SupplierOfferSnapshot[] offers)
+	private OffersRefreshedEvent Event(MarketSourceKey supplier, DateTime seenAt, params OfferSnapshot[] offers)
 		=> new(supplier, StorageCode, seenAt, offers);
 
-	private SupplierOfferSnapshot Offer(decimal price)
+	private OfferSnapshot Offer(decimal price)
 		=> new(ProductId, CurrencyId, price, 3, null, 95);
 
 	private Task<List<PriceOfferDailyStat>> GetStatsAsync()

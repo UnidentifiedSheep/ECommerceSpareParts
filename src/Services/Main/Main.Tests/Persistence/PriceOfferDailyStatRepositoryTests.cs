@@ -1,9 +1,10 @@
 using System.Reflection;
 using FluentAssertions;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pricing.Application.Interfaces.Persistence;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
@@ -46,7 +47,8 @@ public sealed class PriceOfferDailyStatRepositoryTests : IntegrationTest
 			Stat(Afternoon, 1500.25m, offersCount: 3));
 
 		var properties = typeof(PriceOfferDailyStat)
-			.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+			.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+			.Where(property => property.Name != nameof(PriceOfferDailyStat.Id));
 		properties.Should().OnlyContain(
 			property => !IsDefault(property.GetValue(stat)),
 			"every property must be filled so that a column forgotten in UpsertAsync is detected");
@@ -54,7 +56,7 @@ public sealed class PriceOfferDailyStatRepositoryTests : IntegrationTest
 		await Repository.UpsertAsync([stat], CancellationToken);
 
 		var saved = (await GetStatsAsync()).Should().ContainSingle().Subject;
-		saved.Should().BeEquivalentTo(stat);
+		saved.Should().BeEquivalentTo(stat, options => options.Excluding(x => x.Id));
 	}
 
 	[Fact]
@@ -95,7 +97,7 @@ public sealed class PriceOfferDailyStatRepositoryTests : IntegrationTest
 				Stat(Morning, 1500m, offersCount: 1),
 				Stat(Morning, 1480m, offersCount: 1),
 				Stat(Morning.AddDays(1), 1500m, offersCount: 1),
-				Stat(Morning, 1500m, offersCount: 1, source: PriceOfferSource.Tmtr),
+				Stat(Morning, 1500m, offersCount: 1, source: TmtrMarketSource.SourceKey),
 				Stat(Morning, 1500m, offersCount: 1, productId: OtherProductId),
 				Stat(Morning, 1500m, offersCount: 1, currencyId: OtherCurrencyId)
 			],
@@ -105,6 +107,17 @@ public sealed class PriceOfferDailyStatRepositoryTests : IntegrationTest
 
 		stats.Should().HaveCount(6);
 		stats.Should().OnlyContain(x => x.OffersCount == 1);
+	}
+
+	[Fact]
+	public async Task Upsert_WithoutStorage_AccumulatesInSameRow()
+	{
+		await Repository.UpsertAsync([StatWithoutStorage(Morning, 2)], CancellationToken);
+		await Repository.UpsertAsync([StatWithoutStorage(Afternoon, 3)], CancellationToken);
+
+		var saved = (await GetStatsAsync()).Should().ContainSingle().Subject;
+		saved.ForStorage.Should().BeNull();
+		saved.OffersCount.Should().Be(5);
 	}
 
 	[Fact]
@@ -119,15 +132,25 @@ public sealed class PriceOfferDailyStatRepositoryTests : IntegrationTest
 		DateTime seenAt,
 		decimal price,
 		int offersCount,
-		PriceOfferSource source = PriceOfferSource.Armtek,
+		MarketSourceKey? source = null,
 		int? productId = null,
 		int? currencyId = null)
 		=> PriceOfferDailyStat.Create(
 			productId ?? ProductId,
-			source,
+			source ?? ArmtekMarketSource.SourceKey,
 			StorageCode,
 			currencyId ?? CurrencyId,
 			price,
+			offersCount,
+			seenAt);
+
+	private PriceOfferDailyStat StatWithoutStorage(DateTime seenAt, int offersCount)
+		=> PriceOfferDailyStat.Create(
+			ProductId,
+			ArmtekMarketSource.SourceKey,
+			null,
+			CurrencyId,
+			1500m,
 			offersCount,
 			seenAt);
 

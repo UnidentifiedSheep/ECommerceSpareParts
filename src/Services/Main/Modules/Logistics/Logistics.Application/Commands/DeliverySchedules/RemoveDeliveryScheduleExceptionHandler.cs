@@ -1,16 +1,16 @@
 using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Repositories;
-using Enums;
 using Main.Entities.Logistics.Schedule;
 using Main.Modules.Logistics.Application.Extensions;
+using MarketSources.Models;
 using MediatR;
 
 namespace Main.Modules.Logistics.Application.Commands.DeliverySchedules;
 
 [AutoSave]
 [Transactional]
-public record RemoveDeliveryScheduleExceptionCommand(Supplier Supplier, string StorageCode, DateOnly Date) : ICommand;
+public record RemoveDeliveryScheduleExceptionCommand(MarketSourceKey Supplier, string StorageCode, DateOnly Date) : ICommand;
 
 public class RemoveDeliveryScheduleExceptionHandler(IRepository<DeliverySchedule, DeliveryScheduleKey> repository)
 	: ICommandHandler<RemoveDeliveryScheduleExceptionCommand>

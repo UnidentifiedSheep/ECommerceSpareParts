@@ -9,7 +9,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\..\..\..\Core\Enums\Enums.csproj"/>
+        <ProjectReference Include="..\..\..\..\..\Infrastructure\MarketSources\MarketSources.csproj"/>
     </ItemGroup>
 
 </Project>

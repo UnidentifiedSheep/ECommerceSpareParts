@@ -1,7 +1,6 @@
-using Pricing.Application.Extensions;
+using MarketSources.Sources;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models.Pricing.PriceCandidates;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 
 namespace Pricing.Application.Services.Pricing;
@@ -19,19 +18,18 @@ public sealed class PriceCandidateBuilder : IPriceCandidateBuilder
 		{
 			if (offer.AvailableQuantity <= 0)
 				continue;
-			var sourceType = offer.Source.GetSourceType();
 			result.Add(
 				new PriceCandidate(
 					offer.Id,
 					offer.ProductId,
 					targetStorageCode,
-					sourceType,
+					offer.Source,
 					offer.PurchasePrice,
 					offer.CurrencyId,
 					offer.AvailableQuantity,
 					offer.DeliveryDays ?? 0,
 					offer.GuaranteedDeliveryDays ?? 0,
-					sourceType == PriceOfferSourceType.OurWarehouse ? 100 : offer.DeliveryProbability));
+					offer.Source == OurWarehouseMarketSource.SourceKey ? 100 : offer.DeliveryProbability));
 		}
 
 		return result;

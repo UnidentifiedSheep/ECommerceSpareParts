@@ -23,7 +23,7 @@ public class DeletePriceApplierTests(CombinedContainerFixture fixture) : Integra
 	public async Task WithDynamicApplier_DeletesApplierAndInvalidatesConfiguration()
 	{
 		var existing = await new PriceApplierDataBuilder(Faker)
-			.WithState(PriceOfferSourceType.Supplier, 10)
+			.WithState(PriceApplierUsage.Supplier, 10)
 			.BuildAndAddToDb(Context, CancellationToken);
 		var provider = Scope.ServiceProvider.GetRequiredService<IPriceApplierProvider>();
 		var initialConfiguration = await provider.GetConfigurationAsync(CancellationToken);
@@ -61,7 +61,7 @@ public class DeletePriceApplierTests(CombinedContainerFixture fixture) : Integra
 			.WithSystemName(nameof(MarkupApplier))
 			.AsLocal()
 			.WithState(
-				PriceOfferSourceType.Supplier,
+				PriceApplierUsage.Supplier,
 				0,
 				false)
 			.BuildAndAddToDb(Context, CancellationToken);

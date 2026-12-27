@@ -1,4 +1,3 @@
-using Enums;
 using HotChocolate;
 using Main.Api.GraphQl.Logistics.DataLoaders;
 using Main.Api.GraphQl.Logistics.Extensions;
@@ -6,6 +5,7 @@ using Main.Api.GraphQl.Types;
 using Main.Entities.Logistics.Exceptions;
 using Main.Entities.Logistics.Schedule;
 using Main.Modules.Logistics.Application.Dtos;
+using MarketSources.Models;
 
 namespace Main.Api.GraphQl.Logistics.Types;
 
@@ -14,7 +14,7 @@ public sealed class GqlDeliverySchedule
 {
 	private DeliveryScheduleDto? _dto;
 
-	public GqlDeliverySchedule(Supplier supplier, string storageCode)
+	public GqlDeliverySchedule(MarketSourceKey supplier, string storageCode)
 		=> Key = new DeliveryScheduleKey(supplier, storageCode.Trim());
 
 	public GqlDeliverySchedule(DeliveryScheduleDto dto) : this(dto.Supplier, dto.StorageCode) => _dto = dto;
@@ -23,7 +23,7 @@ public sealed class GqlDeliverySchedule
 	public DeliveryScheduleKey Key { get; }
 
 	[GraphQLName("supplier")]
-	public Supplier Supplier => Key.Supplier;
+	public MarketSourceKey Supplier => Key.Supplier;
 
 	[GraphQLName("storageCode")]
 	public string StorageCode => Key.StorageCode;

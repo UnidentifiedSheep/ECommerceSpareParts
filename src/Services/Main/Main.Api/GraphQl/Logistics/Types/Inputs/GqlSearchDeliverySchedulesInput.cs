@@ -1,6 +1,6 @@
-using Enums;
 using GraphQL.Common.Types;
 using HotChocolate;
+using MarketSources.Models;
 
 namespace Main.Api.GraphQl.Logistics.Types.Inputs;
 
@@ -8,7 +8,7 @@ namespace Main.Api.GraphQl.Logistics.Types.Inputs;
 public sealed record GqlSearchDeliverySchedulesInput
 {
 	[GraphQLName("suppliers")]
-	public IReadOnlyCollection<Supplier> Suppliers { get; init; } = [];
+	public IReadOnlyCollection<MarketSourceKey> Suppliers { get; init; } = [];
 
 	[GraphQLName("storageCode")]
 	public string? StorageCode { get; init; }

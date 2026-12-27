@@ -1,4 +1,3 @@
-using Enums;
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Repositories;
@@ -7,6 +6,8 @@ using Application.Common.Models;
 using Application.Common.Querying;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Interfaces;
+using MarketSources.Models;
+using MarketSources.Sources;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application.Commands.Pricing;
@@ -14,7 +15,6 @@ using Pricing.Application.Dtos.Price;
 using Pricing.Application.Extensions;
 using Pricing.Application.Interfaces.Markup;
 using Pricing.Application.Interfaces.Pricing.PriceApplier;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Pricing.Entities.Settings;
 
@@ -24,7 +24,7 @@ public record GetPriceOptionsForProductQuery(
 	int ProductId,
 	int CurrencyId,
 	string StorageCode,
-	IReadOnlyCollection<PriceOfferSource> Sources,
+	IReadOnlyCollection<MarketSourceKey> Sources,
 	Pagination? Pagination,
 	IReadOnlyCollection<SortExpression> SortBy) : IQuery<GetPriceOptionsForProductResult>;
 
@@ -73,51 +73,32 @@ public class GetPriceOptionsForProductHandler(
 						cancellationToken),
 					Score = option.Score,
 					PriceOfferId = option.PriceOfferId,
-					PriceOffer = new PriceOfferDto
-					{
-						AvailableQuantity = option.PriceOffer.AvailableQuantity,
-						CurrencyId = option.PriceOffer.CurrencyId,
-						DaysToRefund = option.PriceOffer.DaysToRefund,
-						DeliveryProbability = option.PriceOffer.DeliveryProbability,
-						ExpiresAt = option.PriceOffer.ExpiresAt,
-						DeliveryDate = GetArrivalDate(arrivalDates, option.PriceOffer, option.PriceOffer.DeliveryDays),
-						GuaranteedDeliveryDate = GetArrivalDate(
-							arrivalDates,
-							option.PriceOffer,
-							option.PriceOffer.GuaranteedDeliveryDays),
-						OrderTill = option.PriceOffer.OrderTill,
-						Id = option.PriceOffer.Id,
-						MinimumPurchaseQuantity = option.PriceOffer.MinimumPurchaseQuantity,
-						OfferForStorage = option.PriceOffer.OfferForStorage,
-						ProductId = option.PriceOffer.ProductId,
-						PurchasePrice = option.PriceOffer.PurchasePrice,
-						Source = option.PriceOffer.Source,
-						QuantityCoefficient = option.PriceOffer.QuantityCoefficient
-					}
+					PriceOffer = option.PriceOffer.ToDto(
+						GetArrivalDate(arrivalDates, option, option.PriceOffer.DeliveryDays),
+						GetArrivalDate(arrivalDates, option, option.PriceOffer.GuaranteedDeliveryDays))
 				});
 
 		return new GetPriceOptionsForProductResult(result);
 	}
 
-	private async Task<Dictionary<(Supplier, string), IReadOnlyDictionary<int, DateTime>>> GetArrivalDatesAsync(
+	private async Task<Dictionary<(MarketSourceKey, string), IReadOnlyDictionary<int, DateTime>>> GetArrivalDatesAsync(
 		IReadOnlyCollection<ProductPriceOption> options,
 		CancellationToken cancellationToken)
 	{
 		var now = DateTime.UtcNow;
-		var result = new Dictionary<(Supplier, string), IReadOnlyDictionary<int, DateTime>>();
+		var result = new Dictionary<(MarketSourceKey, string), IReadOnlyDictionary<int, DateTime>>();
 
 		var groups = options
-			.Select(x => x.PriceOffer)
-			.Where(x => x.Source.ToSupplier() != null)
-			.GroupBy(x => (Supplier: x.Source.ToSupplier()!.Value, x.OfferForStorage));
+			.Where(x => x.PriceOffer.Source != OurWarehouseMarketSource.SourceKey)
+			.GroupBy(x => (Supplier: x.PriceOffer.Source, x.ForStorageCode));
 
 		foreach (var group in groups)
 			result[group.Key] = await deliveryEstimator.GetArrivalDatesAsync(
 				group.Key.Supplier,
-				group.Key.OfferForStorage,
+				group.Key.ForStorageCode,
 				now,
 				group
-					.SelectMany(x => new[] { x.DeliveryDays, x.GuaranteedDeliveryDays })
+					.SelectMany(x => new[] { x.PriceOffer.DeliveryDays, x.PriceOffer.GuaranteedDeliveryDays })
 					.Where(x => x.HasValue)
 					.Select(x => x!.Value),
 				cancellationToken);
@@ -126,14 +107,14 @@ public class GetPriceOptionsForProductHandler(
 	}
 
 	private static DateTime? GetArrivalDate(
-		Dictionary<(Supplier, string), IReadOnlyDictionary<int, DateTime>> arrivalDates,
-		PriceOffer offer,
+		Dictionary<(MarketSourceKey, string), IReadOnlyDictionary<int, DateTime>> arrivalDates,
+		ProductPriceOption option,
 		int? deliveryDays)
 	{
-		if (deliveryDays is not { } days || offer.Source.ToSupplier() is not { } supplier)
+		if (deliveryDays is not { } days)
 			return null;
 
-		return arrivalDates.TryGetValue((supplier, offer.OfferForStorage), out var dates) &&
+		return arrivalDates.TryGetValue((option.PriceOffer.Source, option.ForStorageCode), out var dates) &&
 			dates.TryGetValue(days, out var date)
 				? date
 				: null;

@@ -25,6 +25,7 @@
     <ItemGroup>
         <ProjectReference Include="..\..\..\Infrastructure\Security\Security.Core\Security.Core.csproj"/>
         <ProjectReference Include="..\..\..\Infrastructure\Cache\Cache.csproj"/>
+        <ProjectReference Include="..\..\..\Infrastructure\MarketSources\MarketSources.csproj"/>
         <ProjectReference Include="..\..\..\Infrastructure\Integrations\ExchageRates\Integrations.ExchangeRate.Di\Integrations.ExchangeRate.Di.csproj"/>
         <ProjectReference Include="..\..\..\Infrastructure\Common\Common.csproj"/>
         <ProjectReference Include="..\..\..\Infrastructure\RabbitMq\RabbitMq.csproj"/>
@@ -38,7 +39,7 @@
         <ProjectReference Include="..\Modules\Purchase\Purchase.Module\Purchase.Module.csproj"/>
         <ProjectReference Include="..\Modules\Sale\Sale.Module\Sale.Module.csproj"/>
         <ProjectReference Include="..\Modules\Platform\Platform.Module\Platform.Module.csproj"/>
-        <ProjectReference Include="..\Modules\Suppliers\Suppliers.Module\Suppliers.Module.csproj"/>
+        <ProjectReference Include="..\Modules\MarketSources\MarketSources.Module\MarketSources.Module.csproj"/>
         <ProjectReference Include="..\Modules\Uploads\Uploads.Module\Uploads.Module.csproj"/>
         <ProjectReference Include="..\Modules\Jobs\Jobs.Module\Jobs.Module.csproj"/>
         <ProjectReference Include="..\Modules\Analytics\Analytics.Module\Analytics.Module.csproj"/>

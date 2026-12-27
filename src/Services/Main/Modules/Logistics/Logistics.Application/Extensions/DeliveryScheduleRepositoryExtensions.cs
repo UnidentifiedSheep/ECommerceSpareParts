@@ -1,7 +1,7 @@
 using Application.Common.Interfaces.Repositories;
-using Enums;
 using Main.Entities.Logistics.Exceptions;
 using Main.Entities.Logistics.Schedule;
+using MarketSources.Models;
 
 namespace Main.Modules.Logistics.Application.Extensions;
 
@@ -9,7 +9,7 @@ public static class DeliveryScheduleRepositoryExtensions
 {
 	public static async Task<DeliverySchedule> GetRequired(
 		this IRepository<DeliverySchedule, DeliveryScheduleKey> repository,
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		CancellationToken cancellationToken)
 	{

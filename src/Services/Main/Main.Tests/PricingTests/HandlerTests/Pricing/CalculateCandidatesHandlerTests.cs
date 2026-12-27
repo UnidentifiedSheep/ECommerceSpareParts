@@ -1,5 +1,6 @@
 using Application.Common.Interfaces.Repositories;
 using FluentAssertions;
+using MarketSources.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -12,6 +13,7 @@ using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Tests.Extensions;
 using Tests.PricingTests.DataBuilders.Offers;
+using Tests.Stubs;
 using Tests.TestContainers.Combined;
 using Tests.TestContexts;
 using Tests.TestContexts.Currency;
@@ -115,9 +117,32 @@ public class CalculateCandidatesHandlerTests : IntegrationTest
 		option.PricingSettingsVersion.Should().Be(existingSettingsVersion);
 	}
 
-	private CalculateCandidatesHandler CreateHandler(ProductPriceCalculationResult result)
+	[Fact]
+	public async Task Handle_SourceThatIsNotOurSupplier_IsNotUsedForSale()
 	{
+		var supplierOffer = await CreateOffer();
+		await new PriceOfferDataBuilder(Faker)
+			.WithProductId(ProductId)
+			.WithStorageCode(StorageCode)
+			.WithSource(new MarketSourceKey("Competitor"))
+			.WithCurrencyId(GetContext<CurrencyTestContext>().Currencies[0].Id)
+			.BuildAndAddToDb(Context);
 		var builder = new Mock<IPriceCandidateBuilder>();
+		var handler = CreateHandler(Result("markup", "appliers", Guid.NewGuid(), []), builder);
+
+		await handler.Handle(new CalculateCandidatesCommand(ProductId, StorageCode), CancellationToken.None);
+
+		builder.Verify(x => x.Build(
+			It.Is<IReadOnlyCollection<PriceOffer>>(offers => offers.Single().Id == supplierOffer.Id),
+			StorageCode,
+			It.IsAny<CancellationToken>()));
+	}
+
+	private CalculateCandidatesHandler CreateHandler(
+		ProductPriceCalculationResult result,
+		Mock<IPriceCandidateBuilder>? candidateBuilder = null)
+	{
+		var builder = candidateBuilder ?? new Mock<IPriceCandidateBuilder>();
 		builder
 			.Setup(x => x.Build(
 				It.IsAny<IReadOnlyCollection<PriceOffer>>(),
@@ -136,7 +161,8 @@ public class CalculateCandidatesHandlerTests : IntegrationTest
 			Scope.ServiceProvider.GetRequiredService<IReadRepository<PriceOffer, Guid>>(),
 			calculator.Object,
 			builder.Object,
-			Scope.ServiceProvider.GetRequiredService<IProductPriceOptionRepository>());
+			Scope.ServiceProvider.GetRequiredService<IProductPriceOptionRepository>(),
+			MarketSourceRegistryStub.Create());
 	}
 
 	private Task<PriceOffer> CreateOffer()
@@ -164,8 +190,8 @@ public class CalculateCandidatesHandlerTests : IntegrationTest
 		{
 			PriceOfferId = offer.Id,
 			ProductId = offer.ProductId,
-			StorageCode = offer.OfferForStorage,
-			SourceType = PriceOfferSourceType.Supplier,
+			StorageCode = offer.OfferForStorage!,
+			Source = offer.Source,
 			CurrencyId = offer.CurrencyId,
 			Cost = offer.PurchasePrice,
 			Price = offer.PurchasePrice * 1.2m,

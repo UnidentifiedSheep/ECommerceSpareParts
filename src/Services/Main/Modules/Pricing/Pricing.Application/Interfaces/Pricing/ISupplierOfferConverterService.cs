@@ -1,21 +1,21 @@
-using Enums;
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
+using MarketSources.Models;
 using Pricing.Application.Models;
 
 namespace Pricing.Application.Interfaces.Pricing;
 
 public interface ISupplierOfferConverterService
 {
-	Task<IReadOnlyList<SupplierOfferConversionResult>> ConvertAsync(
+	Task<IReadOnlyList<OfferConversionResult>> ConvertAsync(
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<Supplier, IReadOnlyList<SupplierPosition>> offers,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>> offers,
 		CancellationToken token = default);
 
-	Task<SupplierOfferConversionResult> ConvertAsync(
+	Task<OfferConversionResult> ConvertAsync(
 		int productId,
 		string storageCode,
-		Supplier supplier,
-		IReadOnlyList<SupplierPosition> positions,
+		MarketSourceKey supplier,
+		IReadOnlyList<MarketSourcePosition> positions,
 		CancellationToken token = default);
 }

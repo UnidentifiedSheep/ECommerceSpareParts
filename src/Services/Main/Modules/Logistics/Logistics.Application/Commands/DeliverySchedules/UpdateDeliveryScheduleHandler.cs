@@ -1,10 +1,10 @@
 using Application.Common.Attributes;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Repositories;
-using Enums;
 using Main.Entities.Logistics.Enums;
 using Main.Entities.Logistics.Schedule;
 using Main.Modules.Logistics.Application.Extensions;
+using MarketSources.Models;
 using MediatR;
 
 namespace Main.Modules.Logistics.Application.Commands.DeliverySchedules;
@@ -12,7 +12,7 @@ namespace Main.Modules.Logistics.Application.Commands.DeliverySchedules;
 [AutoSave]
 [Transactional]
 public record UpdateDeliveryScheduleCommand(
-	Supplier Supplier,
+	MarketSourceKey Supplier,
 	string StorageCode,
 	DeliveryDays Days,
 	TimeOnly ArrivalTime) : ICommand;

@@ -23,7 +23,7 @@ using Main.Modules.Product;
 using Main.Modules.Purchase;
 using Main.Modules.Sale;
 using Main.Modules.Storage;
-using Main.Modules.Suppliers;
+using Main.Modules.MarketSources;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -93,7 +93,7 @@ public class ServiceProviderBuilder : IServiceProviderBuilder<ServiceProviderArg
 		services.AddModule<DocumentsModule>(new ConfigurationBuilder().Build());
 		services.AddModule<JobsModule>(new ConfigurationBuilder().Build());
 		services.AddModule<PlatformModule>(new ConfigurationBuilder().Build());
-		services.AddModule<SuppliersModule>(new ConfigurationBuilder().Build());
+		services.AddModule<MarketSourcesModule>(new ConfigurationBuilder().Build());
 		services.AddModule<NotificationsModule>(new ConfigurationBuilder().Build());
 		services.AddModule<OrderModule>(new ConfigurationBuilder().Build());
 		services.AddModule<HistoryModule>(new ConfigurationBuilder().Build());

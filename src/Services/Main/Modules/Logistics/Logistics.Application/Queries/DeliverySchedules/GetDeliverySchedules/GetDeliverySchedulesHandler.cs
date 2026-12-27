@@ -3,15 +3,15 @@ using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Projections;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Models;
-using Enums;
 using Main.Entities.Logistics.Schedule;
 using Main.Modules.Logistics.Application.Dtos;
+using MarketSources.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Main.Modules.Logistics.Application.Queries.DeliverySchedules.GetDeliverySchedules;
 
 public record GetDeliverySchedulesQuery(
-	IReadOnlyCollection<Supplier> Suppliers,
+	IReadOnlyCollection<MarketSourceKey> Suppliers,
 	string? StorageCode,
 	Pagination Pagination) : IQuery<GetDeliverySchedulesResult>;
 

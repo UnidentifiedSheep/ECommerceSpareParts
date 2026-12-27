@@ -1,13 +1,12 @@
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Events;
-using Enums;
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
 using Main.Modules.Product.Abstractions.Events;
+using MarketSources.Models;
 using Microsoft.Extensions.Logging;
 using Pricing.Abstractions.Events;
 using Pricing.Abstractions.Models;
 using Pricing.Application.Events;
-using Pricing.Application.Extensions;
 using Pricing.Application.Interfaces.Persistence;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models;
@@ -18,10 +17,11 @@ namespace Pricing.Application.Services;
 
 public class OfferRefreshService(
 	ISupplierOfferConverterService converterService,
+	ICompetitorOfferConverterService competitorConverterService,
 	IPriceOfferRepository offerRepository,
 	IIntegrationEventScope integrationEventScope,
 	IPriceOfferRefreshStateRepository stateRepository,
-	ISupplierOfferRequestMarkerService markerService,
+	IOfferRequestMarkerService markerService,
 	IDomainEventScope domainEventScope,
 	ILogger<OfferRefreshService> logger) : IOfferRefreshService
 {
@@ -29,7 +29,7 @@ public class OfferRefreshService(
 		DateTime extractedAt,
 		int productId,
 		string storageCode,
-		IReadOnlyList<SupplierOfferExtractionResult> extracted,
+		IReadOnlyList<OfferExtractionResult> extracted,
 		CancellationToken token = default)
 	{
 		var successful = extracted.Where(x => x is { IsSuccess: true, Offer: not null }).ToList();
@@ -37,7 +37,7 @@ public class OfferRefreshService(
 		var events = successful
 			.Select(x => new SupplierProductsRequestedEvent
 			{
-				Supplier = x.Supplier,
+				Supplier = x.Source,
 				OccurredAt = extractedAt,
 				RequestedStorageCode = storageCode,
 				Products = [x.Offer!.ToContract()]
@@ -45,10 +45,10 @@ public class OfferRefreshService(
 			.ToList();
 
 		var supplierPositions = successful
-			.GroupBy(x => x.Supplier)
+			.GroupBy(x => x.Source)
 			.ToDictionary(
 				x => x.Key,
-				IReadOnlyList<SupplierPosition> (x) => x.SelectMany(r => r.Offer!.Positions).ToList());
+				IReadOnlyList<MarketSourcePosition> (x) => x.SelectMany(r => r.Offer!.Positions).ToList());
 
 		var offers = await RefreshOffersAsync(
 			extractedAt,
@@ -62,10 +62,74 @@ public class OfferRefreshService(
 		return offers;
 	}
 
+	public async Task<IReadOnlyList<PriceOffer>> ApplyCompetitorOffersAsync(
+		DateTime extractedAt,
+		int productId,
+		IReadOnlyList<OfferExtractionResult> extracted,
+		CancellationToken token = default)
+	{
+		var positions = extracted
+			.Where(x => x.IsSuccess || x.Status == OfferExtractionStatus.ReturnedEmpty)
+			.ToDictionary(x => x.Source, x => x.Offer?.Positions ?? []);
+
+		if (positions.Count == 0)
+			return [];
+
+		var allowed = await UpsertStatesAsync(
+			extractedAt,
+			null,
+			positions.Select(x => (productId, x.Key, x.Value.Count)),
+			token);
+
+		var refreshedSources = positions.Keys
+			.Where(x => allowed.Contains(new PriceOfferRefreshStateKey(productId, x, null)))
+			.ToList();
+
+		if (refreshedSources.Count == 0)
+			return [];
+
+		var offers = new List<PriceOffer>();
+		var notFoundCurrencies = new HashSet<string>();
+
+		foreach (var source in refreshedSources)
+		{
+			var result = await competitorConverterService.ConvertAsync(
+				productId,
+				source,
+				positions[source],
+				token);
+
+			offers.AddRange(result.Offers);
+			notFoundCurrencies.UnionWith(result.NotFoundCurrencies);
+		}
+
+		LogNotFoundCurrencies(notFoundCurrencies);
+
+		await offerRepository.DeleteOffersAsync(
+			productId,
+			null,
+			refreshedSources,
+			token);
+
+		if (offers.Count == 0)
+			return [];
+
+		await offerRepository.UpsertOffersAsync(offers, token);
+
+		foreach (var source in refreshedSources)
+			PublishRefreshed(
+				null,
+				source,
+				offers,
+				extractedAt);
+
+		return offers;
+	}
+
 	public Task<IReadOnlyList<PriceOffer>> RefreshOffersAsync(
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<Supplier, IReadOnlyList<SupplierPosition>> supplierPositions,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>> supplierPositions,
 		CancellationToken token = default)
 		=> RefreshOffersAsync(
 			DateTime.UtcNow,
@@ -77,14 +141,12 @@ public class OfferRefreshService(
 	public async Task<IReadOnlyList<PriceOffer>> RefreshOffersAsync(
 		DateTime dataExtractionTime,
 		string storageCode,
-		Supplier supplier,
-		IReadOnlyDictionary<int, IReadOnlyList<SupplierPosition>> supplierPositions,
+		MarketSourceKey supplier,
+		IReadOnlyDictionary<int, IReadOnlyList<MarketSourcePosition>> supplierPositions,
 		CancellationToken token = default)
 	{
 		if (supplierPositions.Count == 0)
 			return [];
-
-		var source = supplier.ToSource();
 
 		var events = new List<ProductPriceOffersUpdatedEvent>();
 		var offers = new List<PriceOffer>();
@@ -94,12 +156,12 @@ public class OfferRefreshService(
 		var allowed = await UpsertStatesAsync(
 			dataExtractionTime,
 			storageCode,
-			supplierPositions.Select(x => (x.Key, source, x.Value.Count)),
+			supplierPositions.Select(x => (x.Key, supplier, x.Value.Count)),
 			token);
 
 		foreach (var (productId, positions) in supplierPositions)
 		{
-			if (!allowed.Contains(new PriceOfferRefreshStateKey(productId, source, storageCode)))
+			if (!allowed.Contains(new PriceOfferRefreshStateKey(productId, supplier, storageCode)))
 				continue;
 
 			refreshed.Add(productId);
@@ -112,7 +174,7 @@ public class OfferRefreshService(
 			var result = await converterService.ConvertAsync(
 				productId,
 				storageCode,
-				new Dictionary<Supplier, IReadOnlyList<SupplierPosition>>
+				new Dictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>>
 				{
 					[supplier] = positions
 				},
@@ -127,7 +189,7 @@ public class OfferRefreshService(
 			await offerRepository.DeleteOffersAsync(
 				productId,
 				storageCode,
-				[source],
+				[supplier],
 				token);
 		}
 
@@ -157,7 +219,7 @@ public class OfferRefreshService(
 		DateTime dataExtractionTime,
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<Supplier, IReadOnlyList<SupplierPosition>> supplierPositions,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>> supplierPositions,
 		CancellationToken token = default)
 	{
 		if (supplierPositions.Count == 0)
@@ -183,22 +245,20 @@ public class OfferRefreshService(
 		var allowed = await UpsertStatesAsync(
 			dataExtractionTime,
 			storageCode,
-			supplierPositions.Select(x => (productId, x.Key.ToSource(), x.Value.Count)),
+			supplierPositions.Select(x => (productId, x.Key, x.Value.Count)),
 			token);
 
 		var refreshedSuppliers = supplierPositions.Keys
-			.Where(x => allowed.Contains(new PriceOfferRefreshStateKey(productId, x.ToSource(), storageCode)))
+			.Where(x => allowed.Contains(new PriceOfferRefreshStateKey(productId, x, storageCode)))
 			.ToList();
 
-		var sourcesToRemove = refreshedSuppliers.Select(x => x.ToSource()).ToList();
-
-		if (sourcesToRemove.Count == 0)
+		if (refreshedSuppliers.Count == 0)
 			return [];
 
 		await offerRepository.DeleteOffersAsync(
 			productId,
 			storageCode,
-			sourcesToRemove,
+			refreshedSuppliers,
 			token);
 
 		foreach (var supplier in refreshedSuppliers)
@@ -211,7 +271,7 @@ public class OfferRefreshService(
 		if (offers.Count == 0)
 			return [];
 
-		var allowedSources = sourcesToRemove.ToHashSet();
+		var allowedSources = refreshedSuppliers.ToHashSet();
 
 		var filteredOffers = offers.Where(x => allowedSources.Contains(x.Source)).ToList();
 
@@ -230,8 +290,8 @@ public class OfferRefreshService(
 
 	private async Task<IReadOnlySet<PriceOfferRefreshStateKey>> UpsertStatesAsync(
 		DateTime dataExtractionTime,
-		string storageCode,
-		IEnumerable<(int ProductId, PriceOfferSource Source, int OffersCount)> items,
+		string? storageCode,
+		IEnumerable<(int ProductId, MarketSourceKey Source, int OffersCount)> items,
 		CancellationToken token)
 	{
 		var states = items
@@ -252,16 +312,14 @@ public class OfferRefreshService(
 	}
 
 	private void PublishRefreshed(
-		string storageCode,
-		Supplier supplier,
+		string? storageCode,
+		MarketSourceKey source,
 		IReadOnlyCollection<PriceOffer> offers,
 		DateTime seenAt)
 	{
-		var source = supplier.ToSource();
-
 		var snapshots = offers
 			.Where(x => x.Source == source && x.OfferForStorage == storageCode)
-			.Select(x => new SupplierOfferSnapshot(
+			.Select(x => new OfferSnapshot(
 				x.ProductId,
 				x.CurrencyId,
 				x.PurchasePrice,
@@ -274,8 +332,8 @@ public class OfferRefreshService(
 			return;
 
 		domainEventScope.Add(
-			new SupplierOffersRefreshedEvent(
-				supplier,
+			new OffersRefreshedEvent(
+				source,
 				storageCode,
 				seenAt,
 				snapshots));
@@ -287,7 +345,7 @@ public class OfferRefreshService(
 			return;
 
 		logger.LogWarning(
-			"Unable to find currency for {CurrencyCode}. When tried to get price offers from supplier.",
+			"Unable to find currency for {CurrencyCode}. When tried to get price offers from market source.",
 			string.Join(", ", notFoundCurrencies));
 	}
 }

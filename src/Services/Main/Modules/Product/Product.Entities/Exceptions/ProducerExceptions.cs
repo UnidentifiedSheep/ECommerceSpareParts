@@ -1,5 +1,5 @@
-using Enums;
 using Exceptions.Base.Localized;
+using MarketSources.Models;
 
 namespace Main.Entities.Product.Exceptions;
 
@@ -27,7 +27,7 @@ public class ProducersSupplierMappingNotFoundException(int id) : LocalizedNotFou
 		Id = id
 	});
 
-public class ProducersSupplierMappingAlreadyExistsException(string supplierProducerName, Supplier supplier)
+public class ProducersSupplierMappingAlreadyExistsException(string supplierProducerName, MarketSourceKey supplier)
 	: LocalizedConflictException(
 		ProducerSupplierMappingAlreadyExistsMessage.Instance,
 		new

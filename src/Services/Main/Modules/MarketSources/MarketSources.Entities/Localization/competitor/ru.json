@@ -1,0 +1,11 @@
+{
+  "culture": "ru",
+  "messages": {
+    "competitor.truck.drive.setting.name": "Настройки конкурента TruckDrive",
+    "competitor.truck.drive.setting.description": "Управляет подключением, через которое читаются цены конкурента с сайта truckdrive.ru.",
+    "competitor.truck.drive.setting.is.enabled.name": "Интеграция включена",
+    "competitor.truck.drive.setting.is.enabled.description": "Включает или отключает запросы к TruckDrive.",
+    "competitor.truck.drive.setting.base.url.name": "Базовый URL",
+    "competitor.truck.drive.setting.base.url.description": "Адрес сайта TruckDrive."
+  }
+}

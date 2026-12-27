@@ -12,7 +12,7 @@ public class PriceApplierState : AuditableEntity<PriceApplierState, PriceApplier
 {
 	public string PriceApplierSystemName { get; private set; } = null!;
 
-	public PriceOfferSourceType Usage { get; private set; }
+	public PriceApplierUsage Usage { get; private set; }
 
 	public int Order { get; private set; }
 
@@ -26,7 +26,7 @@ public class PriceApplierState : AuditableEntity<PriceApplierState, PriceApplier
 
 	public static PriceApplierState Create(
 		string priceApplierSystemName,
-		PriceOfferSourceType usage,
+		PriceApplierUsage usage,
 		int order,
 		bool enabled = true)
 		=> new()
@@ -60,12 +60,12 @@ public class PriceApplierState : AuditableEntity<PriceApplierState, PriceApplier
 	public override PriceApplierStateKey GetId() => new(PriceApplierSystemName, Usage);
 }
 
-public readonly struct PriceApplierStateKey(string priceApplierSystemName, PriceOfferSourceType usage)
+public readonly struct PriceApplierStateKey(string priceApplierSystemName, PriceApplierUsage usage)
 	: ICompositeKey
 {
 	public string PriceApplierSystemName => priceApplierSystemName;
 
-	public PriceOfferSourceType Usage => usage;
+	public PriceApplierUsage Usage => usage;
 
 	public object[] ToArray() => [priceApplierSystemName, usage];
 }

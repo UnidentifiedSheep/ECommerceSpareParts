@@ -1,7 +1,8 @@
 using Enums.Time;
 using GraphQL.Common.Types;
 using HotChocolate;
-using Pricing.Entities.Enums;
+using MarketSources.Enums;
+using MarketSources.Models;
 
 namespace Main.Api.GraphQl.Pricing.Types.Inputs;
 
@@ -27,7 +28,10 @@ public sealed record GqlPriceOfferHistoryInput
 	public int? CurrencyId { get; init; }
 
 	[GraphQLName("source")]
-	public PriceOfferSource? Source { get; init; }
+	public MarketSourceKey? Source { get; init; }
+
+	[GraphQLName("roles")]
+	public IReadOnlyCollection<MarketSourceRoles>? Roles { get; init; }
 
 	[GraphQLName("storageCode")]
 	public string? StorageCode { get; init; }

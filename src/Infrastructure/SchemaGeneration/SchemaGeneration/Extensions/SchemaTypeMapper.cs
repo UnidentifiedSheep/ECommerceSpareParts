@@ -1,4 +1,5 @@
 using System.Collections;
+using MarketSources.Models;
 using SchemaGeneration.Abstractions.Enums;
 
 namespace SchemaGeneration.Extensions;
@@ -10,7 +11,7 @@ internal static class SchemaTypeMapper
 		type = Nullable.GetUnderlyingType(type) ?? type;
 
 		if (type == typeof(string) || type == typeof(Guid) || type == typeof(DateTime) ||
-			type == typeof(DateTimeOffset))
+			type == typeof(DateTimeOffset) || type == typeof(MarketSourceKey))
 			return SchemaValueType.String;
 		if (type == typeof(bool))
 			return SchemaValueType.Boolean;

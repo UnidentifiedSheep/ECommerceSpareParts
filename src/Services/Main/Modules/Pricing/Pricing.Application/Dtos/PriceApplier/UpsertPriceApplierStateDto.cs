@@ -6,7 +6,7 @@ namespace Pricing.Application.Dtos.PriceApplier;
 public record UpsertPriceApplierStateDto
 {
 	[JsonPropertyName("usage")]
-	public required PriceOfferSourceType Usage { get; init; }
+	public required PriceApplierUsage Usage { get; init; }
 
 	[JsonPropertyName("order")]
 	public int? Order { get; init; }

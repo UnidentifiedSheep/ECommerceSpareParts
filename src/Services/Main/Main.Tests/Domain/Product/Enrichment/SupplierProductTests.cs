@@ -1,7 +1,7 @@
-using Enums;
 using FluentAssertions;
 using Main.Entities.Product.DomainEvents.CatalogueCandidate;
 using Main.Entities.Product.Product.Enrichment;
+using MarketSources.Sources;
 using Sku = Main.Entities.Product.Product.ValueObjects.Sku;
 
 namespace Tests.Domain.Product.Enrichment;
@@ -14,13 +14,13 @@ public sealed class SupplierProductTests
 		var supplierProduct = SupplierProduct.Create(
 			new Sku("SUPPLIER-123"),
 			"  Supplier producer  ",
-			Supplier.FavoritParts);
+			FavoritPartsMarketSource.SourceKey);
 
 		supplierProduct.Id.Should().Be(0);
 		supplierProduct.Sku.Value.Should().Be("SUPPLIER-123");
 		supplierProduct.Sku.NormalizedValue.Should().Be("SUPPLIER123");
 		supplierProduct.Producer.Should().Be("Supplier producer");
-		supplierProduct.Supplier.Should().Be(Supplier.FavoritParts);
+		supplierProduct.Supplier.Should().Be(FavoritPartsMarketSource.SourceKey);
 		supplierProduct.CatalogueCandidateId.Should().BeNull();
 		supplierProduct.CatalogueCandidate.Should().BeNull();
 		supplierProduct.Names.Should().BeEmpty();
@@ -36,7 +36,7 @@ public sealed class SupplierProductTests
 		var action = () => SupplierProduct.Create(
 			new Sku("SUPPLIER-123"),
 			producer!,
-			Supplier.FavoritParts);
+			FavoritPartsMarketSource.SourceKey);
 
 		action.Should().Throw<InvalidOperationException>();
 	}
@@ -175,7 +175,7 @@ public sealed class SupplierProductTests
 		var supplierProduct = SupplierProduct.Create(
 			new Sku("SUPPLIER-123"),
 			"Supplier producer",
-			Supplier.FavoritParts);
+			FavoritPartsMarketSource.SourceKey);
 
 		//i dont wanna create internal set etc. that's why i have used reflection.
 		if (catalogueCandidateId.HasValue)

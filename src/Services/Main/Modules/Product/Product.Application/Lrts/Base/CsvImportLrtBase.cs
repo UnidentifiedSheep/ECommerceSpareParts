@@ -9,6 +9,8 @@ using CsvHelper.TypeConversion;
 using Exceptions.Interfaces;
 using Locan.Core.Interfaces;
 using Locan.Core.Interfaces.Localizers;
+using MarketSources.Csv;
+using MarketSources.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using S3.Core.Interfaces;
@@ -76,6 +78,7 @@ public abstract class CsvImportLrtBase<TInputState, TState, TCsvRow, TBatchItem>
 					? args.Header.TrimStart('\uFEFF')
 					: args.Header
 			});
+		csv.Context.TypeConverterCache.AddConverter<MarketSourceKey>(new MarketSourceKeyCsvConverter());
 
 		var rowIdx = checkpoint?.CurrentLine ?? 0;
 		var errors = state.Errors;

@@ -1,8 +1,9 @@
 using Application.Common;
 using FluentAssertions;
+using MarketSources.Models;
+using MarketSources.Sources;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application.Lrts.ResyncOurWarehouseOffers;
-using Pricing.Entities.Enums;
 using Pricing.Entities.Offers;
 using Tests.Extensions;
 using Tests.PricingTests.DataBuilders.Offers;
@@ -25,9 +26,9 @@ public sealed class ResyncOurWarehouseOffersLrtTests : LrtIntegrationTest<Resync
 	[Fact]
 	public async Task Execute_RemovesEmptyOurWarehouseOffersAndKeepsSupplierOnes()
 	{
-		await AddOfferAsync(PriceOfferSource.OurWarehouse, 0);
-		await AddOfferAsync(PriceOfferSource.OurWarehouse, -2);
-		var supplierEmpty = await AddOfferAsync(PriceOfferSource.Armtek, 0);
+		await AddOfferAsync(OurWarehouseMarketSource.SourceKey, 0);
+		await AddOfferAsync(OurWarehouseMarketSource.SourceKey, -2);
+		var supplierEmpty = await AddOfferAsync(ArmtekMarketSource.SourceKey, 0);
 
 		var execution = await ExecuteLrt(new NoneInputState());
 
@@ -39,7 +40,7 @@ public sealed class ResyncOurWarehouseOffersLrtTests : LrtIntegrationTest<Resync
 		remaining.Should().BeEquivalentTo([supplierEmpty.Id]);
 	}
 
-	private Task<PriceOffer> AddOfferAsync(PriceOfferSource source, int quantity)
+	private Task<PriceOffer> AddOfferAsync(MarketSourceKey source, int quantity)
 		=> new PriceOfferDataBuilder(Faker)
 			.WithProductId(GetContext<ProductTestContext>().Products[0].Id)
 			.WithStorageCode(GetContext<StorageTestContext>().Storages.First().Code)

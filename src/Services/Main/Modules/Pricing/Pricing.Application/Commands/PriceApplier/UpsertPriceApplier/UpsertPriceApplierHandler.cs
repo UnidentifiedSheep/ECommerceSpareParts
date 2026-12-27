@@ -117,12 +117,12 @@ public class UpsertPriceApplierHandler(
 			? throw new InvalidInputException(PriceApplierNameRequiredMessage.Instance)
 			: name;
 
-	private static int GetLocalOrder(ApplierNamedObjectBase local, PriceOfferSourceType usage)
+	private static int GetLocalOrder(ApplierNamedObjectBase local, PriceApplierUsage usage)
 	{
 		var supportsUsage = usage switch
 		{
-			PriceOfferSourceType.OurWarehouse => local is IInternalPriceApplier,
-			PriceOfferSourceType.Supplier => local is ISupplierPriceApplier,
+			PriceApplierUsage.OurWarehouse => local is IInternalPriceApplier,
+			PriceApplierUsage.Supplier => local is ISupplierPriceApplier,
 			_ => false
 		};
 

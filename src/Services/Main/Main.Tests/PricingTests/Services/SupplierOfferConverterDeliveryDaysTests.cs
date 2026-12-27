@@ -1,8 +1,8 @@
-using Enums;
 using FluentAssertions;
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
 using Main.Entities.Logistics.Enums;
 using Main.Modules.Logistics.Application.Interfaces;
+using MarketSources.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Pricing.Application.Interfaces.Pricing;
 using Tests.DataBuilders.Logistics;
@@ -33,29 +33,56 @@ public sealed class SupplierOfferConverterDeliveryDaysTests : IntegrationTest
 	public async Task Convert_StoresReceivingDaysInsteadOfDates()
 	{
 		await new DeliveryScheduleBuilder(Faker)
-			.WithSupplier(Supplier.Armtek)
+			.WithSupplier(ArmtekMarketSource.SourceKey)
 			.WithStorageCode(StorageCode)
 			.WithDays(DeliveryDays.All)
 			.BuildAndAddToDb(Context, CancellationToken);
 		await Scope.ServiceProvider.GetRequiredService<IDeliveryScheduleCacheRepository>()
-			.InvalidateAsync(Supplier.Armtek, StorageCode, CancellationToken);
+			.InvalidateAsync(ArmtekMarketSource.SourceKey, StorageCode, CancellationToken);
 		var now = DateTime.UtcNow;
 
 		var result = await Scope.ServiceProvider.GetRequiredService<ISupplierOfferConverterService>().ConvertAsync(
 			ProductId,
 			StorageCode,
-			Supplier.Armtek,
+			ArmtekMarketSource.SourceKey,
 			[Position("fast", now.AddDays(3), now.AddDays(5)), Position("past", now.AddDays(-2), now)],
 			CancellationToken);
 
-		var offers = result.Offers.ToDictionary(x => x.SourceKey);
+		var offers = result.Offers.ToDictionary(x => x.SourceOfferKey);
 		offers["fast"].DeliveryDays.Should().Be(3);
 		offers["fast"].GuaranteedDeliveryDays.Should().Be(5);
 		offers["past"].DeliveryDays.Should().Be(0);
 		offers["past"].GuaranteedDeliveryDays.Should().Be(0);
 	}
 
-	private SupplierPosition Position(string id, DateTime deliveryDate, DateTime guaranteedDate)
+	[Theory]
+	[InlineData(false, true)]
+	[InlineData(true, false)]
+	public async Task Convert_SupplierWithoutRequiredDeliveryData_Throws(bool hasGuaranteedDate, bool hasOrderTill)
+	{
+		var now = DateTime.UtcNow;
+		var position = Position("broken", now.AddDays(3), now.AddDays(5));
+		position = position with
+		{
+			DeliveryInfo = position.DeliveryInfo! with
+			{
+				GuaranteedDeliveryDate = hasGuaranteedDate ? now.AddDays(5) : null,
+				OrderTill = hasOrderTill ? now : null
+			}
+		};
+
+		await FluentActions
+			.Awaiting(() => Scope.ServiceProvider.GetRequiredService<ISupplierOfferConverterService>().ConvertAsync(
+				ProductId,
+				StorageCode,
+				ArmtekMarketSource.SourceKey,
+				[position],
+				CancellationToken))
+			.Should()
+			.ThrowAsync<InvalidOperationException>();
+	}
+
+	private MarketSourcePosition Position(string id, DateTime deliveryDate, DateTime guaranteedDate)
 		=> new()
 		{
 			Id = id,

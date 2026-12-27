@@ -1,12 +1,12 @@
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Repositories;
-using Enums;
 using Main.Modules.Product.Application.Dtos.Product.SupplierReferences;
+using MarketSources.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Main.Modules.Product.Application.Queries.Products;
 
-public record GetSupplierProductReferencesQuery(IReadOnlyCollection<int> ProductIds, Supplier Supplier)
+public record GetSupplierProductReferencesQuery(IReadOnlyCollection<int> ProductIds, MarketSourceKey Supplier)
 	: IQuery<GetSupplierProductReferencesResult>;
 
 public record GetSupplierProductReferencesResult(IReadOnlyList<ResolvedSupplierProductReferenceDto> Products);

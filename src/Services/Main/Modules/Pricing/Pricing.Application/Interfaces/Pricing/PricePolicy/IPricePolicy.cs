@@ -6,7 +6,7 @@ namespace Pricing.Application.Interfaces.Pricing.PricePolicy;
 
 public interface IPricePolicy
 {
-	PriceOfferSourceType SourceType { get; }
+	PriceApplierUsage Usage { get; }
 
 	Task<IReadOnlyCollection<CalculatedPriceCandidate>> CalculateAsync(
 		IReadOnlyCollection<PriceCandidate> candidates,

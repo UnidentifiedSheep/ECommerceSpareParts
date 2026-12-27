@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using Enums;
+using MarketSources.Models;
 using Main.Entities.Logistics.Enums;
 
 namespace Main.Modules.Logistics.Application.Dtos;
@@ -7,7 +7,7 @@ namespace Main.Modules.Logistics.Application.Dtos;
 public record DeliveryScheduleDto
 {
 	[JsonPropertyName("supplier")]
-	public required Supplier Supplier { get; init; }
+	public required MarketSourceKey Supplier { get; init; }
 
 	[JsonPropertyName("storageCode")]
 	public required string StorageCode { get; init; }

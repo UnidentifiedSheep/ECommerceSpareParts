@@ -9,7 +9,7 @@ public record PriceApplierStateDto
 	public required string PriceApplierSystemName { get; init; }
 
 	[JsonPropertyName("usage")]
-	public required PriceOfferSourceType Usage { get; init; }
+	public required PriceApplierUsage Usage { get; init; }
 
 	[JsonPropertyName("order")]
 	public required int Order { get; init; }

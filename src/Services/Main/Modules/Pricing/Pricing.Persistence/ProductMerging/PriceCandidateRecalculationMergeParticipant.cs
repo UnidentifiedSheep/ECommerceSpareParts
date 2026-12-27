@@ -28,8 +28,8 @@ public sealed class PriceCandidateRecalculationMergeParticipant(
 	public async Task MergeAsync(int sourceId, int targetId, CancellationToken cancellationToken = default)
 	{
 		var storageCodes = await context.Set<PriceOffer>()
-			.Where(x => x.ProductId == targetId)
-			.Select(x => x.OfferForStorage)
+			.Where(x => x.ProductId == targetId && x.OfferForStorage != null)
+			.Select(x => x.OfferForStorage!)
 			.Distinct()
 			.ToListAsync(cancellationToken);
 

@@ -1,9 +1,8 @@
 using Application.Common.Interfaces.Settings;
-using Enums;
-using Integrations.Supplier.Models;
+using Integrations.MarketSource.Models;
 using Main.Modules.Currency.Abstractions.Interfaces;
 using Main.Modules.Logistics.Abstractions.Interfaces;
-using Pricing.Application.Extensions;
+using MarketSources.Models;
 using Pricing.Application.Interfaces.Pricing;
 using Pricing.Application.Models;
 using Pricing.Entities.Offers;
@@ -16,13 +15,13 @@ public class SupplierOfferConverterService(
 	ISettingsService settingsService,
 	IDeliveryEstimator deliveryEstimator) : ISupplierOfferConverterService
 {
-	public async Task<IReadOnlyList<SupplierOfferConversionResult>> ConvertAsync(
+	public async Task<IReadOnlyList<OfferConversionResult>> ConvertAsync(
 		int productId,
 		string storageCode,
-		IReadOnlyDictionary<Supplier, IReadOnlyList<SupplierPosition>> offers,
+		IReadOnlyDictionary<MarketSourceKey, IReadOnlyList<MarketSourcePosition>> offers,
 		CancellationToken token = default)
 	{
-		var results = new List<SupplierOfferConversionResult>();
+		var results = new List<OfferConversionResult>();
 		if (offers.Count == 0)
 			return results;
 
@@ -38,11 +37,11 @@ public class SupplierOfferConverterService(
 		return results;
 	}
 
-	public async Task<SupplierOfferConversionResult> ConvertAsync(
+	public async Task<OfferConversionResult> ConvertAsync(
 		int productId,
 		string storageCode,
-		Supplier supplier,
-		IReadOnlyList<SupplierPosition> positions,
+		MarketSourceKey supplier,
+		IReadOnlyList<MarketSourcePosition> positions,
 		CancellationToken token = default)
 	{
 		var now = DateTime.UtcNow;
@@ -59,7 +58,7 @@ public class SupplierOfferConverterService(
 				.SelectMany(x => new[]
 				{
 					DateOnly.FromDateTime(x.DeliveryInfo!.DeliveryDate),
-					DateOnly.FromDateTime(x.DeliveryInfo.GuaranteedDeliveryDate)
+					DateOnly.FromDateTime(GetGuaranteedDeliveryDate(supplier, x.DeliveryInfo))
 				}),
 			token);
 
@@ -89,24 +88,33 @@ public class SupplierOfferConverterService(
 					currencyId.Value,
 					storageCode,
 					supplierOffer.PurchaseInfo.PriceInfo.Price,
-					supplier.ToSource(),
+					supplier,
 					supplierOffer.Id,
 					supplierOffer.PurchaseInfo.AvailableQuantity,
 					supplierOffer.PurchaseInfo.MinimumPurchaseQuantity,
 					supplierOffer.PurchaseInfo.QuantityCoefficient,
 					supplierOffer.PurchaseInfo.DaysToRefund,
 					estimates[DateOnly.FromDateTime(supplierOffer.DeliveryInfo.DeliveryDate)].DeliveryDays,
-					estimates[DateOnly.FromDateTime(supplierOffer.DeliveryInfo.GuaranteedDeliveryDate)].DeliveryDays,
+					estimates[DateOnly.FromDateTime(GetGuaranteedDeliveryDate(supplier, supplierOffer.DeliveryInfo))]
+						.DeliveryDays,
 					supplierOffer.DeliveryInfo.DeliveryProbability,
-					supplierOffer.DeliveryInfo.OrderTill,
+					GetOrderTill(supplier, supplierOffer.DeliveryInfo),
 					expiresAt));
 		}
 
-		return new SupplierOfferConversionResult
+		return new OfferConversionResult
 		{
-			Supplier = supplier,
+			Source = supplier,
 			NotFoundCurrencies = notFoundCurrencies.ToList(),
 			Offers = offers
 		};
 	}
+
+	private static DateTime GetGuaranteedDeliveryDate(MarketSourceKey supplier, DeliveryInfo deliveryInfo)
+		=> deliveryInfo.GuaranteedDeliveryDate ??
+			throw new InvalidOperationException($"Supplier '{supplier}' returned no guaranteed delivery date");
+
+	private static DateTime GetOrderTill(MarketSourceKey supplier, DeliveryInfo deliveryInfo)
+		=> deliveryInfo.OrderTill ??
+			throw new InvalidOperationException($"Supplier '{supplier}' returned no order deadline");
 }

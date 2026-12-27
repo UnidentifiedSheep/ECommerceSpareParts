@@ -1,10 +1,10 @@
 using Application.Common.Extensions;
 using Application.Common.Interfaces.Projections;
 using Application.Common.Interfaces.Repositories;
-using Enums;
 using Main.Entities.Logistics.Schedule;
 using Main.Modules.Logistics.Application.Dtos;
 using Main.Modules.Logistics.Application.Interfaces;
+using MarketSources.Models;
 using Microsoft.EntityFrameworkCore;
 using ZiggyCreatures.Caching.Fusion;
 
@@ -16,7 +16,7 @@ public sealed class DeliveryScheduleCacheRepository(
 	IProjectionProvider<DeliverySchedule, DeliveryScheduleDto> projection) : IDeliveryScheduleCacheRepository
 {
 	public async Task<DeliveryScheduleDto?> GetAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		CancellationToken cancellationToken = default)
 	{
@@ -30,7 +30,7 @@ public sealed class DeliveryScheduleCacheRepository(
 	}
 
 	public async Task InvalidateAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		CancellationToken cancellationToken = default)
 		=> await cache.RemoveAsync(
@@ -38,7 +38,7 @@ public sealed class DeliveryScheduleCacheRepository(
 			token: cancellationToken);
 
 	private async Task<DeliveryScheduleDto?> LoadAsync(
-		Supplier supplier,
+		MarketSourceKey supplier,
 		string storageCode,
 		CancellationToken cancellationToken)
 		=> await repository.Query

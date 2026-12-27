@@ -9,7 +9,7 @@ namespace Pricing.Application.Services.Pricing.PricePolicies;
 
 public class SupplierPricePolicy(IPriceApplierService applierService) : ISupplierPricePolicy
 {
-	public PriceOfferSourceType SourceType => PriceOfferSourceType.Supplier;
+	public PriceApplierUsage Usage => PriceApplierUsage.Supplier;
 
 	public async Task<IReadOnlyCollection<CalculatedPriceCandidate>> CalculateAsync(
 		IReadOnlyCollection<PriceCandidate> candidates,
@@ -17,7 +17,7 @@ public class SupplierPricePolicy(IPriceApplierService applierService) : ISupplie
 		CancellationToken ct)
 	{
 		var result = new List<CalculatedPriceCandidate>();
-		var orderedAppliers = await applierService.GetPriceAppliersAsync(SourceType, ct);
+		var orderedAppliers = await applierService.GetPriceAppliersAsync(Usage, ct);
 
 		foreach (var candidate in candidates)
 		{
@@ -39,7 +39,7 @@ public class SupplierPricePolicy(IPriceApplierService applierService) : ISupplie
 					CurrencyId = candidate.CurrencyId,
 					ProductId = candidate.ProductId,
 					PriceOfferId = candidate.PriceOfferId,
-					SourceType = candidate.SourceType,
+					Source = candidate.Source,
 					StorageCode = candidate.TargetStorageCode
 				});
 		}
