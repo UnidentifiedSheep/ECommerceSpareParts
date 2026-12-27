@@ -34,10 +34,13 @@ public sealed class OfferExtractorNeedsRefreshTests
 	private static OfferExtractorService Service(params (MarketSourceKey Source, bool Marked)[] sources)
 	{
 		var markers = new Mock<IOfferRequestMarkerService>();
-		foreach (var (source, marked) in sources)
-			markers
-				.Setup(x => x.HasAnyMarkerAsync(source, 7, "main", It.IsAny<CancellationToken>()))
-				.ReturnsAsync(marked);
+		markers
+			.Setup(x => x.GetMarkedSourcesAsync(
+				It.IsAny<IReadOnlyCollection<MarketSourceKey>>(),
+				7,
+				"main",
+				It.IsAny<CancellationToken>()))
+			.ReturnsAsync(sources.Where(x => x.Marked).Select(x => x.Source).ToHashSet());
 
 		var factory = new Mock<IMarketSourceClientFactory>();
 		factory

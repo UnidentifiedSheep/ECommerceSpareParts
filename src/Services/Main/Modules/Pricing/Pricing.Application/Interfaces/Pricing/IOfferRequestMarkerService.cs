@@ -11,6 +11,12 @@ public interface IOfferRequestMarkerService
 		string? storageCode,
 		CancellationToken token = default);
 
+	Task<IReadOnlySet<MarketSourceKey>> GetMarkedSourcesAsync(
+		IReadOnlyCollection<MarketSourceKey> sources,
+		int productId,
+		string? storageCode,
+		CancellationToken token = default);
+
 	Task MarkAsOkAsync(
 		MarketSourceKey source,
 		int productId,

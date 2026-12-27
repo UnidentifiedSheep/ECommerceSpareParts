@@ -6,8 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Main.Modules.Product.Application.Queries.Products;
 
-public record GetMarketSourceProductReferencesQuery(IReadOnlyCollection<int> ProductIds, MarketSourceKey Source)
-	: IQuery<GetMarketSourceProductReferencesResult>;
+public record GetMarketSourceProductReferencesQuery(
+	IReadOnlyCollection<int> ProductIds,
+	IReadOnlyCollection<MarketSourceKey> Sources) : IQuery<GetMarketSourceProductReferencesResult>;
 
 public record GetMarketSourceProductReferencesResult(IReadOnlyList<ResolvedMarketSourceProductReferenceDto> Products);
 
@@ -20,7 +21,8 @@ public class GetMarketSourceProductReferencesHandler(
 		CancellationToken cancellationToken)
 	{
 		var ids = request.ProductIds.Distinct().ToList();
-		if (ids.Count == 0)
+		var sources = request.Sources.Distinct().ToList();
+		if (ids.Count == 0 || sources.Count == 0)
 			return new GetMarketSourceProductReferencesResult([]);
 
 		var products = await repository
@@ -31,22 +33,28 @@ public class GetMarketSourceProductReferencesHandler(
 				p.Id,
 				Sku = p.Sku.NormalizedValue,
 				ProducerName = p.Producer.Name,
-				MappedName = p.Producer.SourceMappings
-					.Where(m => m.Source == request.Source)
+				Mappings = p.Producer.SourceMappings
+					.Where(m => sources.Contains(m.Source))
 					.OrderBy(m => m.Id)
-					.Select(m => m.Name)
-					.FirstOrDefault()
+					.Select(m => new { m.Source, m.Name })
+					.ToList()
 			})
 			.ToListAsync(cancellationToken);
 
 		var result = products
-			.Select(p => new ResolvedMarketSourceProductReferenceDto
+			.SelectMany(p => sources.Select(source =>
 			{
-				ProductId = p.Id,
-				Sku = p.Sku,
-				SourceProducerName = p.MappedName ?? p.ProducerName,
-				IsMapped = p.MappedName != null
-			})
+				var mappedName = p.Mappings.FirstOrDefault(m => m.Source == source)?.Name;
+
+				return new ResolvedMarketSourceProductReferenceDto
+				{
+					ProductId = p.Id,
+					Source = source,
+					Sku = p.Sku,
+					SourceProducerName = mappedName ?? p.ProducerName,
+					IsMapped = mappedName != null
+				};
+			}))
 			.ToList();
 
 		return new GetMarketSourceProductReferencesResult(result);

@@ -35,16 +35,17 @@ public sealed class ProductReferenceResolver(ISender sender) : IProductReference
 
 	public async Task<IReadOnlyList<MarketSourceProductReference>> GetMarketSourceReferencesAsync(
 		IReadOnlyCollection<int> productIds,
-		MarketSourceKey source,
+		IReadOnlyCollection<MarketSourceKey> sources,
 		CancellationToken cancellationToken = default)
 	{
 		var result = await sender.Send(
-			new GetMarketSourceProductReferencesQuery(productIds, source),
+			new GetMarketSourceProductReferencesQuery(productIds, sources),
 			cancellationToken);
 
 		return result.Products
 			.Select(product => new MarketSourceProductReference(
 				product.ProductId,
+				product.Source,
 				product.Sku,
 				product.SourceProducerName,
 				product.IsMapped))

@@ -11,7 +11,7 @@ public interface IProductReferenceResolver
 
 	Task<IReadOnlyList<MarketSourceProductReference>> GetMarketSourceReferencesAsync(
 		IReadOnlyCollection<int> productIds,
-		MarketSourceKey source,
+		IReadOnlyCollection<MarketSourceKey> sources,
 		CancellationToken cancellationToken = default);
 }
 
@@ -26,6 +26,7 @@ public sealed record ResolvedProductReference(
 
 public sealed record MarketSourceProductReference(
 	int ProductId,
+	MarketSourceKey Source,
 	string Sku,
 	string SourceProducerName,
 	bool IsMapped);
