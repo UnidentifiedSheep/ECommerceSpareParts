@@ -76,6 +76,34 @@ public sealed class TruckDriveMarketSourceClientTests
 	}
 
 	[Fact]
+	public async Task GetProductsAsync_ReturnsAnaloguesWithTheirOffers()
+	{
+		var offer = _client.Page.Offers[0];
+		_client.Page = _client.Page with
+		{
+			Analogues =
+			[
+				new TruckDriveAnalogue
+				{
+					Number = "LX273",
+					Brand = "MANN",
+					ProductName = "Фильтр",
+					Offers = [offer with { Price = 700 }, offer with { StoreId = "store-2", Price = 650 }]
+				}
+			]
+		};
+
+		var product = Assert.Single((await GetProductsAsync()).ValueOrThrow);
+
+		Assert.Equal(["store-1", "store-2"], _client.RequestedStores);
+		var analogue = Assert.Single(product.Analogues);
+		Assert.Equal(("MANN", "LX273"), (analogue.Brand, analogue.Number));
+		Assert.Equal(["Фильтр"], analogue.Names);
+		Assert.Equal([700m, 650m], analogue.Positions.Select(x => x.PurchaseInfo!.PriceInfo.Price));
+		Assert.Equal(14, analogue.Positions[0].PurchaseInfo!.DaysToRefund);
+	}
+
+	[Fact]
 	public async Task GetProductsAsync_WhenNotFound_ReturnsEmptyList()
 	{
 		_client.Page = new TruckDriveOffersPage { Status = TruckDrivePageStatus.NotFound };
@@ -145,20 +173,26 @@ public sealed class TruckDriveMarketSourceClientTests
 			]
 		};
 
+		public IReadOnlyCollection<string> RequestedStores { get; private set; } = [];
+
 		public IReadOnlyList<TruckDriveStoreDescription>? Stores { get; set; } = [Store()];
 
 		public Task<Response<TruckDriveOffersPage>> GetOffersAsync(
 			string number,
 			string brand,
+			bool withAnalogues,
 			CancellationToken token = default)
 			=> Task.FromResult(Response<TruckDriveOffersPage>.Ok(Page));
 
 		public Task<Response<IReadOnlyList<TruckDriveStoreDescription>>> GetStoreDescriptionsAsync(
 			IReadOnlyCollection<string> storeIds,
 			CancellationToken token = default)
-			=> Task.FromResult(
+		{
+			RequestedStores = storeIds;
+			return Task.FromResult(
 				Stores == null
 					? Response<IReadOnlyList<TruckDriveStoreDescription>>.Fail(HttpStatusCode.BadGateway)
 					: Response<IReadOnlyList<TruckDriveStoreDescription>>.Ok(Stores));
+		}
 	}
 }

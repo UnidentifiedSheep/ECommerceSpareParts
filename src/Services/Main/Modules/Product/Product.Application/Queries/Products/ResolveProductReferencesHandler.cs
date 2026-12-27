@@ -27,7 +27,7 @@ public sealed class ResolveProductReferencesHandler(IProductRepository repositor
 			.Select(reference => new
 			{
 				Reference = reference,
-				ProducerId = lookup.ResolveId(reference.ProducerName, reference.Supplier),
+				ProducerId = lookup.ResolveId(reference.ProducerName, reference.Source),
 				NormalizedSku = string.IsNullOrWhiteSpace(reference.Sku)
 					? string.Empty
 					: Sku.ToNormalized(reference.Sku)
@@ -43,7 +43,7 @@ public sealed class ResolveProductReferencesHandler(IProductRepository repositor
 				{
 					Sku = reference.Reference.Sku,
 					ProducerName = reference.Reference.ProducerName,
-					Supplier = reference.Reference.Supplier,
+					Source = reference.Reference.Source,
 					ProducerId = reference.ProducerId,
 					ProductId = reference.ProducerId is { } producerId &&
 						productIds.TryGetValue((reference.NormalizedSku, producerId), out var productId)

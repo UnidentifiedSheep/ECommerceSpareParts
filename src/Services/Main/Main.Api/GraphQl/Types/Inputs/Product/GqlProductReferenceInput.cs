@@ -13,5 +13,5 @@ public sealed record GqlProductReferenceInput
 	public required string ProducerName { get; init; }
 
 	[GraphQLName("supplier")]
-	public MarketSourceKey? Supplier { get; init; }
+	public MarketSourceKey? Source { get; init; }
 }

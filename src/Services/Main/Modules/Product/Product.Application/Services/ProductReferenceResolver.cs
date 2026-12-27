@@ -18,7 +18,7 @@ public sealed class ProductReferenceResolver(ISender sender) : IProductReference
 					.Select(reference => new ProductReferenceDto
 					{
 						Sku = reference.Sku, ProducerName = reference.ProducerName,
-						Supplier = reference.Supplier
+						Source = reference.Source
 					})
 					.ToArray()),
 			cancellationToken);
@@ -29,24 +29,24 @@ public sealed class ProductReferenceResolver(ISender sender) : IProductReference
 				product.ProductId,
 				product.Sku,
 				product.ProducerName,
-				product.Supplier))
+				product.Source))
 			.ToArray();
 	}
 
-	public async Task<IReadOnlyList<SupplierProductReference>> GetSupplierReferencesAsync(
+	public async Task<IReadOnlyList<MarketSourceProductReference>> GetMarketSourceReferencesAsync(
 		IReadOnlyCollection<int> productIds,
-		MarketSourceKey supplier,
+		MarketSourceKey source,
 		CancellationToken cancellationToken = default)
 	{
 		var result = await sender.Send(
-			new GetSupplierProductReferencesQuery(productIds, supplier),
+			new GetMarketSourceProductReferencesQuery(productIds, source),
 			cancellationToken);
 
 		return result.Products
-			.Select(product => new SupplierProductReference(
+			.Select(product => new MarketSourceProductReference(
 				product.ProductId,
 				product.Sku,
-				product.SupplierProducerName,
+				product.SourceProducerName,
 				product.IsMapped))
 			.ToArray();
 	}

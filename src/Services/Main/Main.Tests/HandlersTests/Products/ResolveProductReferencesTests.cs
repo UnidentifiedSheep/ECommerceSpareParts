@@ -19,7 +19,7 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]
-	public async Task Resolve_NormalizesSkuAndProducerName_WithOptionalSupplier(bool withSupplier)
+	public async Task Resolve_NormalizesSkuAndProducerName_WithOptionalSource(bool withSource)
 	{
 		var producer = GetContext<ProducerTestContext>().Producers[0];
 		var product = await new ProductBuilder(Faker).WithProducerId(producer.Id)
@@ -28,7 +28,7 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 		var reference = new ProductReferenceDto
 		{
 			Sku = " ab 123 ", ProducerName = $" {producer.Name.ToLowerInvariant()} ",
-			Supplier = withSupplier ? ArmtekMarketSource.SourceKey : null
+			Source = withSource ? ArmtekMarketSource.SourceKey : null
 		};
 
 		var result = await Mediator.Send(new ResolveProductReferencesQuery([reference]), CancellationToken);
@@ -38,13 +38,13 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 		resolved.ProducerId.Should().Be(producer.Id);
 		resolved.Sku.Should().Be(reference.Sku);
 		resolved.ProducerName.Should().Be(reference.ProducerName);
-		resolved.Supplier.Should().Be(reference.Supplier);
+		resolved.Source.Should().Be(reference.Source);
 	}
 
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]
-	public async Task Resolve_UsesAlias_WhenSupplierMappingIsAbsent(bool withSupplier)
+	public async Task Resolve_UsesAlias_WhenSourceMappingIsAbsent(bool withSource)
 	{
 		var producer = GetContext<ProducerTestContext>().Producers[0];
 		var product = await new ProductBuilder(Faker).WithProducerId(producer.Id)
@@ -59,7 +59,7 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 				new ProductReferenceDto
 				{
 					Sku = product.Sku.Value, ProducerName = " producer reference ALIAS ",
-					Supplier = withSupplier ? ArmtekMarketSource.SourceKey : null
+					Source = withSource ? ArmtekMarketSource.SourceKey : null
 				}
 			]),
 			CancellationToken);
@@ -68,7 +68,7 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 	}
 
 	[Fact]
-	public async Task Resolve_SupplierMappingOverridesDirectName_OnlyForMatchingSupplier()
+	public async Task Resolve_SourceMappingOverridesDirectName_OnlyForMatchingSource()
 	{
 		var producers = GetContext<ProducerTestContext>().Producers;
 		var direct = await new ProductBuilder(Faker).WithProducerId(producers[0].Id)
@@ -77,17 +77,17 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 		var mapped = await new ProductBuilder(Faker).WithProducerId(producers[1].Id)
 			.WithSku(new Sku("SHARED-123"))
 			.BuildAndAddToDb(Context, CancellationToken);
-		await new ProducerSupplierMappingBuilder(Faker).WithProducerId(producers[1].Id)
-			.WithSupplier(ArmtekMarketSource.SourceKey)
-			.WithSupplierProducerName(producers[0].Name)
+		await new ProducerSourceMappingBuilder(Faker).WithProducerId(producers[1].Id)
+			.WithSource(ArmtekMarketSource.SourceKey)
+			.WithSourceProducerName(producers[0].Name)
 			.BuildAndAddToDb(Context, CancellationToken);
 
 		var result = await Mediator.Send(
 			new ResolveProductReferencesQuery(
-				new MarketSourceKey?[] { ArmtekMarketSource.SourceKey, TmtrMarketSource.SourceKey, null }.Select(supplier
+				new MarketSourceKey?[] { ArmtekMarketSource.SourceKey, TmtrMarketSource.SourceKey, null }.Select(source
 						=> new ProductReferenceDto
 						{
-							Sku = "shared123", ProducerName = producers[0].Name, Supplier = supplier
+							Sku = "shared123", ProducerName = producers[0].Name, Source = source
 						})
 					.ToArray()),
 			CancellationToken);
@@ -109,7 +109,7 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 	}
 
 	[Fact]
-	public async Task Resolve_MixedSuppliersAndUnspecifiedSupplier_UseIndependentMappings()
+	public async Task Resolve_MixedSourcesAndUnspecifiedSource_UseIndependentMappings()
 	{
 		var producers = GetContext<ProducerTestContext>().Producers;
 		var first = await new ProductBuilder(Faker).WithProducerId(producers[0].Id)
@@ -118,21 +118,21 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 		var second = await new ProductBuilder(Faker).WithProducerId(producers[1].Id)
 			.WithSku(new Sku("SHARED-456"))
 			.BuildAndAddToDb(Context, CancellationToken);
-		await new ProducerSupplierMappingBuilder(Faker).WithProducerId(producers[0].Id)
-			.WithSupplier(ArmtekMarketSource.SourceKey)
-			.WithSupplierProducerName("External brand")
+		await new ProducerSourceMappingBuilder(Faker).WithProducerId(producers[0].Id)
+			.WithSource(ArmtekMarketSource.SourceKey)
+			.WithSourceProducerName("External brand")
 			.BuildAndAddToDb(Context, CancellationToken);
-		await new ProducerSupplierMappingBuilder(Faker).WithProducerId(producers[1].Id)
-			.WithSupplier(TmtrMarketSource.SourceKey)
-			.WithSupplierProducerName("External brand")
+		await new ProducerSourceMappingBuilder(Faker).WithProducerId(producers[1].Id)
+			.WithSource(TmtrMarketSource.SourceKey)
+			.WithSourceProducerName("External brand")
 			.BuildAndAddToDb(Context, CancellationToken);
 
 		var result = await Mediator.Send(
 			new ResolveProductReferencesQuery(
-				new MarketSourceKey?[] { ArmtekMarketSource.SourceKey, TmtrMarketSource.SourceKey, null }.Select(supplier
+				new MarketSourceKey?[] { ArmtekMarketSource.SourceKey, TmtrMarketSource.SourceKey, null }.Select(source
 						=> new ProductReferenceDto
 						{
-							Sku = "shared456", ProducerName = "EXTERNAL BRAND", Supplier = supplier
+							Sku = "shared456", ProducerName = "EXTERNAL BRAND", Source = source
 						})
 					.ToArray()),
 			CancellationToken);
@@ -219,9 +219,9 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 				null,
 				producer.Id);
 		result.Products
-			.Select(item => (item.Sku, item.ProducerName, item.Supplier))
+			.Select(item => (item.Sku, item.ProducerName, item.Source))
 			.Should()
-			.Equal(references.Select(item => (item.Sku, item.ProducerName, item.Supplier)));
+			.Equal(references.Select(item => (item.Sku, item.ProducerName, item.Source)));
 	}
 
 	[Fact]
@@ -257,26 +257,26 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 	[Theory]
 	[InlineData("direct")]
 	[InlineData("alias")]
-	[InlineData("supplier")]
-	public async Task Resolve_ProducerExistsWithoutProduct_ReturnsProducerId(string source)
+	[InlineData("mapping")]
+	public async Task Resolve_ProducerExistsWithoutProduct_ReturnsProducerId(string matchedBy)
 	{
 		var producer = GetContext<ProducerTestContext>().Producers[0];
 		var producerName = producer.Name;
-		MarketSourceKey? supplier = null;
-		if (source == "alias")
+		MarketSourceKey? source = null;
+		if (matchedBy == "alias")
 		{
 			producerName = "Unmatched product brand alias";
 			await new ProducerAliasBuilder(Faker).WithProducerId(producer.Id)
 				.WithAlias(producerName)
 				.BuildAndAddToDb(Context, CancellationToken);
 		}
-		else if (source == "supplier")
+		else if (matchedBy == "mapping")
 		{
-			producerName = "Unmatched product supplier brand";
-			supplier = ArmtekMarketSource.SourceKey;
-			await new ProducerSupplierMappingBuilder(Faker).WithProducerId(producer.Id)
-				.WithSupplier(supplier.Value)
-				.WithSupplierProducerName(producerName)
+			producerName = "Unmatched product source brand";
+			source = ArmtekMarketSource.SourceKey;
+			await new ProducerSourceMappingBuilder(Faker).WithProducerId(producer.Id)
+				.WithSource(source.Value)
+				.WithSourceProducerName(producerName)
 				.BuildAndAddToDb(Context, CancellationToken);
 		}
 
@@ -285,7 +285,7 @@ public sealed class ResolveProductReferencesTests : IntegrationTest
 			[
 				new ProductReferenceDto
 				{
-					Sku = "UNKNOWN-PRODUCT-SKU", ProducerName = producerName, Supplier = supplier
+					Sku = "UNKNOWN-PRODUCT-SKU", ProducerName = producerName, Source = source
 				}
 			]),
 			CancellationToken);

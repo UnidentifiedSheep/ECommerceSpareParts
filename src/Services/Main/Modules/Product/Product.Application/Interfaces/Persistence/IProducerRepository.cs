@@ -7,7 +7,7 @@ public interface IProducerRepository : IRepository<Producer, int>
 {
 	Task<bool> ProducerHasAnyArticle(int producerId, CancellationToken cancellationToken = default);
 
-	Task AddSupplierMappingsOnConflictDoNothingAsync(
-		IEnumerable<ProducerSupplierMapping> mappings,
+	Task AddSourceMappingsOnConflictDoNothingAsync(
+		IEnumerable<ProducerSourceMapping> mappings,
 		CancellationToken cancellationToken = default);
 }

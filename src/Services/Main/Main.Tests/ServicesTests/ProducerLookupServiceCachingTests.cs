@@ -38,21 +38,21 @@ public sealed class ProducerLookupServiceCachingTests : IntegrationTest
 	}
 
 	[Fact]
-	public async Task Load_IncludesSupplierMappings()
+	public async Task Load_IncludesSourceMappings()
 	{
 		var producer = GetContext<ProducerTestContext>().Producers[0];
-		const string supplierProducerName = "Supplier-specific producer";
-		await new ProducerSupplierMappingBuilder(Faker)
+		const string sourceProducerName = "Source-specific producer";
+		await new ProducerSourceMappingBuilder(Faker)
 			.WithProducerId(producer.Id)
-			.WithSupplier(ArmtekMarketSource.SourceKey)
-			.WithSupplierProducerName(supplierProducerName)
+			.WithSource(ArmtekMarketSource.SourceKey)
+			.WithSourceProducerName(sourceProducerName)
 			.BuildAndAddToDb(Context, CancellationToken);
 
 		var service = Scope.ServiceProvider.GetRequiredService<IProducerLookupService>();
 
 		var lookup = await service.Load(CancellationToken);
 
-		lookup.ResolveId($" {supplierProducerName.ToUpperInvariant()} ", ArmtekMarketSource.SourceKey)
+		lookup.ResolveId($" {sourceProducerName.ToUpperInvariant()} ", ArmtekMarketSource.SourceKey)
 			.Should()
 			.Be(producer.Id);
 	}
@@ -70,9 +70,9 @@ public sealed class ProducerLookupServiceCachingTests : IntegrationTest
 		var producer = await new ProducerBuilder(Faker).WithName("Snapshot Original")
 			.BuildAndAddToDb(Context, CancellationToken);
 		var alias = ProducerAlias.Create(producer.Id, "Snapshot Alias");
-		var mapping = ProducerSupplierMapping.Create(
+		var mapping = ProducerSourceMapping.Create(
 			producer.Id,
-			"Snapshot Supplier",
+			"Snapshot source",
 			ArmtekMarketSource.SourceKey);
 		Context.Add(alias);
 		Context.Add(mapping);
@@ -107,7 +107,7 @@ public sealed class ProducerLookupServiceCachingTests : IntegrationTest
 							break;
 						case "add-mapping":
 							await context.UnitOfWork.AddAsync(
-								ProducerSupplierMapping.Create(
+								ProducerSourceMapping.Create(
 									producer.Id,
 									"Snapshot New",
 									ArmtekMarketSource.SourceKey),
@@ -138,7 +138,7 @@ public sealed class ProducerLookupServiceCachingTests : IntegrationTest
 		if (change == "add-mapping")
 			after.ResolveId("Snapshot New", ArmtekMarketSource.SourceKey).Should().Be(producer.Id);
 		if (change is "delete-mapping" or "delete")
-			after.ResolveId("Snapshot Supplier", ArmtekMarketSource.SourceKey).Should().BeNull();
+			after.ResolveId("Snapshot source", ArmtekMarketSource.SourceKey).Should().BeNull();
 	}
 
 	[Fact]

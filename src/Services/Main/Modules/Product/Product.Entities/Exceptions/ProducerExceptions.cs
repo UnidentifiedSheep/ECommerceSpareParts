@@ -20,19 +20,19 @@ public class ProducersAliasNotFoundException(string name) : LocalizedNotFoundExc
 		Name = name
 	});
 
-public class ProducersSupplierMappingNotFoundException(int id) : LocalizedNotFoundException(
-	ProducerSupplierMappingNotFoundMessage.Instance,
+public class ProducersSourceMappingNotFoundException(int id) : LocalizedNotFoundException(
+	ProducerSourceMappingNotFoundMessage.Instance,
 	new
 	{
 		Id = id
 	});
 
-public class ProducersSupplierMappingAlreadyExistsException(string supplierProducerName, MarketSourceKey supplier)
+public class ProducersSourceMappingAlreadyExistsException(string sourceProducerName, MarketSourceKey source)
 	: LocalizedConflictException(
-		ProducerSupplierMappingAlreadyExistsMessage.Instance,
+		ProducerSourceMappingAlreadyExistsMessage.Instance,
 		new
 		{
-			SupplierProducerName = supplierProducerName, Supplier = supplier
+			SupplierProducerName = sourceProducerName, Supplier = source
 		});
 
 public class ProducerAliasAlreadyTakenException(object values) : LocalizedConflictException(

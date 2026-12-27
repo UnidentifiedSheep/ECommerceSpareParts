@@ -42,16 +42,16 @@ public sealed class ProductReferenceResolverTests : IntegrationTest
 		=> (await Resolver().ResolveAsync([], CancellationToken)).Should().BeEmpty();
 
 	[Fact]
-	public async Task GetSupplierReferences_WithoutIds_ReturnsEmpty()
+	public async Task GetMarketSourceReferences_WithoutIds_ReturnsEmpty()
 		=> (await Resolver()
-			.GetSupplierReferencesAsync(
+			.GetMarketSourceReferencesAsync(
 				[],
 				ArmtekMarketSource.SourceKey,
 				CancellationToken)).Should()
 			.BeEmpty();
 
 	[Fact]
-	public async Task GetSupplierReferences_WithMapping_ReturnsMappedName()
+	public async Task GetMarketSourceReferences_WithMapping_ReturnsMappedName()
 	{
 		var producer = GetContext<ProducerTestContext>().Producers[0];
 		var product = await new ProductBuilder(Faker).WithProducerId(producer.Id)
@@ -60,16 +60,16 @@ public sealed class ProductReferenceResolverTests : IntegrationTest
 		await AddMappingAsync(producer.Id, ArmtekMarketSource.SourceKey, "Armtek name");
 
 		var result = await Resolver()
-			.GetSupplierReferencesAsync([product.Id], ArmtekMarketSource.SourceKey, CancellationToken);
+			.GetMarketSourceReferencesAsync([product.Id], ArmtekMarketSource.SourceKey, CancellationToken);
 
 		result.Should()
-			.Equal(new SupplierProductReference(product.Id, product.Sku.NormalizedValue, "Armtek name", true));
+			.Equal(new MarketSourceProductReference(product.Id, product.Sku.NormalizedValue, "Armtek name", true));
 	}
 
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]
-	public async Task GetSupplierReferences_WithoutMappingForSource_ReturnsOwnName(bool mappedForAnotherSource)
+	public async Task GetMarketSourceReferences_WithoutMappingForSource_ReturnsOwnName(bool mappedForAnotherSource)
 	{
 		var producer = GetContext<ProducerTestContext>().Producers[0];
 		var product = await new ProductBuilder(Faker).WithProducerId(producer.Id)
@@ -79,25 +79,25 @@ public sealed class ProductReferenceResolverTests : IntegrationTest
 			await AddMappingAsync(producer.Id, TmtrMarketSource.SourceKey, "Tmtr name");
 
 		var result = await Resolver()
-			.GetSupplierReferencesAsync([product.Id], ArmtekMarketSource.SourceKey, CancellationToken);
+			.GetMarketSourceReferencesAsync([product.Id], ArmtekMarketSource.SourceKey, CancellationToken);
 
 		result.Should()
-			.Equal(new SupplierProductReference(product.Id, product.Sku.NormalizedValue, producer.Name, false));
+			.Equal(new MarketSourceProductReference(product.Id, product.Sku.NormalizedValue, producer.Name, false));
 	}
 
 	[Fact]
-	public async Task GetSupplierReferences_UnknownProduct_ReturnsEmpty()
+	public async Task GetMarketSourceReferences_UnknownProduct_ReturnsEmpty()
 		=> (await Resolver()
-			.GetSupplierReferencesAsync(
+			.GetMarketSourceReferencesAsync(
 				[int.MaxValue],
 				ArmtekMarketSource.SourceKey,
 				CancellationToken)).Should()
 			.BeEmpty();
 
 	private Task AddMappingAsync(int producerId, MarketSourceKey source, string name)
-		=> new ProducerSupplierMappingBuilder(Faker).WithProducerId(producerId)
-			.WithSupplier(source)
-			.WithSupplierProducerName(name)
+		=> new ProducerSourceMappingBuilder(Faker).WithProducerId(producerId)
+			.WithSource(source)
+			.WithSourceProducerName(name)
 			.BuildAndAddToDb(Context, CancellationToken);
 
 	private IProductReferenceResolver Resolver()

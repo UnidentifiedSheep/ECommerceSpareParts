@@ -1,8 +1,8 @@
 using GreenDonut;
 using Main.Modules.Product.Application.Dtos.Producer;
-using Main.Modules.Product.Application.Dtos.Producer.SupplierMappings;
+using Main.Modules.Product.Application.Dtos.Producer.SourceMappings;
 using Main.Modules.Product.Application.Queries.ProducerAliases;
-using Main.Modules.Product.Application.Queries.ProducerSupplierMappings;
+using Main.Modules.Product.Application.Queries.ProducerSourceMappings;
 using Main.Modules.Product.Application.Queries.Producers;
 using MediatR;
 
@@ -26,12 +26,12 @@ public static class ProducerDataLoaders
 		=> (await sender.Send(new GetProducersAliasesQuery(keys), cancellationToken)).ProducersAliases;
 
 	[DataLoader]
-	public static async Task<Dictionary<int, List<ProducerSupplierMappingDto>>>
-		GetProducerSupplierMappingsByIdAsync(
+	public static async Task<Dictionary<int, List<ProducerSourceMappingDto>>>
+		GetProducerSourceMappingsByIdAsync(
 			IReadOnlyList<int> keys,
 			ISender sender,
 			CancellationToken cancellationToken)
 		=> (await sender.Send(
-			new GetProducersSupplierMappingsQuery(keys),
+			new GetProducersSourceMappingsQuery(keys),
 			cancellationToken)).Mappings;
 }

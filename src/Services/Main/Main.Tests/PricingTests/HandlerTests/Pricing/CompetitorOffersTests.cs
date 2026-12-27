@@ -4,7 +4,10 @@ using Application.Common.Interfaces.Services;
 using FluentAssertions;
 using Integrations.MarketSource.Models;
 using Main.Entities.Logistics.Statistics;
+using Main.Entities.Product.Producer;
+using Main.Entities.Product.Product;
 using Main.Modules.Currency.Abstractions.Interfaces;
+using Main.Modules.Product.Abstractions.Events;
 using MarketSources.Enums;
 using MarketSources.Models;
 using MassTransit;
@@ -103,6 +106,59 @@ public sealed class CompetitorOffersTests : IntegrationTest
 		await RefreshAsync(OfferExtractionResult.RequestFailed(Source));
 
 		(await GetOffersAsync()).Should().ContainSingle();
+	}
+
+	[Fact]
+	public async Task Refresh_PublishesProductsOnlyForSuccessfulResponse()
+	{
+		await RefreshAsync(OfferExtractionResult.ReturnedEmpty(Source));
+		Broker.PublishedMessagesOfType<MarketSourceProductsRequestedEvent>().Should().BeEmpty();
+
+		await RefreshAsync(Extracted(Position("moscow", 100m, 6, 9)));
+
+		var published = Broker.PublishedMessagesOfType<MarketSourceProductsRequestedEvent>()
+			.Should()
+			.ContainSingle()
+			.Subject;
+		published.Source.Should().Be(Source);
+		published.RequestedStorageCode.Should().BeNull();
+	}
+
+	[Fact]
+	public async Task ApplyProducts_WithoutStorage_SavesAnaloguesAsCompetitorOffersAndMarksThem()
+	{
+		var products = GetContext<ProductTestContext>().Products.Take(2).ToList();
+		var producers = await Context.Set<Producer>()
+			.AsNoTracking()
+			.ToDictionaryAsync(x => x.Id, x => x.Name, CancellationToken);
+		var analogue = CreateProduct(products[1], [Position("analogue", 80m, 3, null)], []);
+		var root = CreateProduct(products[0], [Position("root", 100m, 6, 9)], [analogue]);
+
+		await Mediator.Send(
+			new ApplyMarketSourceProductsCommand(DateTime.UtcNow, Source, null, [root]),
+			CancellationToken);
+
+		var offers = await GetOffersAsync();
+		offers.Should().OnlyContain(x => x.OfferForStorage == null && x.Source == Source);
+		offers.Select(x => (x.ProductId, x.PurchasePrice))
+			.Should()
+			.BeEquivalentTo([(products[0].Id, 100m), (products[1].Id, 80m)]);
+		var markers = Scope.ServiceProvider.GetRequiredService<IOfferRequestMarkerService>();
+		(await markers.HasAnyMarkerAsync(Source, products[1].Id, null, CancellationToken)).Should().BeTrue();
+
+		MarketSourceProduct CreateProduct(
+			Product product,
+			IReadOnlyList<MarketSourcePosition> positions,
+			IReadOnlyList<MarketSourceProduct> analogues)
+			=> new()
+			{
+				Id = string.Empty,
+				Number = product.Sku.Value,
+				Brand = producers[product.ProducerId],
+				Names = [],
+				Analogues = analogues,
+				Positions = positions
+			};
 	}
 
 	[Fact]

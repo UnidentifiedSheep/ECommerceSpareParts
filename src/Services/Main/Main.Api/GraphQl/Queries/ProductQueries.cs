@@ -76,7 +76,7 @@ public sealed class ProductQueries
 					{
 						Sku = reference.Sku,
 						ProducerName = reference.ProducerName,
-						Supplier = reference.Supplier
+						Source = reference.Source
 					})
 					.ToArray()),
 			cancellationToken);

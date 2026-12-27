@@ -11,7 +11,7 @@ public class Producer : AuditableEntity<Producer, int>, ILinqEntity<Producer, in
 {
 	private readonly List<ProducerAlias> _aliases = [];
 
-	private readonly List<ProducerSupplierMapping> _supplierMappings = [];
+	private readonly List<ProducerSourceMapping> _sourceMappings = [];
 
 	private Producer()
 	{
@@ -39,7 +39,7 @@ public class Producer : AuditableEntity<Producer, int>, ILinqEntity<Producer, in
 
 	public IReadOnlyCollection<ProducerAlias> Aliases => _aliases;
 
-	public IReadOnlyCollection<ProducerSupplierMapping> SupplierMappings => _supplierMappings;
+	public IReadOnlyCollection<ProducerSourceMapping> SourceMappings => _sourceMappings;
 
 	public static Expression<Func<Producer, int>> GetKeySelector() => x => x.Id;
 

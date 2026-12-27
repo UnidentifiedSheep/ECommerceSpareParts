@@ -17,8 +17,8 @@ public class ProducerRepository(UnifiedDbContext context, QueryExtensions extens
 			.AsNoTracking()
 			.AnyAsync(x => x.ProducerId == producerId, cancellationToken);
 
-	public async Task AddSupplierMappingsOnConflictDoNothingAsync(
-		IEnumerable<ProducerSupplierMapping> mappings,
+	public async Task AddSourceMappingsOnConflictDoNothingAsync(
+		IEnumerable<ProducerSourceMapping> mappings,
 		CancellationToken cancellationToken = default)
 	{
 		var items = mappings.ToList();
@@ -31,8 +31,8 @@ public class ProducerRepository(UnifiedDbContext context, QueryExtensions extens
 			{
 				UpdateByProperties =
 				[
-					nameof(ProducerSupplierMapping.NormalizedName),
-					nameof(ProducerSupplierMapping.Supplier)
+					nameof(ProducerSourceMapping.NormalizedName),
+					nameof(ProducerSourceMapping.Source)
 				],
 				PropertiesToIncludeOnUpdate = [""]
 			},

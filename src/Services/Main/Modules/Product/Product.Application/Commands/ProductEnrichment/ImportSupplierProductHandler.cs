@@ -7,7 +7,7 @@ using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Lrt;
 using Application.Common.Interfaces.Persistence;
 using Application.Common.Interfaces.Services;
-using Contracts.Models.Supplier;
+using Contracts.Models.MarketSource;
 using Enums;
 using Main.Entities.Product.Product.Enrichment;
 using Main.Entities.Product.Product.ValueObjects;
@@ -26,7 +26,7 @@ namespace Main.Modules.Product.Application.Commands.ProductEnrichment;
 	TransactionErrorKind.UniqueConstraintViolation)]
 public record ImportSupplierProductCommand(
 	MarketSourceKey Supplier,
-	IReadOnlyCollection<ContractSupplierProductDto> Products) : ICommand;
+	IReadOnlyCollection<ContractMarketSourceProductDto> Products) : ICommand;
 
 public class ImportSupplierProductHandler(
 	ISupplierProductRepository repository,
@@ -95,14 +95,14 @@ public class ImportSupplierProductHandler(
 			cancellationToken)).ToDictionary(x => new SupplierProductKey(x.Sku.NormalizedValue, x.Producer));
 	}
 
-	private ImportGraph BuildImportGraph(IEnumerable<ContractSupplierProductDto> rootProducts)
+	private ImportGraph BuildImportGraph(IEnumerable<ContractMarketSourceProductDto> rootProducts)
 	{
 		var products = new List<ImportProduct>();
 		var crosses = new List<RequestedCross>();
 		var processed =
-			new Dictionary<ContractSupplierProductDto, ImportProduct>(ReferenceEqualityComparer.Instance);
-		var visited = new HashSet<ContractSupplierProductDto>(ReferenceEqualityComparer.Instance);
-		var pending = new Queue<(ContractSupplierProductDto Product, SupplierProductKey? Parent)>();
+			new Dictionary<ContractMarketSourceProductDto, ImportProduct>(ReferenceEqualityComparer.Instance);
+		var visited = new HashSet<ContractMarketSourceProductDto>(ReferenceEqualityComparer.Instance);
+		var pending = new Queue<(ContractMarketSourceProductDto Product, SupplierProductKey? Parent)>();
 
 		foreach (var product in rootProducts)
 			pending.Enqueue((product, null));
@@ -134,7 +134,7 @@ public class ImportSupplierProductHandler(
 	}
 
 	private bool TryCreateImportProduct(
-		ContractSupplierProductDto product,
+		ContractMarketSourceProductDto product,
 		[NotNullWhen(true)] out ImportProduct? importProduct)
 	{
 		importProduct = null;
@@ -166,7 +166,7 @@ public class ImportSupplierProductHandler(
 
 	private record struct RequestedCross(SupplierProductKey Product, SupplierProductKey Analogue);
 
-	private sealed record ImportProduct(SupplierProductKey Key, ContractSupplierProductDto Product);
+	private sealed record ImportProduct(SupplierProductKey Key, ContractMarketSourceProductDto Product);
 
 	private sealed record ImportGraph(
 		IReadOnlyList<ImportProduct> Products,

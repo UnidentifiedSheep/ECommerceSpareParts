@@ -180,10 +180,10 @@ void AddMassTransit(IHostApplicationBuilder hostBuilder)
 					ep.ConcurrentMessageLimit = 4;
 					ep.PrefetchCount = 1;
 
-					ep.ConfigureConsumer<SupplierProductsRequestedConsumer>(context);
+					ep.ConfigureConsumer<MarketSourceProductsRequestedConsumer>(context);
 					ep.ConfigureConsumer<MarkupAnalyzedConsumer>(context);
 					ep.ConfigureConsumer<ProductPriceOffersUpdatedConsumer>(context);
-					ep.ConfigureConsumer<ApplySupplierProductsConsumer>(context);
+					ep.ConfigureConsumer<ApplyMarketSourceProductsConsumer>(context);
 				});
 		});
 	});

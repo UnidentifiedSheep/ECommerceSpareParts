@@ -119,7 +119,7 @@ public class OfferExtractorService(
 						ct))
 					return OfferExtractionResult.SkippedByRefreshMarker(client.Source);
 
-				var references = await referenceResolver.GetSupplierReferencesAsync(
+				var references = await referenceResolver.GetMarketSourceReferencesAsync(
 					[productId],
 					client.Source,
 					ct);
@@ -139,9 +139,9 @@ public class OfferExtractorService(
 					new GetProductsRequest
 					{
 						StorageCode = storageCode,
-						Brand = reference.SupplierProducerName,
+						Brand = reference.SourceProducerName,
 						Number = reference.Sku,
-						ShowAnalogues = storageCode is not null
+						ShowAnalogues = true
 					},
 					ct);
 
@@ -160,7 +160,7 @@ public class OfferExtractorService(
 						"Source: {Source}, ProductId: {ProductId}, Producer: {ProducerName}, Sku: {Sku}",
 						client.Source,
 						productId,
-						reference.SupplierProducerName,
+						reference.SourceProducerName,
 						reference.Sku);
 
 				await markerService.MarkAsOkAsync(

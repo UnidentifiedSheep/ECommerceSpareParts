@@ -9,23 +9,23 @@ public interface IProductReferenceResolver
 		IReadOnlyCollection<ProductReference> references,
 		CancellationToken cancellationToken = default);
 
-	Task<IReadOnlyList<SupplierProductReference>> GetSupplierReferencesAsync(
+	Task<IReadOnlyList<MarketSourceProductReference>> GetMarketSourceReferencesAsync(
 		IReadOnlyCollection<int> productIds,
-		MarketSourceKey supplier,
+		MarketSourceKey source,
 		CancellationToken cancellationToken = default);
 }
 
-public sealed record ProductReference(string Sku, string ProducerName, MarketSourceKey? Supplier);
+public sealed record ProductReference(string Sku, string ProducerName, MarketSourceKey? Source);
 
 public sealed record ResolvedProductReference(
 	int? ProducerId,
 	int? ProductId,
 	string Sku,
 	string ProducerName,
-	MarketSourceKey? Supplier);
+	MarketSourceKey? Source);
 
-public sealed record SupplierProductReference(
+public sealed record MarketSourceProductReference(
 	int ProductId,
 	string Sku,
-	string SupplierProducerName,
+	string SourceProducerName,
 	bool IsMapped);

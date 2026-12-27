@@ -34,7 +34,11 @@ public class TruckDriveMarketSourceClient(
 				HttpStatusCode.UnprocessableEntity,
 				"TruckDrive requires a brand");
 
-		var response = await client.GetOffersAsync(request.Number, request.Brand, cancellationToken);
+		var response = await client.GetOffersAsync(
+			request.Number,
+			request.Brand,
+			request.ShowAnalogues,
+			cancellationToken);
 		if (!response.Success)
 			return Response<IReadOnlyList<MarketSourceProduct>>.FromFail(response);
 
@@ -54,24 +58,49 @@ public class TruckDriveMarketSourceClient(
 				$"TruckDrive page was not read: {page.Status}");
 		}
 
-		var stores = await LoadStoresAsync(page.Offers.Select(x => x.StoreId).ToList(), cancellationToken);
+		var storeIds = page.Offers
+			.Concat(page.Analogues.SelectMany(x => x.Offers))
+			.Select(x => x.StoreId)
+			.Distinct(StringComparer.OrdinalIgnoreCase)
+			.ToList();
+		var stores = await LoadStoresAsync(storeIds, cancellationToken);
 		var today = timeProvider.GetUtcNow().UtcDateTime.Date;
 
 		return Response<IReadOnlyList<MarketSourceProduct>>.Ok(
 		[
-			new MarketSourceProduct
+			CreateProduct(
+				request.Number,
+				request.Brand,
+				page.ProductName,
+				page.Offers,
+				page
+					.Analogues
+					.Select(x => CreateProduct(
+						x.Number,
+						x.Brand,
+						x.ProductName,
+						x.Offers,
+						[]))
+					.ToList())
+		]);
+
+		MarketSourceProduct CreateProduct(
+			string number,
+			string brand,
+			string? name,
+			IReadOnlyList<TruckDriveOffer> offers,
+			IReadOnlyList<MarketSourceProduct> analogues)
+			=> new()
 			{
 				Id = string.Empty,
-				Number = request.Number,
-				Brand = request.Brand,
-				Names = page.ProductName == null ? [] : [page.ProductName],
-				Analogues = [],
-				Positions = page
-					.Offers
+				Number = number,
+				Brand = brand,
+				Names = name == null ? [] : [name],
+				Analogues = analogues,
+				Positions = offers
 					.Select(x => CreatePosition(x, stores.GetValueOrDefault(x.StoreId), today))
 					.ToList()
-			}
-		]);
+			};
 	}
 
 	public async Task<ConnectionCheck> CheckConnectionAsync(CancellationToken cancellationToken = default)

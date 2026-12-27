@@ -91,6 +91,29 @@ public sealed class TruckDriveOffersParserTests
 		Assert.Equal(TruckDrivePageStatus.NotFound, Parse(html).Status);
 	}
 
+	[Fact]
+	public void Parse_Analogues_KeepsOnlyReadableOnes()
+	{
+		const string wrapper = "catalog-products-table-analogs";
+		var html = TruckDrivePages.Product(TruckDrivePages.Offer()) +
+			TruckDrivePages.Product(
+				TruckDrivePages.Offer(price: "<span>700</span>") +
+				TruckDrivePages.Offer("store-2", "<span>650</span>"),
+				"LX 273",
+				"MANN",
+				wrapper) +
+			TruckDrivePages.Product(TruckDrivePages.Offer(price: "<span>0</span>"), "HIDDEN", "MANN", wrapper) +
+			TruckDrivePages.Product(string.Empty, "EMPTY", "MANN", wrapper) +
+			TruckDrivePages.Product(TruckDrivePages.Offer(), "NOBRAND", string.Empty, wrapper);
+
+		var page = Parse(html);
+
+		Assert.Equal(4118, Assert.Single(page.Offers).Price);
+		var analogue = Assert.Single(page.Analogues);
+		Assert.Equal(("MANN", "LX 273"), (analogue.Brand, analogue.Number));
+		Assert.Equal([700m, 650m], analogue.Offers.Select(x => x.Price));
+	}
+
 	[Theory]
 	[InlineData("a-152", "m-filter", TruckDrivePageStatus.Found)]
 	[InlineData("A152", "MANN", TruckDrivePageStatus.NotFound)]

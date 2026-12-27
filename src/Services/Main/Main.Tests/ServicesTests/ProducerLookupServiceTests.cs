@@ -128,11 +128,11 @@ public sealed class ProducerLookupServiceTests
 	{
 		var names = new Dictionary<string, int> { ["PRODUCER"] = 1 };
 		var aliases = new Dictionary<string, int> { ["ALIAS"] = 1 };
-		var mappings = new Dictionary<ProducerSupplierLookupKey, int>
+		var mappings = new Dictionary<ProducerSourceLookupKey, int>
 		{
-			[new ProducerSupplierLookupKey(ArmtekMarketSource.SourceKey, "SUPPLIER NAME")] = 1
+			[new ProducerSourceLookupKey(ArmtekMarketSource.SourceKey, "SOURCE NAME")] = 1
 		};
-		var snapshot = new SupplierProducerLookup(new ProducerLookup(names, aliases), mappings);
+		var snapshot = new SourceProducerLookup(new ProducerLookup(names, aliases), mappings);
 
 		names.Clear();
 		aliases.Clear();
@@ -140,7 +140,7 @@ public sealed class ProducerLookupServiceTests
 
 		snapshot.ResolveId("producer").Should().Be(1);
 		snapshot.ResolveId("alias").Should().Be(1);
-		snapshot.ResolveId("supplier name", ArmtekMarketSource.SourceKey).Should().Be(1);
+		snapshot.ResolveId("source name", ArmtekMarketSource.SourceKey).Should().Be(1);
 	}
 
 	private static TaskCompletionSource<IProducerLookup> Completion()
