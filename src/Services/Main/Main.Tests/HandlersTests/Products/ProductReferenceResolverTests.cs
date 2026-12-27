@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Main.Modules.Product.Abstractions;
+using MarketSources.Models;
 using MarketSources.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Tests.DataBuilders;
@@ -48,6 +49,56 @@ public sealed class ProductReferenceResolverTests : IntegrationTest
 				ArmtekMarketSource.SourceKey,
 				CancellationToken)).Should()
 			.BeEmpty();
+
+	[Fact]
+	public async Task GetSupplierReferences_WithMapping_ReturnsMappedName()
+	{
+		var producer = GetContext<ProducerTestContext>().Producers[0];
+		var product = await new ProductBuilder(Faker).WithProducerId(producer.Id)
+			.WithSku(new Sku("AB-123"))
+			.BuildAndAddToDb(Context, CancellationToken);
+		await AddMappingAsync(producer.Id, ArmtekMarketSource.SourceKey, "Armtek name");
+
+		var result = await Resolver()
+			.GetSupplierReferencesAsync([product.Id], ArmtekMarketSource.SourceKey, CancellationToken);
+
+		result.Should()
+			.Equal(new SupplierProductReference(product.Id, product.Sku.NormalizedValue, "Armtek name", true));
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task GetSupplierReferences_WithoutMappingForSource_ReturnsOwnName(bool mappedForAnotherSource)
+	{
+		var producer = GetContext<ProducerTestContext>().Producers[0];
+		var product = await new ProductBuilder(Faker).WithProducerId(producer.Id)
+			.WithSku(new Sku("AB-123"))
+			.BuildAndAddToDb(Context, CancellationToken);
+		if (mappedForAnotherSource)
+			await AddMappingAsync(producer.Id, TmtrMarketSource.SourceKey, "Tmtr name");
+
+		var result = await Resolver()
+			.GetSupplierReferencesAsync([product.Id], ArmtekMarketSource.SourceKey, CancellationToken);
+
+		result.Should()
+			.Equal(new SupplierProductReference(product.Id, product.Sku.NormalizedValue, producer.Name, false));
+	}
+
+	[Fact]
+	public async Task GetSupplierReferences_UnknownProduct_ReturnsEmpty()
+		=> (await Resolver()
+			.GetSupplierReferencesAsync(
+				[int.MaxValue],
+				ArmtekMarketSource.SourceKey,
+				CancellationToken)).Should()
+			.BeEmpty();
+
+	private Task AddMappingAsync(int producerId, MarketSourceKey source, string name)
+		=> new ProducerSupplierMappingBuilder(Faker).WithProducerId(producerId)
+			.WithSupplier(source)
+			.WithSupplierProducerName(name)
+			.BuildAndAddToDb(Context, CancellationToken);
 
 	private IProductReferenceResolver Resolver()
 		=> Scope.ServiceProvider.GetRequiredService<IProductReferenceResolver>();

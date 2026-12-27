@@ -23,18 +23,31 @@ public class GetSupplierProductReferencesHandler(
 		if (ids.Count == 0)
 			return new GetSupplierProductReferencesResult([]);
 
-		var result = await repository
+		var products = await repository
 			.Query
 			.Where(p => ids.Contains(p.Id))
-			.SelectMany(
-				p => p.Producer.SupplierMappings.Where(m => m.Supplier == request.Supplier).Take(1),
-				(p, m) => new ResolvedSupplierProductReferenceDto
-				{
-					ProductId = p.Id,
-					Sku = p.Sku.NormalizedValue,
-					SupplierProducerName = m.Name
-				})
+			.Select(p => new
+			{
+				p.Id,
+				Sku = p.Sku.NormalizedValue,
+				ProducerName = p.Producer.Name,
+				MappedName = p.Producer.SupplierMappings
+					.Where(m => m.Supplier == request.Supplier)
+					.OrderBy(m => m.Id)
+					.Select(m => m.Name)
+					.FirstOrDefault()
+			})
 			.ToListAsync(cancellationToken);
+
+		var result = products
+			.Select(p => new ResolvedSupplierProductReferenceDto
+			{
+				ProductId = p.Id,
+				Sku = p.Sku,
+				SupplierProducerName = p.MappedName ?? p.ProducerName,
+				IsMapped = p.MappedName != null
+			})
+			.ToList();
 
 		return new GetSupplierProductReferencesResult(result);
 	}

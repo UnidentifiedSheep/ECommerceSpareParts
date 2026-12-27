@@ -46,7 +46,8 @@ public sealed class ProductReferenceResolver(ISender sender) : IProductReference
 			.Select(product => new SupplierProductReference(
 				product.ProductId,
 				product.Sku,
-				product.SupplierProducerName))
+				product.SupplierProducerName,
+				product.IsMapped))
 			.ToArray();
 	}
 }

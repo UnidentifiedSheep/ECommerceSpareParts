@@ -154,6 +154,15 @@ public class OfferExtractorService(
 					return OfferExtractionResult.RequestFailed(client.Source);
 				}
 
+				if (!reference.IsMapped && response.Value.All(x => x.Positions.Count == 0))
+					logger.LogWarning(
+						"Source returned no offers for a producer without mapping. " +
+						"Source: {Source}, ProductId: {ProductId}, Producer: {ProducerName}, Sku: {Sku}",
+						client.Source,
+						productId,
+						reference.SupplierProducerName,
+						reference.Sku);
+
 				await markerService.MarkAsOkAsync(
 					client.Source,
 					productId,

@@ -12,4 +12,7 @@ public record ResolvedSupplierProductReferenceDto
 
 	[JsonPropertyName("supplierProducerName")]
 	public required string SupplierProducerName { get; init; }
+
+	[JsonPropertyName("isMapped")]
+	public required bool IsMapped { get; init; }
 }

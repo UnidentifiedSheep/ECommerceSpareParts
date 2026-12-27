@@ -24,4 +24,8 @@ public sealed record ResolvedProductReference(
 	string ProducerName,
 	MarketSourceKey? Supplier);
 
-public sealed record SupplierProductReference(int ProductId, string Sku, string SupplierProducerName);
+public sealed record SupplierProductReference(
+	int ProductId,
+	string Sku,
+	string SupplierProducerName,
+	bool IsMapped);
