@@ -1,6 +1,10 @@
+using Application.Common.Extensions;
 using Application.Common.Interfaces.Cqrs;
 using Application.Common.Interfaces.Repositories;
+using Application.Common.Models;
+using Application.Common.Querying;
 using Main.Modules.Currency.Abstractions.Interfaces;
+using MarketSources.Models;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Pricing.Application.Commands.Pricing;
@@ -10,7 +14,12 @@ using Pricing.Entities.Offers;
 
 namespace Pricing.Application.Queries.Pricing;
 
-public record GetCompetitorOffersQuery(int ProductId, int CurrencyId) : IQuery<GetCompetitorOffersResult>;
+public record GetCompetitorOffersQuery(
+	int ProductId,
+	int CurrencyId,
+	IReadOnlyCollection<MarketSourceKey> Sources,
+	Pagination? Pagination,
+	IReadOnlyCollection<SortExpression> SortBy) : IQuery<GetCompetitorOffersResult>;
 
 public record GetCompetitorOffersResult(IReadOnlyList<PriceOfferDto> Offers);
 
@@ -27,11 +36,19 @@ public class GetCompetitorOffersHandler(
 		await sender.Send(new RefreshOffersCommand(request.ProductId, null), cancellationToken);
 
 		var now = DateTime.UtcNow;
-		var offers = await repository
+		var query = repository
 			.Query
 			.Where(x => x.ProductId == request.ProductId)
 			.Where(x => x.OfferForStorage == null)
-			.Where(x => x.ExpiresAt > now)
+			.Where(x => x.ExpiresAt > now);
+
+		if (request.Sources.Count > 0)
+			query = query.Where(x => request.Sources.Contains(x.Source));
+
+		var offers = await query
+			.SortBy(request.SortBy)
+			.ThenBy(x => x.Id)
+			.ApplyPagination(request.Pagination)
 			.ToListAsync(cancellationToken);
 
 		var result = new List<PriceOfferDto>(offers.Count);
@@ -54,7 +71,7 @@ public class GetCompetitorOffersHandler(
 				});
 		}
 
-		return new GetCompetitorOffersResult(result.OrderBy(x => x.PurchasePrice).ToList());
+		return new GetCompetitorOffersResult(result);
 	}
 
 	private static DateTime? GetDate(DateTime now, int? days) => days is { } value ? now.Date.AddDays(value) : null;

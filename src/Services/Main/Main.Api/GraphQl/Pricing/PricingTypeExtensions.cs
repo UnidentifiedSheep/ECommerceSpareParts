@@ -52,12 +52,17 @@ public sealed class GqlProductPricingExtensions
 	[RequireAllPermissions(PermissionCodes.PRICES_GET_DETAILED)]
 	public async Task<IReadOnlyList<GqlPriceOffer>> GetCompetitorOffersAsync(
 		[Parent] GqlProduct product,
-		int currencyId,
+		GqlProductCompetitorOffersInput input,
 		ISender sender,
 		CancellationToken cancellationToken)
 	{
 		var result = await sender.Send(
-			new GetCompetitorOffersQuery(product.Id, currencyId),
+			new GetCompetitorOffersQuery(
+				product.Id,
+				input.CurrencyId,
+				input.Sources,
+				input.Pagination,
+				input.SortBy.ToSortExpressions()),
 			cancellationToken);
 
 		return result.Offers.Select(offer => new GqlPriceOffer(offer)).ToArray();

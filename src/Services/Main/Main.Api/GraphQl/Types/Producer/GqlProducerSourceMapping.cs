@@ -4,7 +4,7 @@ using MarketSources.Models;
 
 namespace Main.Api.GraphQl.Types.Producer;
 
-[GraphQLName("ProducerSupplierMapping")]
+[GraphQLName("ProducerSourceMapping")]
 public record GqlProducerSourceMapping(
 	[property: GraphQLIgnore]
 	ProducerSourceMappingDto ProducerSource)
@@ -12,10 +12,10 @@ public record GqlProducerSourceMapping(
 	[GraphQLName("id")]
 	public int Id => ProducerSource.Id;
 
-	[GraphQLName("supplier")]
+	[GraphQLName("source")]
 	public MarketSourceKey Source => ProducerSource.Source;
 
-	[GraphQLName("supplierProducerName")]
+	[GraphQLName("sourceProducerName")]
 	public string SourceProducerName => ProducerSource.SourceProducerName;
 
 	[GraphQLName("producer")]

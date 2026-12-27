@@ -48,6 +48,8 @@ public class GetPriceOptionsForProductHandler(
 			new RefreshOffersCommand(request.ProductId, request.StorageCode),
 			cancellationToken);
 
+		await sender.Send(new RefreshOffersCommand(request.ProductId, null, true), cancellationToken);
+
 		if (refreshed.CreatedOffers.Count != 0)
 			await CalculateCandidates(request, cancellationToken);
 

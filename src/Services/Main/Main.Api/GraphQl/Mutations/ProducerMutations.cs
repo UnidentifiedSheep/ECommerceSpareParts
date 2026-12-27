@@ -72,7 +72,7 @@ public sealed class ProducerMutations
 		return new GqlProducer(input.ProducerId);
 	}
 
-	[GraphQLName("createSupplierMapping")]
+	[GraphQLName("createSourceMapping")]
 	[RequireAllPermissions(PermissionCodes.PRODUCERS_EDIT)]
 	public async Task<GqlProducerSourceMapping> CreateSourceMappingAsync(
 		GqlCreateProducerSourceMappingInput input,
@@ -85,7 +85,7 @@ public sealed class ProducerMutations
 		return new GqlProducerSourceMapping(result.ProducerSourceMapping);
 	}
 
-	[GraphQLName("deleteSupplierMapping")]
+	[GraphQLName("deleteSourceMapping")]
 	[RequireAllPermissions(PermissionCodes.PRODUCERS_EDIT)]
 	public async Task<bool> DeleteSourceMappingAsync(
 		int id,

@@ -4,16 +4,16 @@ using MarketSources.Models;
 
 namespace Main.Api.GraphQl.Types.Inputs.Producer;
 
-[GraphQLName("CreateProducerSupplierMappingInput")]
+[GraphQLName("CreateProducerSourceMappingInput")]
 public sealed record GqlCreateProducerSourceMappingInput
 {
 	[GraphQLName("producerId")]
 	public required int ProducerId { get; init; }
 
-	[GraphQLName("supplier")]
+	[GraphQLName("source")]
 	public required MarketSourceKey Source { get; init; }
 
-	[GraphQLName("supplierProducerName")]
+	[GraphQLName("sourceProducerName")]
 	public required string SourceProducerName { get; init; }
 
 	public NewProducerSourceMapping ToDto()

@@ -1872,7 +1872,7 @@ namespace Main.Migrator.Migrations
                     b.ToTable("producers_aliases", "public");
                 });
 
-            modelBuilder.Entity("Main.Entities.Product.Producer.ProducerSupplierMapping", b =>
+            modelBuilder.Entity("Main.Entities.Product.Producer.ProducerSourceMapping", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1885,33 +1885,33 @@ namespace Main.Migrator.Migrations
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)")
-                        .HasColumnName("producer_supplier_name");
+                        .HasColumnName("source_producer_name");
 
                     b.Property<string>("NormalizedName")
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)")
-                        .HasColumnName("normalized_producer_supplier_name");
+                        .HasColumnName("normalized_source_producer_name");
 
                     b.Property<int>("ProducerId")
                         .HasColumnType("integer")
                         .HasColumnName("producer_id");
 
-                    b.Property<string>("Supplier")
+                    b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
-                        .HasColumnName("supplier");
+                        .HasColumnName("source");
 
                     b.HasKey("Id")
-                        .HasName("producer_supplier_mappings_pk");
+                        .HasName("producer_source_mappings_pk");
 
-                    b.HasAlternateKey("NormalizedName", "Supplier")
-                        .HasName("producer_supplier_mappings_supplier_name_key");
+                    b.HasAlternateKey("NormalizedName", "Source")
+                        .HasName("producer_source_mappings_source_name_key");
 
                     b.HasIndex("ProducerId");
 
-                    b.ToTable("producer_supplier_mappings", "public");
+                    b.ToTable("producer_source_mappings", "public");
                 });
 
             modelBuilder.Entity("Main.Entities.Product.Product.Characteristic", b =>
@@ -4083,6 +4083,13 @@ namespace Main.Migrator.Migrations
                     b.HasDiscriminator().HasValue("StorageContentSetting");
                 });
 
+            modelBuilder.Entity("Main.Entities.Suppliers.Settings.MarketSource.TruckDriveCompetitorSetting", b =>
+                {
+                    b.HasBaseType("Domain.CommonEntities.Setting");
+
+                    b.HasDiscriminator().HasValue("TruckDriveCompetitorSetting");
+                });
+
             modelBuilder.Entity("Pricing.Entities.Settings.PricingSetting", b =>
                 {
                     b.HasBaseType("Domain.CommonEntities.Setting");
@@ -4511,14 +4518,14 @@ namespace Main.Migrator.Migrations
                         .HasConstraintName("producers_other_names_producer_id_fk");
                 });
 
-            modelBuilder.Entity("Main.Entities.Product.Producer.ProducerSupplierMapping", b =>
+            modelBuilder.Entity("Main.Entities.Product.Producer.ProducerSourceMapping", b =>
                 {
                     b.HasOne("Main.Entities.Product.Producer.Producer", null)
-                        .WithMany("SupplierMappings")
+                        .WithMany("SourceMappings")
                         .HasForeignKey("ProducerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("producer_supplier_mappings_producer_id_fk");
+                        .HasConstraintName("producer_source_mappings_producer_id_fk");
                 });
 
             modelBuilder.Entity("Main.Entities.Product.Product.Enrichment.CatalogueCandidate", b =>
@@ -5132,7 +5139,7 @@ namespace Main.Migrator.Migrations
                 {
                     b.Navigation("Aliases");
 
-                    b.Navigation("SupplierMappings");
+                    b.Navigation("SourceMappings");
                 });
 
             modelBuilder.Entity("Main.Entities.Product.Product.Enrichment.CatalogueCandidate", b =>

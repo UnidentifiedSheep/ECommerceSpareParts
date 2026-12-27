@@ -15,7 +15,7 @@ public sealed record GqlResolvedProductReference([property: GraphQLIgnore]
 	[GraphQLName("producerName")]
 	public string ProducerName => Reference.ProducerName;
 
-	[GraphQLName("supplier")]
+	[GraphQLName("source")]
 	public MarketSourceKey? Source => Reference.Source;
 
 	[GraphQLName("productId")]
