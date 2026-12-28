@@ -259,11 +259,9 @@ The default `local` volume driver stores data on one node. Before moving a state
 Exactly one active ready node must carry `infra.postgres=true`. PostgreSQL and its backup service share the node-local `pg_data` volume, so allowing multiple eligible PostgreSQL nodes could place them over different local volumes. Arcane has the same node-local storage consideration: migrate `arcane_data` and preserve the encryption secret before moving `management.arcane=true` to another manager.
 
 Prometheus retains metrics for 30 days in `prometheus_data`. Tempo retains
-traces and Loki retains logs for two days (`tempo_data`, `loki_data`). The monitoring
-stack runs `node-exporter` as a global service and discovers its tasks through
-`tasks.node-exporter` on the private `monitoring` overlay network. Grafana
-automatically provisions the Prometheus, Loki, and Tempo data sources and the
-**Swarm / Node resources** dashboard from versioned Docker configs.
+traces and Loki retains logs for two days (`tempo_data`, `loki_data`). Grafana
+automatically provisions the Prometheus, Loki, and Tempo data sources from
+versioned Docker configs. Node resources are monitored in Arcane.
 
 ## Arcane
 
